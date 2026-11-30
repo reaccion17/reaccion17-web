@@ -269,9 +269,14 @@
             }
         }
 
+        #view-admin-panel.active {
+            overflow-y: auto;
+            padding-bottom: 16px;
+        }
+
         .admin-menu-wrap {
             width: 100%;
-            max-width: 520px;
+            max-width: 560px;
             margin: 0 auto;
             background: var(--bg-card);
             border: 1px solid rgba(255, 209, 77, 0.28);
@@ -308,6 +313,30 @@
             background: rgba(255, 209, 77, 0.15);
             color: #ffe082;
             border: 1px solid rgba(255, 209, 77, 0.45);
+        }
+
+        .admin-section-box {
+            background: #111116;
+            border: 1px solid rgba(255, 179, 71, 0.28);
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .admin-section-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-section-top h4 {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #fff0c2;
         }
 
         .admin-menu-grid {
@@ -539,7 +568,7 @@
 
         .leaderboard-panel.visible-in-feed {
             display: flex;
-            top: 444px;
+            top: 326px;
             bottom: 14px;
             max-height: none;
         }
@@ -570,31 +599,6 @@
             display: flex;
             align-items: center;
             gap: 6px;
-        }
-
-        .btn-gear-board {
-            width: 26px;
-            height: 26px;
-            border-radius: 8px;
-            border: 1px solid rgba(182, 128, 255, 0.35);
-            background: rgba(145, 70, 255, 0.14);
-            color: #e9d8ff;
-            font-size: 0.85rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth);
-        }
-
-        .btn-gear-board:hover {
-            transform: translateY(-1px) rotate(25deg);
-            background: rgba(145, 70, 255, 0.28);
-            border-color: rgba(182, 128, 255, 0.72);
-        }
-
-        .btn-gear-board:active {
-            transform: scale(0.92);
         }
 
         .leaderboard-list {
@@ -808,26 +812,6 @@
             flex-wrap: wrap;
         }
 
-        .feed-maintenance-panel {
-            position: fixed;
-            right: 20px;
-            top: 98px;
-            width: 280px;
-            background: rgba(24, 24, 27, 0.96);
-            border: 1px solid rgba(255, 179, 71, 0.34);
-            border-radius: 16px;
-            padding: 10px 14px;
-            display: none;
-            flex-direction: column;
-            gap: 7px;
-            z-index: 15;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-        }
-
-        .feed-maintenance-panel.visible-in-feed {
-            display: flex;
-        }
-
         .maintenance-badge {
             font-size: 0.7rem;
             font-weight: 700;
@@ -850,12 +834,12 @@
 
         .maintenance-reason-input {
             width: 100%;
-            padding: 5px 8px;
-            border-radius: 7px;
+            padding: 7px 10px;
+            border-radius: 8px;
             border: 1px solid var(--border);
             background: #0e0e10;
             color: #fff;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
         }
 
         .maintenance-reason-input:focus {
@@ -864,12 +848,12 @@
         }
 
         .btn-maint {
-            padding: 4px 10px;
-            border-radius: 7px;
+            padding: 5px 11px;
+            border-radius: 8px;
             border: 1px solid var(--border);
             background: #26262c;
             color: var(--text-main);
-            font-size: 0.75rem;
+            font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
             transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
@@ -902,7 +886,7 @@
         .feed-volume-panel {
             position: fixed;
             right: 20px;
-            top: 204px;
+            top: 98px;
             width: 280px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
@@ -1045,9 +1029,9 @@
         .feed-users-panel {
             position: fixed;
             right: 20px;
-            top: 310px;
+            top: 204px;
             width: 280px;
-            height: 122px;
+            height: 108px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
             border-radius: 16px;
@@ -1766,7 +1750,6 @@
             .btn-cd,
             .btn-maint,
             .btn-clear-seen,
-            .btn-gear-board,
             .btn-manage-sub,
             .btn-manage-del,
             .btn-mute-toggle,
@@ -1788,7 +1771,6 @@
             .leaderboard-panel.visible-in-feed,
             .leaderboard-panel.visible-in-chat,
             .feed-cooldown-panel.visible-in-feed,
-            .feed-maintenance-panel.visible-in-feed,
             .feed-volume-panel.visible-in-feed,
             .feed-users-panel.visible-in-feed {
                 position: static;
@@ -1951,20 +1933,6 @@
         </div>
     </aside>
 
-    <aside id="feed-maintenance-panel" class="feed-maintenance-panel" aria-label="Modo mantenimiento">
-        <div class="feed-cooldown-header">
-            <div style="display:flex; align-items:center; gap:6px;">
-                <span>🛠️ Mantenimiento</span>
-                <span id="maintenance-status-badge" class="maintenance-badge off">Desactivado</span>
-            </div>
-        </div>
-        <div class="feed-cooldown-controls">
-            <button type="button" id="btn-maint-enable" class="btn-maint enable" onclick="setMaintenanceState(true)">Activar</button>
-            <button type="button" id="btn-maint-disable" class="btn-maint disable active" onclick="setMaintenanceState(false)">Desactivar</button>
-            <input type="text" id="maintenance-message-input" class="maintenance-reason-input" placeholder="Aviso para el chat (opcional)" maxlength="140">
-        </div>
-    </aside>
-
     <aside id="feed-volume-panel" class="feed-volume-panel" aria-label="Volumen global y medidor de audio">
         <div class="feed-cooldown-header">
             <span>🔊 Volumen global</span>
@@ -1996,7 +1964,6 @@
         <div class="leaderboard-header">
             <h3>🏆 Leaderboard</h3>
             <div class="leaderboard-header-right">
-                <button type="button" id="btn-open-board-manage" class="btn-gear-board" onclick="openLeaderboardManageModal()" title="Administrar videos y usuarios del leaderboard" style="display: none;">⚙️</button>
                 <span id="leaderboard-count-badge" class="status-pill pending">0 usuarios</span>
             </div>
         </div>
@@ -2019,9 +1986,19 @@
                 <span class="admin-role-pill">Streamer / Admin</span>
             </div>
 
-            <p style="color: var(--text-muted); font-size: 0.86rem; line-height: 1.4;">
-                Sección exclusiva para gestionar rápidamente el estado de la página, la cola de videos y la tabla de puntos.
-            </p>
+            <div class="admin-section-box" aria-label="Control de mantenimiento">
+                <div class="admin-section-top">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <h4>🛠️ Modo Mantenimiento</h4>
+                        <span id="maintenance-status-badge" class="maintenance-badge off">Desactivado</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <button type="button" id="btn-maint-enable" class="btn-maint enable" onclick="setMaintenanceState(true)">Activar</button>
+                        <button type="button" id="btn-maint-disable" class="btn-maint disable active" onclick="setMaintenanceState(false)">Desactivar</button>
+                    </div>
+                </div>
+                <input type="text" id="maintenance-message-input" class="maintenance-reason-input" placeholder="Aviso para el chat (opcional)" maxlength="140">
+            </div>
 
             <div class="admin-menu-grid">
                 <div class="admin-action-card">
@@ -2031,20 +2008,20 @@
                 </div>
 
                 <div class="admin-action-card">
-                    <h4>🛠️ Modo Mantenimiento</h4>
-                    <p id="admin-menu-maint-summary">Estado actual: Desactivado</p>
-                    <button type="button" class="btn-small" onclick="toggleMaintenanceFromAdminMenu()">Alternar mantenimiento</button>
+                    <h4>🏆 Leaderboard</h4>
+                    <p id="admin-menu-board-summary">Usuarios registrados: 0</p>
+                    <button type="button" class="btn-small" onclick="openLeaderboardManageModal()">Administrar tabla</button>
                 </div>
 
                 <div class="admin-action-card">
-                    <h4>🏆 Leaderboard</h4>
-                    <p id="admin-menu-board-summary">Usuarios registrados: 0</p>
-                    <button type="button" class="btn-small" onclick="openLeaderboardManageModal()">Gestionar puntos/usuarios</button>
+                    <h4>📊 Estado Mantenimiento</h4>
+                    <p id="admin-menu-maint-summary">Estado actual: Desactivado</p>
+                    <button type="button" class="btn-small" onclick="toggleMaintenanceFromAdminMenu()">Alternar rápido</button>
                 </div>
 
                 <div class="admin-action-card">
                     <h4>🔒 Sesión de Admin</h4>
-                    <p>Bloquea el acceso rápido en esta pestaña si prestas la pantalla.</p>
+                    <p>Bloquea el acceso en esta pestaña si prestas tu pantalla.</p>
                     <button type="button" class="btn-small" onclick="lockAdminSession()">Bloquear clave</button>
                 </div>
             </div>
@@ -2079,7 +2056,7 @@
 
     <div id="leaderboard-manage-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="manage-modal-title">
         <div class="modal-box wide">
-            <h3 id="manage-modal-title" style="margin-bottom: 4px; font-size: 1.05rem;">⚙️ Administrar Leaderboard</h3>
+            <h3 id="manage-modal-title" style="margin-bottom: 4px; font-size: 1.05rem;">🏆 Administrar Leaderboard</h3>
             <p style="color: var(--text-muted); font-size: 0.83rem;">
                 Resta videos enviados o elimina usuarios de la tabla. Cada cambio pide confirmación.
             </p>
@@ -2304,7 +2281,10 @@
         }
 
         function openLeaderboardManageModal() {
-            if (!isAdminAuthenticated()) return;
+            if (!isAdminAuthenticated()) {
+                requestAdminMenuView();
+                return;
+            }
             const modal = document.getElementById('leaderboard-manage-modal');
             if (!modal) return;
             renderLeaderboardManageModal();
@@ -2633,16 +2613,11 @@
             const panel = document.getElementById('leaderboard-panel');
             const listEl = document.getElementById('leaderboard-list');
             const badgeEl = document.getElementById('leaderboard-count-badge');
-            const gearBtn = document.getElementById('btn-open-board-manage');
             const adminActive = document.getElementById('view-admin').classList.contains('active');
-            const canModify = adminActive && isAdminAuthenticated();
 
             if (panel) {
                 panel.classList.toggle('visible-in-feed', Boolean(adminActive));
                 panel.classList.toggle('visible-in-chat', !adminActive);
-            }
-            if (gearBtn) {
-                gearBtn.style.display = canModify ? 'inline-flex' : 'none';
             }
             if (!listEl || !badgeEl) return;
 
@@ -3034,7 +3009,10 @@
         }
 
         async function setMaintenanceState(enabled) {
-            if (!isAdminAuthenticated()) return;
+            if (!isAdminAuthenticated()) {
+                requestAdminMenuView();
+                return;
+            }
             const msgInput = document.getElementById('maintenance-message-input');
             const customMsg = msgInput ? msgInput.value.trim() : '';
 
@@ -3412,7 +3390,6 @@
 
         function renderFeedUsersPanel() {
             const cdPanel = document.getElementById('feed-cooldown-panel');
-            const maintPanel = document.getElementById('feed-maintenance-panel');
             const volPanel = document.getElementById('feed-volume-panel');
             const panel = document.getElementById('feed-users-panel');
             const listEl = document.getElementById('feed-users-list');
@@ -3421,9 +3398,6 @@
 
             if (cdPanel) {
                 cdPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
-            }
-            if (maintPanel) {
-                maintPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
             }
             if (volPanel) {
                 volPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
