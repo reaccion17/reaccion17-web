@@ -25,6 +25,15 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
+function getRequestSessionToken(req) {
+  const fromBody = typeof req.body?.sessionToken === 'string' ? req.body.sessionToken.trim() : '';
+  const fromQuery = typeof req.query?.sessionToken === 'string' ? req.query.sessionToken.trim() : '';
+  const fromHeader = typeof req.headers['x-viewer-session'] === 'string'
+    ? String(req.headers['x-viewer-session']).trim()
+    : '';
+  return (fromBody || fromHeader || fromQuery || '').slice(0, 128);
+}
+
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
@@ -87,6 +96,25 @@ function parseLastUploadFromRaw(raw) {
   return obj;
 }
 
+function parseViewerSessionsFromRaw(raw) {
+  const obj = {};
+  if (raw?.viewerSessions && typeof raw.viewerSessions === 'object') {
+    Object.entries(raw.viewerSessions).forEach(([k, val]) => {
+      const key = normalizeUser(k);
+      if (!key || !val || typeof val !== 'object') return;
+      const token = String(val.sessionToken || '').trim();
+      if (!token) return;
+      obj[key] = {
+        sessionToken: token,
+        displayName: formatDisplayUser(val.displayName || key),
+        claimedAt: Number(val.claimedAt) || Date.now(),
+        lastSeenAt: Number(val.lastSeenAt) || Date.now()
+      };
+    });
+  }
+  return obj;
+}
+
 function createDefaultState() {
   return {
     items: [],
@@ -100,7 +128,8 @@ function createDefaultState() {
     },
     leaderboard: [],
     ratingHistory: [],
-    lastUploadByUser: {}
+    lastUploadByUser: {},
+    viewerSessions: {}
   };
 }
 
@@ -133,7 +162,8 @@ function loadState() {
       },
       leaderboard: parseLeaderboardFromRaw(raw),
       ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
-      lastUploadByUser: parseLastUploadFromRaw(raw)
+      lastUploadByUser: parseLastUploadFromRaw(raw),
+      viewerSessions: parseViewerSessionsFromRaw(raw)
     };
   } catch {
     return createDefaultState();
@@ -141,6 +171,54 @@ function loadState() {
 }
 
 let state = loadState();
+
+function getPublicSessionOwnersMap() {
+  const map = {};
+  Object.entries(state.viewerSessions || {}).forEach(([key, entry]) => {
+    if (key && entry?.sessionToken) {
+      map[key] = entry.sessionToken;
+    }
+  });
+  return map;
+}
+
+function validateOrClaimViewerSession(rawUser, sessionToken, { autoClaim = true } = {}) {
+  const key = normalizeUser(rawUser);
+  if (!key) {
+    return { ok: false, status: 400, message: 'Nombre de usuario inválido.' };
+  }
+  if (!sessionToken) {
+    return { ok: false, status: 400, message: 'Falta el identificador de sesión del espectador.' };
+  }
+
+  const existing = state.viewerSessions[key];
+  if (existing && existing.sessionToken && existing.sessionToken !== sessionToken) {
+    return {
+      ok: false,
+      status: 409,
+      message: `⛔ El nombre ${formatDisplayUser(rawUser)} ya está reservado en otra sesión activa.`,
+      ownerSession: existing.sessionToken
+    };
+  }
+
+  if (existing && existing.sessionToken === sessionToken) {
+    existing.lastSeenAt = Date.now();
+    existing.displayName = formatDisplayUser(rawUser);
+    return { ok: true, key, claimed: false };
+  }
+
+  if (autoClaim) {
+    state.viewerSessions[key] = {
+      sessionToken,
+      displayName: formatDisplayUser(rawUser),
+      claimedAt: Date.now(),
+      lastSeenAt: Date.now()
+    };
+    return { ok: true, key, claimed: true };
+  }
+
+  return { ok: true, key, claimed: false };
+}
 
 function sortLeaderboard() {
   state.leaderboard.sort((a, b) => {
@@ -240,6 +318,32 @@ const upload = multer({
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
+app.post('/api/session/claim', (req, res) => {
+  const rawUser = String(req.body?.user || req.body?.key || '').trim();
+  const sessionToken = getRequestSessionToken(req);
+  const result = validateOrClaimViewerSession(rawUser, sessionToken, { autoClaim: true });
+
+  if (!result.ok) {
+    return res.status(result.status || 409).json({
+      ok: false,
+      message: result.message,
+      ownerSession: result.ownerSession,
+      sessions: getPublicSessionOwnersMap()
+    });
+  }
+
+  if (result.claimed) {
+    saveState();
+  }
+
+  return res.json({
+    ok: true,
+    key: result.key,
+    claimed: result.claimed,
+    sessions: getPublicSessionOwnersMap()
+  });
+});
+
 app.get('/api/settings/maintenance', (req, res) => {
   res.json(state.maintenance);
 });
@@ -278,7 +382,8 @@ app.get('/api/queue', (req, res) => {
   res.json({
     items,
     maintenance: state.maintenance,
-    leaderboard: state.leaderboard
+    leaderboard: state.leaderboard,
+    sessions: getPublicSessionOwnersMap()
   });
 });
 
@@ -294,11 +399,25 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   }
 
   const user = String(req.body?.user || '').trim().replace(/^@+/, '');
+  const sessionToken = getRequestSessionToken(req);
+
   if (!user || !req.file) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
       fs.unlink(req.file.path, () => {});
     }
     return res.status(400).json({ message: 'Falta usuario o archivo de video.' });
+  }
+
+  const sessionCheck = validateOrClaimViewerSession(user, sessionToken, { autoClaim: true });
+  if (!sessionCheck.ok) {
+    if (req.file?.path && fs.existsSync(req.file.path)) {
+      fs.unlink(req.file.path, () => {});
+    }
+    return res.status(sessionCheck.status || 409).json({
+      message: sessionCheck.message,
+      ownerSession: sessionCheck.ownerSession,
+      sessions: getPublicSessionOwnersMap()
+    });
   }
 
   const userKey = normalizeUser(user);
@@ -321,6 +440,7 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   const newItem = {
     id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     user,
+    sessionToken,
     fileName: req.file.originalname || req.file.filename,
     storedFile: req.file.filename,
     createdAt: Date.now()
@@ -429,6 +549,7 @@ app.post('/api/leaderboard/remove', (req, res) => {
       entry => normalizeUser(entry.key || entry.displayName) !== key
     );
     delete state.lastUploadByUser[key];
+    delete state.viewerSessions[key];
     saveState();
   }
   res.json({ leaderboard: state.leaderboard });
