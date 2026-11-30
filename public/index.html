@@ -129,7 +129,7 @@
 
         .navbar {
             width: 100%;
-            max-width: 540px;
+            max-width: 580px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -214,6 +214,33 @@
             box-shadow: 0 0 14px rgba(145, 70, 255, 0.48);
         }
 
+        .nav-buttons button.btn-admin-crown {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-color: rgba(255, 209, 77, 0.35);
+            color: #ffe394;
+        }
+
+        .nav-buttons button.btn-admin-crown:hover {
+            background: rgba(255, 209, 77, 0.14);
+            border-color: rgba(255, 209, 77, 0.72);
+            color: #fff3cc;
+        }
+
+        .nav-buttons button.btn-admin-crown.active {
+            background: linear-gradient(135deg, #8b4dff 0%, #c4841d 100%);
+            border-color: #ffd14d;
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(255, 209, 77, 0.35);
+        }
+
+        .admin-crown-icon {
+            font-size: 0.92rem;
+            line-height: 1;
+            filter: drop-shadow(0 0 6px rgba(255, 209, 77, 0.6));
+        }
+
         .view-section {
             width: 100%;
             max-width: 860px;
@@ -240,6 +267,75 @@
                 opacity: 1;
                 transform: translateY(0);
             }
+        }
+
+        .admin-menu-wrap {
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 209, 77, 0.28);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        }
+
+        .admin-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-menu-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+
+        .admin-role-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(255, 209, 77, 0.15);
+            color: #ffe082;
+            border: 1px solid rgba(255, 209, 77, 0.45);
+        }
+
+        .admin-menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .admin-action-card {
+            background: #111116;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .admin-action-card h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #efe9ff;
+        }
+
+        .admin-action-card p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.35;
         }
 
         .chat-center-wrap {
@@ -425,7 +521,6 @@
             color: #9e9ea8;
         }
 
-        /* Leaderboard abajo a la derecha */
         .leaderboard-panel {
             position: fixed;
             right: 20px;
@@ -1739,6 +1834,9 @@
                 height: 40px;
                 font-size: 1rem;
             }
+            .admin-menu-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .empty-state {
@@ -1768,6 +1866,10 @@
         <div class="nav-buttons">
             <button id="btn-chat" class="active" onclick="switchView('chat')">Vista Chat</button>
             <button id="btn-admin" onclick="requestAdminView()">Feed</button>
+            <button id="btn-admin-panel" class="btn-admin-crown" onclick="requestAdminMenuView()" title="Menú de Administrador">
+                <span class="admin-crown-icon" aria-hidden="true">👑</span>
+                <span>Admin</span>
+            </button>
         </div>
     </div>
 
@@ -1907,6 +2009,48 @@
         <div id="feed-container"></div>
     </div>
 
+    <div id="view-admin-panel" class="view-section" aria-label="Menú de Administrador">
+        <div class="admin-menu-wrap">
+            <div class="admin-menu-header">
+                <div class="admin-menu-title">
+                    <span>👑</span>
+                    <span>Menú de Admin</span>
+                </div>
+                <span class="admin-role-pill">Streamer / Admin</span>
+            </div>
+
+            <p style="color: var(--text-muted); font-size: 0.86rem; line-height: 1.4;">
+                Sección exclusiva para gestionar rápidamente el estado de la página, la cola de videos y la tabla de puntos.
+            </p>
+
+            <div class="admin-menu-grid">
+                <div class="admin-action-card">
+                    <h4>🎬 Cola de Reacción</h4>
+                    <p id="admin-menu-queue-summary">Videos pendientes en cola: 0</p>
+                    <button type="button" class="btn-small btn-seen" onclick="switchView('admin')">Abrir Feed</button>
+                </div>
+
+                <div class="admin-action-card">
+                    <h4>🛠️ Modo Mantenimiento</h4>
+                    <p id="admin-menu-maint-summary">Estado actual: Desactivado</p>
+                    <button type="button" class="btn-small" onclick="toggleMaintenanceFromAdminMenu()">Alternar mantenimiento</button>
+                </div>
+
+                <div class="admin-action-card">
+                    <h4>🏆 Leaderboard</h4>
+                    <p id="admin-menu-board-summary">Usuarios registrados: 0</p>
+                    <button type="button" class="btn-small" onclick="openLeaderboardManageModal()">Gestionar puntos/usuarios</button>
+                </div>
+
+                <div class="admin-action-card">
+                    <h4>🔒 Sesión de Admin</h4>
+                    <p>Bloquea el acceso rápido en esta pestaña si prestas la pantalla.</p>
+                    <button type="button" class="btn-small" onclick="lockAdminSession()">Bloquear clave</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="side-nav" class="side-nav" aria-label="Navegar entre videos">
         <button onclick="scrollVideo(-1)" class="side-btn" title="Video anterior (Flecha Arriba)">↑</button>
         <button onclick="scrollVideo(1)" class="side-btn" title="Siguiente video (Flecha Abajo)">↓</button>
@@ -1918,7 +2062,7 @@
         <div class="modal-box">
             <h3 id="auth-title" style="margin-bottom: 6px; font-size: 1.05rem;">Acceso Reaccion17</h3>
             <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px;">
-                Ingresa tu clave de streamer para abrir la cola.
+                Ingresa tu clave de streamer para continuar.
             </p>
             <form id="admin-auth-form">
                 <div class="form-group" style="margin-bottom: 10px;">
@@ -2000,6 +2144,8 @@
         const SUBMISSIONS_ADJUST_KEY = 'reaccion17_submissions_adjust_v1';
 
         const DEFAULT_MAINTENANCE_MESSAGE = 'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
+
+        let pendingViewAfterAuth = 'admin';
 
         let cooldownConfig = {
             enabled: true,
@@ -2502,6 +2648,7 @@
 
             const sorted = sortLeaderboardItems(leaderboard);
             badgeEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'usuario' : 'usuarios'}`;
+            renderAdminMenuSummary();
 
             if (sorted.length === 0) {
                 listEl.innerHTML = '<div class="empty-state">Aún no hay usuarios con videos registrados.</div>';
@@ -2792,6 +2939,23 @@
 
         document.getElementById('video-file').addEventListener('change', updateFilePickerUI);
 
+        function renderAdminMenuSummary() {
+            const qEl = document.getElementById('admin-menu-queue-summary');
+            const mEl = document.getElementById('admin-menu-maint-summary');
+            const bEl = document.getElementById('admin-menu-board-summary');
+
+            if (qEl) {
+                qEl.textContent = `Videos pendientes en cola: ${videos.length}`;
+            }
+            if (mEl) {
+                mEl.textContent = `Estado actual: ${maintenanceConfig.enabled ? 'Activo (pausado)' : 'Desactivado'}`;
+            }
+            if (bEl) {
+                const count = sortLeaderboardItems(leaderboard).length;
+                bEl.textContent = `Usuarios registrados: ${count}`;
+            }
+        }
+
         function applyMaintenanceUIState() {
             const isMaint = Boolean(maintenanceConfig.enabled);
             const msgText = String(maintenanceConfig.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE;
@@ -2848,6 +3012,7 @@
                     statusEl.textContent = '';
                 }
             }
+            renderAdminMenuSummary();
         }
 
         async function loadMaintenanceSettings() {
@@ -2889,6 +3054,14 @@
             } catch {
                 // Mantener estado local si no existe el endpoint
             }
+        }
+
+        async function toggleMaintenanceFromAdminMenu() {
+            if (!isAdminAuthenticated()) {
+                requestAdminMenuView();
+                return;
+            }
+            await setMaintenanceState(!maintenanceConfig.enabled);
         }
 
         document.getElementById('maintenance-message-input').addEventListener('change', () => {
@@ -2937,6 +3110,7 @@
 
         function requestAdminView() {
             unlockAudioContext();
+            pendingViewAfterAuth = 'admin';
             if (isAdminAuthenticated()) {
                 switchView('admin');
                 return;
@@ -2948,6 +3122,28 @@
             input.value = '';
             modal.classList.add('open');
             setTimeout(() => input.focus(), 50);
+        }
+
+        function requestAdminMenuView() {
+            unlockAudioContext();
+            pendingViewAfterAuth = 'admin-panel';
+            if (isAdminAuthenticated()) {
+                switchView('admin-panel');
+                return;
+            }
+            const modal = document.getElementById('admin-auth-modal');
+            const input = document.getElementById('admin-pin-input');
+            const errEl = document.getElementById('auth-error');
+            errEl.textContent = '';
+            input.value = '';
+            modal.classList.add('open');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function lockAdminSession() {
+            sessionStorage.removeItem('denora_admin_unlocked');
+            pendingViewAfterAuth = 'admin';
+            switchView('chat');
         }
 
         function closeAdminAuthModal() {
@@ -2962,8 +3158,10 @@
 
             if (enteredPin === ADMIN_PIN) {
                 sessionStorage.setItem('denora_admin_unlocked', 'true');
+                const nextTarget = pendingViewAfterAuth || 'admin';
+                pendingViewAfterAuth = 'admin';
                 closeAdminAuthModal();
-                switchView('admin');
+                switchView(nextTarget);
             } else {
                 errEl.textContent = 'Clave incorrecta.';
             }
@@ -3073,9 +3271,11 @@
 
         function updateQueueCounterUI() {
             const pill = document.getElementById('queue-counter-pill');
-            if (!pill) return;
-            const count = videos.length;
-            pill.textContent = `Cola: ${count} video/s`;
+            if (pill) {
+                const count = videos.length;
+                pill.textContent = `Cola: ${count} video/s`;
+            }
+            renderAdminMenuSummary();
         }
 
         function loadMyHistory() {
@@ -3309,7 +3509,9 @@
         }
 
         function switchView(view) {
-            if (view === 'admin' && !isAdminAuthenticated()) {
+            const needsAuth = view === 'admin' || view === 'admin-panel';
+            if (needsAuth && !isAdminAuthenticated()) {
+                pendingViewAfterAuth = view;
                 requestAdminView();
                 return;
             }
@@ -3318,8 +3520,14 @@
             document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
 
             document.getElementById(`view-${view}`).classList.add('active');
-            document.getElementById(`btn-${view}`).classList.add('active');
+            if (view === 'admin-panel') {
+                document.getElementById('btn-admin-panel')?.classList.add('active');
+            } else {
+                document.getElementById(`btn-${view}`)?.classList.add('active');
+            }
+
             syncUserPanelVisibility();
+            renderAdminMenuSummary();
 
             if (view === 'admin') {
                 renderCooldownControls();
