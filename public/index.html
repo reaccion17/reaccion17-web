@@ -260,6 +260,35 @@
             transition: border-color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
         }
 
+        .card.maintenance-locked {
+            border-color: rgba(255, 179, 71, 0.52);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+
+        .maintenance-banner {
+            display: none;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(255, 179, 71, 0.12);
+            border: 1px solid rgba(255, 179, 71, 0.48);
+            color: #ffd99b;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .maintenance-banner.active {
+            display: block;
+            animation: viewFadeIn 0.2s var(--ease-smooth);
+        }
+
+        .maintenance-banner strong {
+            display: block;
+            font-size: 0.9rem;
+            color: #ffcf86;
+            margin-bottom: 3px;
+        }
+
         .user-queue-panel {
             position: fixed;
             right: 20px;
@@ -415,7 +444,7 @@
 
         .leaderboard-panel.visible-in-feed {
             display: flex;
-            top: 356px;
+            top: 444px;
             bottom: 14px;
             max-height: none;
         }
@@ -684,10 +713,101 @@
             flex-wrap: wrap;
         }
 
+        .feed-maintenance-panel {
+            position: fixed;
+            right: 20px;
+            top: 98px;
+            width: 280px;
+            background: rgba(24, 24, 27, 0.96);
+            border: 1px solid rgba(255, 179, 71, 0.34);
+            border-radius: 16px;
+            padding: 10px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            z-index: 15;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
+
+        .feed-maintenance-panel.visible-in-feed {
+            display: flex;
+        }
+
+        .maintenance-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            transition: background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
+        }
+
+        .maintenance-badge.on {
+            background: rgba(255, 179, 71, 0.18);
+            color: #ffd591;
+            border: 1px solid rgba(255, 179, 71, 0.50);
+        }
+
+        .maintenance-badge.off {
+            background: rgba(0, 245, 147, 0.14);
+            color: #63f5b9;
+            border: 1px solid rgba(0, 245, 147, 0.35);
+        }
+
+        .maintenance-reason-input {
+            width: 100%;
+            padding: 5px 8px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: #0e0e10;
+            color: #fff;
+            font-size: 0.75rem;
+        }
+
+        .maintenance-reason-input:focus {
+            outline: none;
+            border-color: rgba(255, 179, 71, 0.65);
+        }
+
+        .btn-maint {
+            padding: 4px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: #26262c;
+            color: var(--text-main);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
+        }
+
+        .btn-maint:hover {
+            transform: translateY(-1px);
+            background: #34343d;
+            border-color: rgba(255, 179, 71, 0.45);
+        }
+
+        .btn-maint:active {
+            transform: scale(0.95);
+        }
+
+        .btn-maint.enable.active {
+            background: rgba(255, 179, 71, 0.22);
+            border-color: rgba(255, 179, 71, 0.65);
+            color: #ffe0ad;
+            box-shadow: 0 0 10px rgba(255, 179, 71, 0.22);
+        }
+
+        .btn-maint.disable.active {
+            background: rgba(0, 245, 147, 0.18);
+            border-color: rgba(0, 245, 147, 0.52);
+            color: #7df7c6;
+            box-shadow: 0 0 10px rgba(0, 245, 147, 0.18);
+        }
+
         .feed-volume-panel {
             position: fixed;
             right: 20px;
-            top: 108px;
+            top: 204px;
             width: 280px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
@@ -830,9 +950,9 @@
         .feed-users-panel {
             position: fixed;
             right: 20px;
-            top: 218px;
+            top: 310px;
             width: 280px;
-            height: 126px;
+            height: 122px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
             border-radius: 16px;
@@ -1137,6 +1257,10 @@
 
         .status-msg.error {
             color: #ff6b6b;
+        }
+
+        .status-msg.warn {
+            color: #ffd591;
         }
 
         .cooldown-badge {
@@ -1545,6 +1669,7 @@
             .btn-small,
             .btn-rate,
             .btn-cd,
+            .btn-maint,
             .btn-clear-seen,
             .btn-gear-board,
             .btn-manage-sub,
@@ -1568,6 +1693,7 @@
             .leaderboard-panel.visible-in-feed,
             .leaderboard-panel.visible-in-chat,
             .feed-cooldown-panel.visible-in-feed,
+            .feed-maintenance-panel.visible-in-feed,
             .feed-volume-panel.visible-in-feed,
             .feed-users-panel.visible-in-feed {
                 position: static;
@@ -1647,11 +1773,17 @@
 
     <div id="view-chat" class="view-section active">
         <div class="chat-center-wrap">
-            <div class="card">
+            <div id="chat-upload-card" class="card">
                 <h2 style="margin-bottom: 8px;">Enviar videos a la reaccion</h2>
                 <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
                     ¡Súbelo aquí para que entre a las reacciones! Queda en la cola hasta que se vea.
                 </p>
+
+                <div id="chat-maintenance-banner" class="maintenance-banner" role="alert" aria-live="polite">
+                    <strong>🛠️ Página en mantenimiento</strong>
+                    <span id="chat-maintenance-message">La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.</span>
+                </div>
+
                 <form id="video-form">
                     <div class="form-group">
                         <label for="username">Nombre de usuario</label>
@@ -1714,6 +1846,20 @@
             <input type="number" id="cooldown-minutes-input" class="cooldown-mins-input" min="1" max="10080" value="120" title="Minutos de cooldown">
             <button type="button" id="btn-cd-enable" class="btn-cd enable active" onclick="setCooldownState(true)">Activar</button>
             <button type="button" id="btn-cd-disable" class="btn-cd disable" onclick="setCooldownState(false)">Desactivar</button>
+        </div>
+    </aside>
+
+    <aside id="feed-maintenance-panel" class="feed-maintenance-panel" aria-label="Modo mantenimiento">
+        <div class="feed-cooldown-header">
+            <div style="display:flex; align-items:center; gap:6px;">
+                <span>🛠️ Mantenimiento</span>
+                <span id="maintenance-status-badge" class="maintenance-badge off">Desactivado</span>
+            </div>
+        </div>
+        <div class="feed-cooldown-controls">
+            <button type="button" id="btn-maint-enable" class="btn-maint enable" onclick="setMaintenanceState(true)">Activar</button>
+            <button type="button" id="btn-maint-disable" class="btn-maint disable active" onclick="setMaintenanceState(false)">Desactivar</button>
+            <input type="text" id="maintenance-message-input" class="maintenance-reason-input" placeholder="Aviso para el chat (opcional)" maxlength="140">
         </div>
     </aside>
 
@@ -1846,16 +1992,51 @@
         const ADMIN_PIN = 'dn17';
         const MY_HISTORY_KEY = 'reaccion17_downloaded_history_v1';
         const COOLDOWN_TRACK_KEY = 'reaccion17_last_upload_by_user_v1';
+        const MAINTENANCE_STORAGE_KEY = 'reaccion17_maintenance_state_v1';
         const VOLUME_STORAGE_KEY = 'reaccion17_player_volume_v1';
         const MUTED_STORAGE_KEY = 'reaccion17_player_muted_v1';
         const LEADERBOARD_LOCAL_KEY = 'reaccion17_leaderboard_v1';
         const REMOVED_BOARD_USERS_KEY = 'reaccion17_removed_board_users_v1';
         const SUBMISSIONS_ADJUST_KEY = 'reaccion17_submissions_adjust_v1';
 
+        const DEFAULT_MAINTENANCE_MESSAGE = 'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
+
         let cooldownConfig = {
             enabled: true,
             minutes: 120
         };
+
+        function loadLocalMaintenanceConfig() {
+            try {
+                const raw = localStorage.getItem(MAINTENANCE_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed === 'object') {
+                    return {
+                        enabled: Boolean(parsed.enabled),
+                        message: String(parsed.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                }
+            } catch {
+                // Ignorar errores de almacenamiento
+            }
+            return {
+                enabled: false,
+                message: DEFAULT_MAINTENANCE_MESSAGE
+            };
+        }
+
+        function saveLocalMaintenanceConfig(cfg) {
+            try {
+                localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify({
+                    enabled: Boolean(cfg?.enabled),
+                    message: String(cfg?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                }));
+            } catch {
+                // Ignorar errores de cuota
+            }
+        }
+
+        let maintenanceConfig = loadLocalMaintenanceConfig();
 
         let leaderboard = [];
         let hasServerLeaderboardSync = false;
@@ -2084,7 +2265,6 @@
                 }
             });
 
-            // Solo sumar historial local cuando aún no hemos sincronizado con el servidor
             if (!fromServer && !hasServerLeaderboardSync) {
                 loadMyHistory().forEach(h => {
                     const key = normalizeUser(h?.user);
@@ -2612,6 +2792,112 @@
 
         document.getElementById('video-file').addEventListener('change', updateFilePickerUI);
 
+        function applyMaintenanceUIState() {
+            const isMaint = Boolean(maintenanceConfig.enabled);
+            const msgText = String(maintenanceConfig.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE;
+
+            const maintBadge = document.getElementById('maintenance-status-badge');
+            const btnEnable = document.getElementById('btn-maint-enable');
+            const btnDisable = document.getElementById('btn-maint-disable');
+            const msgInput = document.getElementById('maintenance-message-input');
+
+            if (maintBadge) {
+                maintBadge.textContent = isMaint ? 'Activo' : 'Desactivado';
+                maintBadge.className = `maintenance-badge ${isMaint ? 'on' : 'off'}`;
+            }
+            if (btnEnable) {
+                btnEnable.classList.toggle('active', isMaint);
+            }
+            if (btnDisable) {
+                btnDisable.classList.toggle('active', !isMaint);
+            }
+            if (msgInput && document.activeElement !== msgInput) {
+                msgInput.value = msgText === DEFAULT_MAINTENANCE_MESSAGE ? '' : msgText;
+            }
+
+            const chatCard = document.getElementById('chat-upload-card');
+            const bannerEl = document.getElementById('chat-maintenance-banner');
+            const bannerMsgEl = document.getElementById('chat-maintenance-message');
+            const submitBtn = document.getElementById('btn-submit-video');
+            const fileInput = document.getElementById('video-file');
+            const statusEl = document.getElementById('status-msg');
+
+            if (chatCard) {
+                chatCard.classList.toggle('maintenance-locked', isMaint);
+            }
+            if (bannerEl) {
+                bannerEl.classList.toggle('active', isMaint);
+            }
+            if (bannerMsgEl) {
+                bannerMsgEl.textContent = msgText;
+            }
+            if (submitBtn) {
+                submitBtn.disabled = isMaint;
+                submitBtn.textContent = isMaint ? '🛠️ En mantenimiento — Envío pausado' : 'Enviar a la cola';
+            }
+            if (fileInput) {
+                fileInput.disabled = isMaint;
+            }
+            if (statusEl) {
+                if (isMaint) {
+                    statusEl.classList.remove('error');
+                    statusEl.classList.add('warn');
+                    statusEl.textContent = '🛠️ No se pueden enviar videos mientras la página esté en mantenimiento.';
+                } else if (statusEl.classList.contains('warn')) {
+                    statusEl.classList.remove('warn');
+                    statusEl.textContent = '';
+                }
+            }
+        }
+
+        async function loadMaintenanceSettings() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/settings/maintenance`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (typeof data?.enabled === 'boolean') {
+                    maintenanceConfig = {
+                        enabled: data.enabled,
+                        message: String(data?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                    saveLocalMaintenanceConfig(maintenanceConfig);
+                    applyMaintenanceUIState();
+                }
+            } catch {
+                // Mantener configuración local si no existe el endpoint
+            }
+        }
+
+        async function setMaintenanceState(enabled) {
+            if (!isAdminAuthenticated()) return;
+            const msgInput = document.getElementById('maintenance-message-input');
+            const customMsg = msgInput ? msgInput.value.trim() : '';
+
+            maintenanceConfig = {
+                enabled: Boolean(enabled),
+                message: customMsg || DEFAULT_MAINTENANCE_MESSAGE
+            };
+            saveLocalMaintenanceConfig(maintenanceConfig);
+            applyMaintenanceUIState();
+
+            try {
+                await fetch(`${API_BASE}/api/settings/maintenance`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(maintenanceConfig)
+                });
+            } catch {
+                // Mantener estado local si no existe el endpoint
+            }
+        }
+
+        document.getElementById('maintenance-message-input').addEventListener('change', () => {
+            if (!isAdminAuthenticated()) return;
+            setMaintenanceState(maintenanceConfig.enabled);
+        });
+
+        applyMaintenanceUIState();
+
         function setUploadProgressUI(visible, percent = 0, label = 'Subiendo video...') {
             const wrapEl = document.getElementById('upload-progress-wrap');
             const labelEl = document.getElementById('upload-progress-label');
@@ -2926,6 +3212,7 @@
 
         function renderFeedUsersPanel() {
             const cdPanel = document.getElementById('feed-cooldown-panel');
+            const maintPanel = document.getElementById('feed-maintenance-panel');
             const volPanel = document.getElementById('feed-volume-panel');
             const panel = document.getElementById('feed-users-panel');
             const listEl = document.getElementById('feed-users-list');
@@ -2934,6 +3221,9 @@
 
             if (cdPanel) {
                 cdPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
+            }
+            if (maintPanel) {
+                maintPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
             }
             if (volPanel) {
                 volPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
@@ -3033,10 +3323,12 @@
 
             if (view === 'admin') {
                 renderCooldownControls();
+                applyMaintenanceUIState();
                 renderVolumePanelUI();
                 renderFeedUsersPanel();
                 renderFeed();
             } else {
+                applyMaintenanceUIState();
                 renderUserVideosPanel();
                 updateSideNavVisibility();
                 unloadAllFeedVideos();
@@ -3241,6 +3533,16 @@
             const status = document.getElementById('status-msg');
             const submitBtn = document.getElementById('btn-submit-video');
 
+            await loadMaintenanceSettings();
+
+            if (maintenanceConfig.enabled) {
+                applyMaintenanceUIState();
+                status.classList.remove('error');
+                status.classList.add('warn');
+                status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
+                return;
+            }
+
             const username = usernameInput ? usernameInput.value.trim() : '';
             const file = fileInput && fileInput.files ? fileInput.files[0] : null;
 
@@ -3250,6 +3552,7 @@
 
             const remainingLocalMs = getRemainingLocalCooldownMs(username);
             if (remainingLocalMs > 0) {
+                status.classList.remove('warn');
                 status.classList.add('error');
                 status.textContent = `⏳ Cooldown activo: espera ${formatRemainingTime(remainingLocalMs)} para volver a enviar.`;
                 return;
@@ -3257,7 +3560,7 @@
 
             localStorage.setItem('denora_last_username', username);
             if (submitBtn) submitBtn.disabled = true;
-            status.classList.remove('error');
+            status.classList.remove('error', 'warn');
             status.textContent = '';
 
             try {
@@ -3289,6 +3592,18 @@
                     setRemainingCooldownMs(username, waitMs);
                     status.classList.add('error');
                     status.textContent = result.data?.message || `⏳ Cooldown activo: espera ${formatRemainingTime(waitMs)} para volver a enviar.`;
+                    return;
+                } else if (result.status === 503 || result.data?.maintenance === true) {
+                    setUploadProgressUI(false, 0, 'Subiendo video...');
+                    maintenanceConfig = {
+                        enabled: true,
+                        message: String(result.data?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                    saveLocalMaintenanceConfig(maintenanceConfig);
+                    applyMaintenanceUIState();
+                    status.classList.remove('error');
+                    status.classList.add('warn');
+                    status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
                     return;
                 } else {
                     setUserLastUploadTime(username, Date.now());
@@ -3323,7 +3638,7 @@
 
                 fileInput.value = '';
                 updateFilePickerUI();
-                status.classList.remove('error');
+                status.classList.remove('error', 'warn');
                 status.textContent = '✅ ¡Video agregado a la cola!';
                 setTimeout(() => {
                     status.textContent = '';
@@ -3338,7 +3653,7 @@
                     status.classList.remove('error');
                 }, 3500);
             } finally {
-                if (submitBtn) submitBtn.disabled = false;
+                if (submitBtn) submitBtn.disabled = Boolean(maintenanceConfig.enabled);
             }
         });
 
@@ -3571,6 +3886,15 @@
 
                 videos = nextVideos;
 
+                if (data?.maintenance && typeof data.maintenance.enabled === 'boolean') {
+                    maintenanceConfig = {
+                        enabled: data.maintenance.enabled,
+                        message: String(data.maintenance.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                    saveLocalMaintenanceConfig(maintenanceConfig);
+                    applyMaintenanceUIState();
+                }
+
                 if (Array.isArray(data?.leaderboard)) {
                     hasServerLeaderboardSync = true;
                     leaderboard = sortLeaderboardItems(data.leaderboard, true);
@@ -3596,6 +3920,7 @@
         }
 
         loadCooldownSettings();
+        loadMaintenanceSettings();
         refreshQueue();
         pollTimer = setInterval(refreshQueue, 4000);
     </script>
