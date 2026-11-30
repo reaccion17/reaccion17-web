@@ -25,19 +25,17 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
-function getRequestSessionToken(req) {
-  const fromBody = typeof req.body?.sessionToken === 'string' ? req.body.sessionToken.trim() : '';
-  const fromQuery = typeof req.query?.sessionToken === 'string' ? req.query.sessionToken.trim() : '';
-  const fromHeader = typeof req.headers['x-viewer-session'] === 'string'
-    ? String(req.headers['x-viewer-session']).trim()
+function getRequestPasswordHash(req) {
+  const fromBody = typeof req.body?.passwordHash === 'string' ? req.body.passwordHash.trim() : '';
+  const fromHeader = typeof req.headers['x-viewer-password-hash'] === 'string'
+    ? String(req.headers['x-viewer-password-hash']).trim()
     : '';
-  return (fromBody || fromHeader || fromQuery || '').slice(0, 128);
+  return (fromBody || fromHeader || '').slice(0, 256);
 }
 
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
-  // Formato antiguo: "leaderboardByUser": [["key", { ... }]]
   if (Array.isArray(raw?.leaderboardByUser)) {
     raw.leaderboardByUser.forEach(([k, entry]) => {
       if (!entry || typeof entry !== 'object') return;
@@ -55,7 +53,6 @@ function parseLeaderboardFromRaw(raw) {
     });
   }
 
-  // Formato nuevo/directo: "leaderboard": [ { ... } ]
   if (Array.isArray(raw?.leaderboard)) {
     raw.leaderboard.forEach(entry => {
       if (!entry || typeof entry !== 'object') return;
@@ -96,19 +93,19 @@ function parseLastUploadFromRaw(raw) {
   return obj;
 }
 
-function parseViewerSessionsFromRaw(raw) {
+function parseViewerAuthFromRaw(raw) {
   const obj = {};
-  if (raw?.viewerSessions && typeof raw.viewerSessions === 'object') {
-    Object.entries(raw.viewerSessions).forEach(([k, val]) => {
+  if (raw?.viewerAuth && typeof raw.viewerAuth === 'object') {
+    Object.entries(raw.viewerAuth).forEach(([k, val]) => {
       const key = normalizeUser(k);
       if (!key || !val || typeof val !== 'object') return;
-      const token = String(val.sessionToken || '').trim();
-      if (!token) return;
+      const passwordHash = String(val.passwordHash || '').trim();
+      if (!passwordHash) return;
       obj[key] = {
-        sessionToken: token,
+        passwordHash,
         displayName: formatDisplayUser(val.displayName || key),
-        claimedAt: Number(val.claimedAt) || Date.now(),
-        lastSeenAt: Number(val.lastSeenAt) || Date.now()
+        createdAt: Number(val.createdAt) || Date.now(),
+        updatedAt: Number(val.updatedAt) || Date.now()
       };
     });
   }
@@ -129,7 +126,7 @@ function createDefaultState() {
     leaderboard: [],
     ratingHistory: [],
     lastUploadByUser: {},
-    viewerSessions: {}
+    viewerAuth: {}
   };
 }
 
@@ -163,7 +160,7 @@ function loadState() {
       leaderboard: parseLeaderboardFromRaw(raw),
       ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
       lastUploadByUser: parseLastUploadFromRaw(raw),
-      viewerSessions: parseViewerSessionsFromRaw(raw)
+      viewerAuth: parseViewerAuthFromRaw(raw)
     };
   } catch {
     return createDefaultState();
@@ -172,52 +169,64 @@ function loadState() {
 
 let state = loadState();
 
-function getPublicSessionOwnersMap() {
-  const map = {};
-  Object.entries(state.viewerSessions || {}).forEach(([key, entry]) => {
-    if (key && entry?.sessionToken) {
-      map[key] = entry.sessionToken;
-    }
+function getProtectedUsersList() {
+  const set = new Set();
+  Object.keys(state.viewerAuth || {}).forEach(key => {
+    const clean = normalizeUser(key);
+    if (clean) set.add(clean);
   });
-  return map;
+  (state.leaderboard || []).forEach(entry => {
+    const clean = normalizeUser(entry?.key || entry?.displayName);
+    if (clean) set.add(clean);
+  });
+  return Array.from(set);
 }
 
-function validateOrClaimViewerSession(rawUser, sessionToken, { autoClaim = true } = {}) {
+function authenticateOrRegisterName(rawUser, passwordHash, { allowRegister = true } = {}) {
   const key = normalizeUser(rawUser);
   if (!key) {
     return { ok: false, status: 400, message: 'Nombre de usuario inválido.' };
   }
-  if (!sessionToken) {
-    return { ok: false, status: 400, message: 'Falta el identificador de sesión del espectador.' };
-  }
 
-  const existing = state.viewerSessions[key];
-  if (existing && existing.sessionToken && existing.sessionToken !== sessionToken) {
-    return {
-      ok: false,
-      status: 409,
-      message: `⛔ El nombre ${formatDisplayUser(rawUser)} ya está reservado en otra sesión activa.`,
-      ownerSession: existing.sessionToken
-    };
-  }
-
-  if (existing && existing.sessionToken === sessionToken) {
-    existing.lastSeenAt = Date.now();
+  const existing = state.viewerAuth[key];
+  if (existing && existing.passwordHash) {
+    if (!passwordHash) {
+      return {
+        ok: false,
+        status: 401,
+        message: `🔐 ${formatDisplayUser(rawUser)} ya tiene contraseña: escríbela para continuar.`
+      };
+    }
+    if (existing.passwordHash !== passwordHash) {
+      return {
+        ok: false,
+        status: 401,
+        message: `❌ Contraseña incorrecta para ${formatDisplayUser(rawUser)}.`
+      };
+    }
     existing.displayName = formatDisplayUser(rawUser);
-    return { ok: true, key, claimed: false };
+    existing.updatedAt = Date.now();
+    return { ok: true, key, registered: false };
   }
 
-  if (autoClaim) {
-    state.viewerSessions[key] = {
-      sessionToken,
+  if (allowRegister) {
+    if (!passwordHash || passwordHash.length < 4) {
+      return {
+        ok: false,
+        status: 400,
+        message: '⚠️ Este nombre es nuevo: agrega una contraseña para protegerlo.'
+      };
+    }
+    state.viewerAuth[key] = {
+      passwordHash,
       displayName: formatDisplayUser(rawUser),
-      claimedAt: Date.now(),
-      lastSeenAt: Date.now()
+      createdAt: Date.now(),
+      updatedAt: Date.now()
     };
-    return { ok: true, key, claimed: true };
+    return { ok: true, key, registered: true };
   }
 
-  return { ok: true, key, claimed: false };
+  return { ok: true, key, registered: false };
 }
 
 function sortLeaderboard() {
@@ -318,29 +327,31 @@ const upload = multer({
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
-app.post('/api/session/claim', (req, res) => {
+app.post('/api/session/auth', (req, res) => {
   const rawUser = String(req.body?.user || req.body?.key || '').trim();
-  const sessionToken = getRequestSessionToken(req);
-  const result = validateOrClaimViewerSession(rawUser, sessionToken, { autoClaim: true });
+  const passwordHash = getRequestPasswordHash(req);
+  const action = req.body?.action === 'login' ? 'login' : 'register';
+  const result = authenticateOrRegisterName(rawUser, passwordHash, {
+    allowRegister: action === 'register'
+  });
 
   if (!result.ok) {
-    return res.status(result.status || 409).json({
+    return res.status(result.status || 401).json({
       ok: false,
       message: result.message,
-      ownerSession: result.ownerSession,
-      sessions: getPublicSessionOwnersMap()
+      protectedUsers: getProtectedUsersList()
     });
   }
 
-  if (result.claimed) {
+  if (result.registered) {
     saveState();
   }
 
   return res.json({
     ok: true,
     key: result.key,
-    claimed: result.claimed,
-    sessions: getPublicSessionOwnersMap()
+    registered: result.registered,
+    protectedUsers: getProtectedUsersList()
   });
 });
 
@@ -383,7 +394,7 @@ app.get('/api/queue', (req, res) => {
     items,
     maintenance: state.maintenance,
     leaderboard: state.leaderboard,
-    sessions: getPublicSessionOwnersMap()
+    protectedUsers: getProtectedUsersList()
   });
 });
 
@@ -399,7 +410,7 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   }
 
   const user = String(req.body?.user || '').trim().replace(/^@+/, '');
-  const sessionToken = getRequestSessionToken(req);
+  const passwordHash = getRequestPasswordHash(req);
 
   if (!user || !req.file) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
@@ -408,15 +419,14 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
     return res.status(400).json({ message: 'Falta usuario o archivo de video.' });
   }
 
-  const sessionCheck = validateOrClaimViewerSession(user, sessionToken, { autoClaim: true });
-  if (!sessionCheck.ok) {
+  const authCheck = authenticateOrRegisterName(user, passwordHash, { allowRegister: true });
+  if (!authCheck.ok) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
       fs.unlink(req.file.path, () => {});
     }
-    return res.status(sessionCheck.status || 409).json({
-      message: sessionCheck.message,
-      ownerSession: sessionCheck.ownerSession,
-      sessions: getPublicSessionOwnersMap()
+    return res.status(authCheck.status || 401).json({
+      message: authCheck.message,
+      protectedUsers: getProtectedUsersList()
     });
   }
 
@@ -440,7 +450,6 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   const newItem = {
     id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     user,
-    sessionToken,
     fileName: req.file.originalname || req.file.filename,
     storedFile: req.file.filename,
     createdAt: Date.now()
@@ -549,7 +558,7 @@ app.post('/api/leaderboard/remove', (req, res) => {
       entry => normalizeUser(entry.key || entry.displayName) !== key
     );
     delete state.lastUploadByUser[key];
-    delete state.viewerSessions[key];
+    delete state.viewerAuth[key];
     saveState();
   }
   res.json({ leaderboard: state.leaderboard });
