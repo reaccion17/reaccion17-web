@@ -2,650 +2,361 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const { createClient } = require('@supabase/supabase-js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
-const STATE_FILE = path.join(DATA_DIR, 'state.json');
-const REMOTE_STATE_PATH = 'state/reaccion17-state.json';
-
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'reaccion17-videos';
-
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-  console.warn('⚠️ Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en las variables de entorno.');
-}
-
-const supabase = createClient(SUPABASE_URL || '', SUPABASE_SERVICE_ROLE_KEY || '', {
-  auth: { persistSession: false }
-});
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+const DATA_FILE = path.join(__dirname, 'data-state.json');
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
-fs.mkdirSync(DATA_DIR, { recursive: true });
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
-let queueItems = [];
-let cooldownSettings = {
-  enabled: true,
-  minutes: 120
-};
-const lastUploadByUser = new Map();
-const leaderboardByUser = new Map();
-let ratingHistory = [];
-let stateLoadedSuccessfully = false;
+const DEFAULT_MAINTENANCE_MESSAGE =
+  'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
 
-function normalizeUsername(name) {
+function createDefaultState() {
+  return {
+    items: [],
+    cooldown: {
+      enabled: true,
+      minutes: 120
+    },
+    maintenance: {
+      enabled: false,
+      message: DEFAULT_MAINTENANCE_MESSAGE
+    },
+    leaderboard: [],
+    lastUploadByUser: {}
+  };
+}
+
+function loadState() {
+  try {
+    if (!fs.existsSync(DATA_FILE)) {
+      const initial = createDefaultState();
+      fs.writeFileSync(DATA_FILE, JSON.stringify(initial, null, 2));
+      return initial;
+    }
+    const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    const base = createDefaultState();
+    return {
+      items: Array.isArray(raw?.items) ? raw.items : [],
+      cooldown: {
+        enabled: typeof raw?.cooldown?.enabled === 'boolean' ? raw.cooldown.enabled : base.cooldown.enabled,
+        minutes:
+          Number.isFinite(Number(raw?.cooldown?.minutes)) && Number(raw.cooldown.minutes) > 0
+            ? Math.round(Number(raw.cooldown.minutes))
+            : base.cooldown.minutes
+      },
+      maintenance: {
+        enabled: Boolean(raw?.maintenance?.enabled),
+        message: String(raw?.maintenance?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+      },
+      leaderboard: Array.isArray(raw?.leaderboard) ? raw.leaderboard : [],
+      lastUploadByUser:
+        raw?.lastUploadByUser && typeof raw.lastUploadByUser === 'object' ? raw.lastUploadByUser : {}
+    };
+  } catch {
+    return createDefaultState();
+  }
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
+  } catch (err) {
+    console.error('Error guardando estado:', err);
+  }
+}
+
+function normalizeUser(name) {
   return String(name || '').trim().replace(/^@+/, '').toLowerCase();
 }
 
-function formatDisplayUsername(name) {
+function formatDisplayUser(name) {
   const clean = String(name || '').trim().replace(/^@+/, '');
   return clean ? `@${clean}` : '@Anónimo';
 }
 
-function ensureUserInLeaderboard(rawUsername, submittedDelta = 0) {
-  const key = normalizeUsername(rawUsername) || 'anonimo';
-  const displayName = formatDisplayUsername(rawUsername);
-  const existing = leaderboardByUser.get(key) || {
-    key,
-    displayName,
-    totalScore: 0,
-    ratingsCount: 0,
-    submissionsCount: 0,
-    lastRating: null,
-    updatedAt: Date.now()
-  };
-
-  existing.displayName = displayName;
-  existing.totalScore = Number(existing.totalScore || 0);
-  existing.ratingsCount = Number(existing.ratingsCount || 0);
-  existing.submissionsCount = Math.max(0, Number(existing.submissionsCount || 0) + submittedDelta);
-  existing.updatedAt = Date.now();
-
-  leaderboardByUser.set(key, existing);
-  return existing;
+function sortLeaderboard() {
+  state.leaderboard.sort((a, b) => {
+    const scoreDiff = (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0);
+    if (scoreDiff !== 0) return scoreDiff;
+    const ratingsDiff = (Number(b.ratingsCount) || 0) - (Number(a.ratingsCount) || 0);
+    if (ratingsDiff !== 0) return ratingsDiff;
+    const subsDiff = (Number(b.submissionsCount) || 0) - (Number(a.submissionsCount) || 0);
+    if (subsDiff !== 0) return subsDiff;
+    return String(a.displayName || '').localeCompare(String(b.displayName || ''));
+  });
 }
 
-function getSortedLeaderboard() {
-  return Array.from(leaderboardByUser.values())
-    .filter((entry) => entry && (
-      Number(entry.totalScore) > 0 ||
-      Number(entry.ratingsCount) > 0 ||
-      Number(entry.submissionsCount) > 0
-    ))
-    .sort((a, b) => {
-      const scoreDiff = (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0);
-      if (scoreDiff !== 0) return scoreDiff;
-      const ratingsDiff = (Number(b.ratingsCount) || 0) - (Number(a.ratingsCount) || 0);
-      if (ratingsDiff !== 0) return ratingsDiff;
-      const subsDiff = (Number(b.submissionsCount) || 0) - (Number(a.submissionsCount) || 0);
-      if (subsDiff !== 0) return subsDiff;
-      return String(a.displayName).localeCompare(String(b.displayName));
-    });
-}
+function upsertLeaderboardSubmission(rawUser) {
+  const key = normalizeUser(rawUser) || 'anonimo';
+  const displayName = formatDisplayUser(rawUser);
+  let entry = state.leaderboard.find(item => normalizeUser(item.key || item.displayName) === key);
 
-function addUserScore(rawUsername, rating, videoId = null, fileName = null) {
-  const key = normalizeUsername(rawUsername) || 'anonimo';
-  const displayName = formatDisplayUsername(rawUsername);
-  const existing = ensureUserInLeaderboard(rawUsername, 0);
-
-  existing.displayName = displayName;
-  existing.totalScore = Number(existing.totalScore || 0) + rating;
-  existing.ratingsCount = Number(existing.ratingsCount || 0) + 1;
-  existing.lastRating = rating;
-  existing.updatedAt = Date.now();
-
-  leaderboardByUser.set(key, existing);
-
-  const eventEntry = {
-    eventId: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    key,
-    displayName,
-    rating,
-    videoId: videoId || null,
-    fileName: fileName || null,
-    createdAt: Date.now()
-  };
-  ratingHistory.push(eventEntry);
-  if (ratingHistory.length > 100) {
-    ratingHistory = ratingHistory.slice(-100);
-  }
-
-  return { entry: existing, eventEntry };
-}
-
-function removeUserVideosFromLeaderboard(rawUserOrKey, amount = 1) {
-  const key = normalizeUsername(rawUserOrKey);
-  if (!key) return false;
-  const dec = Math.max(1, Number(amount) || 1);
-  const existing = leaderboardByUser.get(key);
-  if (!existing) return false;
-
-  const nextSubs = Math.max(0, Number(existing.submissionsCount || 0) - dec);
-  const score = Number(existing.totalScore || 0);
-  const count = Number(existing.ratingsCount || 0);
-
-  if (nextSubs <= 0 && score <= 0 && count <= 0) {
-    leaderboardByUser.delete(key);
-  } else {
-    leaderboardByUser.set(key, {
-      ...existing,
-      submissionsCount: nextSubs,
+  if (!entry) {
+    entry = {
+      key,
+      displayName,
+      totalScore: 0,
+      ratingsCount: 0,
+      submissionsCount: 0,
+      lastRating: null,
       updatedAt: Date.now()
-    });
-  }
-  return true;
-}
-
-function deleteUserCompletelyFromLeaderboard(rawUserOrKey) {
-  const key = normalizeUsername(rawUserOrKey);
-  if (!key) return false;
-
-  const existedInBoard = leaderboardByUser.has(key);
-  leaderboardByUser.delete(key);
-  lastUploadByUser.delete(key);
-  ratingHistory = ratingHistory.filter((ev) => normalizeUsername(ev.key || ev.displayName) !== key);
-
-  return existedInBoard;
-}
-
-function undoRatingEventById(eventId) {
-  const idx = eventId
-    ? ratingHistory.findIndex((ev) => ev.eventId === eventId)
-    : ratingHistory.length - 1;
-
-  if (idx === -1) return null;
-
-  const [removedEvent] = ratingHistory.splice(idx, 1);
-  const key = normalizeUsername(removedEvent.key || removedEvent.displayName) || 'anonimo';
-  const existing = leaderboardByUser.get(key);
-
-  if (existing) {
-    const nextScore = Math.max(0, Number(existing.totalScore || 0) - Number(removedEvent.rating || 0));
-    const nextCount = Math.max(0, Number(existing.ratingsCount || 0) - 1);
-    const subsCount = Math.max(0, Number(existing.submissionsCount || 0));
-
-    const remainingUserEvents = ratingHistory.filter((ev) => ev.key === key);
-    const prevEvent = remainingUserEvents[remainingUserEvents.length - 1];
-
-    if (nextScore <= 0 && nextCount <= 0 && subsCount <= 0) {
-      leaderboardByUser.delete(key);
-    } else {
-      leaderboardByUser.set(key, {
-        ...existing,
-        totalScore: nextScore,
-        ratingsCount: nextCount,
-        submissionsCount: subsCount,
-        lastRating: prevEvent ? prevEvent.rating : null,
-        updatedAt: Date.now()
-      });
-    }
-  }
-
-  return removedEvent;
-}
-
-function getPublicVideoUrl(storagePath) {
-  if (!storagePath) return '';
-  const { data } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(storagePath);
-  return data?.publicUrl || '';
-}
-
-async function deleteStorageObject(storagePath) {
-  if (!storagePath) return;
-  try {
-    const { error } = await supabase.storage.from(SUPABASE_BUCKET).remove([storagePath]);
-    if (error) {
-      console.error('Error borrando objeto en Supabase Storage:', error.message);
-    }
-  } catch (err) {
-    console.error('Excepción borrando objeto en Supabase Storage:', err.message);
-  }
-}
-
-async function deleteFallbackVideoById(id) {
-  const cleanId = String(id || '').trim();
-  if (!cleanId || cleanId.startsWith('local_')) return;
-
-  const candidatePaths = ['.mp4', '.webm', '.mov', '.mkv', '.m4v'].map((ext) => `videos/${cleanId}${ext}`);
-  try {
-    const { error } = await supabase.storage.from(SUPABASE_BUCKET).remove(candidatePaths);
-    if (error) {
-      console.error('Error en borrado de respaldo en Supabase Storage:', error.message);
-    }
-  } catch (err) {
-    console.error('Excepción en borrado de respaldo en Supabase Storage:', err.message);
-  }
-}
-
-function buildStatePayload() {
-  return {
-    queueItems,
-    cooldownSettings,
-    lastUploadByUser: Array.from(lastUploadByUser.entries()),
-    leaderboardByUser: Array.from(leaderboardByUser.entries()),
-    ratingHistory
-  };
-}
-
-function writeLocalStateFile(payload) {
-  try {
-    const tempFile = `${STATE_FILE}.tmp`;
-    fs.writeFileSync(tempFile, JSON.stringify(payload, null, 2), 'utf8');
-    fs.renameSync(tempFile, STATE_FILE);
-  } catch (err) {
-    console.error('Error guardando estado local:', err.message);
-  }
-}
-
-async function syncStateToSupabase(payload) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return;
-  try {
-    const buffer = Buffer.from(JSON.stringify(payload, null, 2), 'utf8');
-    const { error } = await supabase.storage
-      .from(SUPABASE_BUCKET)
-      .upload(REMOTE_STATE_PATH, buffer, {
-        contentType: 'application/json',
-        upsert: true
-      });
-    if (error) {
-      console.error('❌ Error guardando estado en Supabase Storage:', error.message);
-    } else {
-      console.log(`✅ Estado sincronizado en Supabase Storage (${payload.queueItems.length} videos).`);
-    }
-  } catch (err) {
-    console.error('❌ Excepción guardando estado en Supabase Storage:', err.message);
-  }
-}
-
-function saveState() {
-  const payload = buildStatePayload();
-  writeLocalStateFile(payload);
-  return syncStateToSupabase(payload);
-}
-
-function hydrateStateFromObject(parsed) {
-  if (!parsed || typeof parsed !== 'object') return;
-
-  if (Array.isArray(parsed.queueItems)) {
-    queueItems = parsed.queueItems
-      .filter((item) => item && item.id && item.storagePath)
-      .map((item) => ({
-        ...item,
-        publicUrl: item.publicUrl || getPublicVideoUrl(item.storagePath),
-        streamUrl: `/api/queue/${encodeURIComponent(item.id)}/stream`
-      }));
-  }
-
-  if (parsed.cooldownSettings && typeof parsed.cooldownSettings === 'object') {
-    const mins = Number(parsed.cooldownSettings.minutes);
-    cooldownSettings = {
-      enabled: typeof parsed.cooldownSettings.enabled === 'boolean' ? parsed.cooldownSettings.enabled : true,
-      minutes: Number.isFinite(mins) && mins > 0 ? Math.min(10080, Math.round(mins)) : 120
     };
+    state.leaderboard.push(entry);
   }
 
-  if (Array.isArray(parsed.lastUploadByUser)) {
-    lastUploadByUser.clear();
-    const cooldownMs = Math.max(cooldownSettings.minutes * 60 * 1000, 24 * 60 * 60 * 1000);
-    const now = Date.now();
-    for (const entry of parsed.lastUploadByUser) {
-      if (!Array.isArray(entry) || entry.length < 2) continue;
-      const key = normalizeUsername(entry[0]);
-      const ts = Number(entry[1]);
-      if (key && Number.isFinite(ts) && ts > 0 && (now - ts) <= cooldownMs) {
-        lastUploadByUser.set(key, ts);
-      }
-    }
-  }
-
-  if (Array.isArray(parsed.leaderboardByUser)) {
-    leaderboardByUser.clear();
-    for (const entry of parsed.leaderboardByUser) {
-      if (!Array.isArray(entry) || entry.length < 2) continue;
-      const rawKey = normalizeUsername(entry[0]);
-      const val = entry[1];
-      if (!val || typeof val !== 'object') continue;
-      const key = rawKey || normalizeUsername(val.displayName) || 'anonimo';
-      const totalScore = Number(val.totalScore) || 0;
-      const ratingsCount = Number(val.ratingsCount) || 0;
-      const submissionsCount = Number(val.submissionsCount) || 0;
-      if (totalScore > 0 || ratingsCount > 0 || submissionsCount > 0) {
-        leaderboardByUser.set(key, {
-          key,
-          displayName: formatDisplayUsername(val.displayName || key),
-          totalScore,
-          ratingsCount,
-          submissionsCount,
-          lastRating: Number.isFinite(Number(val.lastRating)) ? Number(val.lastRating) : null,
-          updatedAt: Number(val.updatedAt) || 0
-        });
-      }
-    }
-  }
-
-  if (Array.isArray(parsed.ratingHistory)) {
-    ratingHistory = parsed.ratingHistory
-      .filter((ev) => ev && typeof ev === 'object' && Number(ev.rating) >= 1 && Number(ev.rating) <= 10)
-      .slice(-100);
-  }
+  entry.displayName = displayName;
+  entry.submissionsCount = (Number(entry.submissionsCount) || 0) + 1;
+  entry.updatedAt = Date.now();
+  sortLeaderboard();
 }
 
-async function loadStateFromSupabase() {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    return { ok: false, notFound: false, data: null };
-  }
-  try {
-    const { data, error } = await supabase.storage
-      .from(SUPABASE_BUCKET)
-      .download(REMOTE_STATE_PATH);
+function upsertLeaderboardRating(rawUser, rating) {
+  const key = normalizeUser(rawUser) || 'anonimo';
+  const displayName = formatDisplayUser(rawUser);
+  let entry = state.leaderboard.find(item => normalizeUser(item.key || item.displayName) === key);
 
-    if (error) {
-      const msg = String(error.message || '').toLowerCase();
-      const notFound = msg.includes('not found') || msg.includes('object not found') || error.statusCode === '404' || error.statusCode === 404;
-      if (!notFound) {
-        console.error('⚠️ Error descargando estado desde Supabase Storage:', error.message);
-      }
-      return { ok: false, notFound, data: null };
-    }
-
-    if (!data) {
-      return { ok: true, notFound: true, data: null };
-    }
-
-    const text = await data.text();
-    const parsed = JSON.parse(text);
-    return {
-      ok: true,
-      notFound: false,
-      data: parsed && typeof parsed === 'object' ? parsed : null
+  if (!entry) {
+    entry = {
+      key,
+      displayName,
+      totalScore: 0,
+      ratingsCount: 0,
+      submissionsCount: 1,
+      lastRating: null,
+      updatedAt: Date.now()
     };
-  } catch (err) {
-    console.error('⚠️ Excepción leyendo estado desde Supabase Storage:', err.message);
-    return { ok: false, notFound: false, data: null };
+    state.leaderboard.push(entry);
   }
+
+  entry.displayName = displayName;
+  entry.totalScore = (Number(entry.totalScore) || 0) + rating;
+  entry.ratingsCount = (Number(entry.ratingsCount) || 0) + 1;
+  entry.lastRating = rating;
+  entry.updatedAt = Date.now();
+  sortLeaderboard();
 }
 
-async function loadState() {
-  const remoteResult = await loadStateFromSupabase();
-
-  if (remoteResult.ok && remoteResult.data) {
-    hydrateStateFromObject(remoteResult.data);
-    stateLoadedSuccessfully = true;
-    writeLocalStateFile(buildStatePayload());
-    console.log(`📥 Estado cargado desde Supabase Storage (${queueItems.length} videos).`);
-  } else if (fs.existsSync(STATE_FILE)) {
-    try {
-      const raw = fs.readFileSync(STATE_FILE, 'utf8');
-      const parsed = JSON.parse(raw);
-      hydrateStateFromObject(parsed);
-      console.log(`📂 Estado cargado desde disco local (${queueItems.length} videos).`);
-    } catch (err) {
-      console.error('Error cargando estado local:', err.message);
-    }
-    if (remoteResult.ok && remoteResult.notFound) {
-      await saveState();
-    }
-  } else if (remoteResult.ok && remoteResult.notFound) {
-    await saveState();
-  } else {
-    console.warn('⚠️ No se pudo leer el estado remoto ni local al iniciar; se evitará sobrescribir hasta tener cambios.');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase() || '.mp4';
+    const safeBase = path
+      .basename(file.originalname || 'video', ext)
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 40);
+    cb(null, `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeBase}${ext}`);
   }
-}
+});
 
 const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 250 * 1024 * 1024 }
+  storage,
+  limits: { fileSize: 200 * 1024 * 1024 }
 });
 
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
-app.get('/api/queue', (_req, res) => {
+// Estado de mantenimiento (compartido para todos los dispositivos)
+app.get('/api/settings/maintenance', (req, res) => {
+  res.json(state.maintenance);
+});
+
+app.put('/api/settings/maintenance', (req, res) => {
+  const enabled = Boolean(req.body?.enabled);
+  const customMsg = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  state.maintenance = {
+    enabled,
+    message: customMsg || DEFAULT_MAINTENANCE_MESSAGE
+  };
+  saveState();
+  res.json(state.maintenance);
+});
+
+// Cooldown
+app.get('/api/settings/cooldown', (req, res) => {
+  res.json(state.cooldown);
+});
+
+app.put('/api/settings/cooldown', (req, res) => {
+  const enabled = Boolean(req.body?.enabled);
+  const mins = Number(req.body?.minutes);
+  state.cooldown = {
+    enabled,
+    minutes: Number.isFinite(mins) && mins > 0 ? Math.min(10080, Math.round(mins)) : 120
+  };
+  saveState();
+  res.json(state.cooldown);
+});
+
+// Obtener cola + mantenimiento + leaderboard
+app.get('/api/queue', (req, res) => {
+  const items = state.items.map(item => ({
+    ...item,
+    streamUrl: `/api/queue/${encodeURIComponent(item.id)}/stream`
+  }));
   res.json({
-    items: queueItems,
-    leaderboard: getSortedLeaderboard(),
-    ratingHistory: ratingHistory.slice(-20)
+    items,
+    maintenance: state.maintenance,
+    leaderboard: state.leaderboard
   });
 });
 
-app.post('/api/queue', upload.single('file'), async (req, res) => {
-  const user = String(req.body?.user || '').trim();
-  if (!user || !req.file) {
-    return res.status(400).json({ ok: false, error: 'Falta usuario o archivo de video.' });
+// Subir video a la cola (bloqueado si está en mantenimiento)
+app.post('/api/queue', upload.single('file'), (req, res) => {
+  if (state.maintenance.enabled) {
+    if (req.file?.path && fs.existsSync(req.file.path)) {
+      fs.unlink(req.file.path, () => {});
+    }
+    return res.status(503).json({
+      maintenance: true,
+      message: state.maintenance.message
+    });
   }
 
-  const userKey = normalizeUsername(user);
-  const now = Date.now();
+  const user = String(req.body?.user || '').trim().replace(/^@+/, '');
+  if (!user || !req.file) {
+    if (req.file?.path && fs.existsSync(req.file.path)) {
+      fs.unlink(req.file.path, () => {});
+    }
+    return res.status(400).json({ message: 'Falta usuario o archivo de video.' });
+  }
 
-  if (cooldownSettings.enabled && userKey) {
-    const cooldownMs = cooldownSettings.minutes * 60 * 1000;
-    const lastUploadAt = lastUploadByUser.get(userKey);
+  const userKey = normalizeUser(user);
+  if (state.cooldown.enabled && userKey) {
+    const lastMs = Number(state.lastUploadByUser[userKey] || 0);
+    const totalMs = (Number(state.cooldown.minutes) || 120) * 60 * 1000;
+    const elapsed = Date.now() - lastMs;
+    if (lastMs > 0 && elapsed < totalMs) {
+      const remainingMs = totalMs - elapsed;
+      if (req.file?.path && fs.existsSync(req.file.path)) {
+        fs.unlink(req.file.path, () => {});
+      }
+      return res.status(429).json({
+        message: '⏳ Cooldown activo: espera antes de volver a enviar.',
+        remainingMs
+      });
+    }
+  }
 
-    if (typeof lastUploadAt === 'number') {
-      const elapsed = now - lastUploadAt;
-      if (elapsed < cooldownMs) {
-        const remainingMs = cooldownMs - elapsed;
-        const remainingSeconds = Math.ceil(remainingMs / 1000);
-        const minsLeft = Math.floor(remainingSeconds / 60);
-        const secsLeft = remainingSeconds % 60;
+  const newItem = {
+    id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    user,
+    fileName: req.file.originalname || req.file.filename,
+    storedFile: req.file.filename,
+    createdAt: Date.now()
+  };
 
-        return res.status(429).json({
-          ok: false,
-          error: 'COOLDOWN_ACTIVE',
-          message: `⏳ Cooldown activo: espera ${minsLeft}m ${secsLeft}s para volver a enviar videos.`,
-          remainingMs,
-          remainingSeconds
-        });
+  state.items.push(newItem);
+  state.items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+  if (userKey) {
+    state.lastUploadByUser[userKey] = Date.now();
+  }
+  upsertLeaderboardSubmission(user);
+  saveState();
+
+  res.status(201).json({
+    ...newItem,
+    streamUrl: `/api/queue/${encodeURIComponent(newItem.id)}/stream`
+  });
+});
+
+// Transmitir archivo de video
+app.get('/api/queue/:id/stream', (req, res) => {
+  const item = state.items.find(v => v.id === req.params.id);
+  if (!item || !item.storedFile) {
+    return res.status(404).send('Video no encontrado');
+  }
+  const filePath = path.join(UPLOADS_DIR, path.basename(item.storedFile));
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).send('Archivo no disponible');
+  }
+  res.sendFile(filePath);
+});
+
+// Calificar y retirar de la cola
+app.post('/api/queue/:id/rate', (req, res) => {
+  const rating = Number(req.body?.rating);
+  const idx = state.items.findIndex(v => v.id === req.params.id);
+  const itemUser = idx !== -1 ? state.items[idx].user : req.body?.user;
+
+  if (Number.isInteger(rating) && rating >= 1 && rating <= 10 && itemUser) {
+    upsertLeaderboardRating(itemUser, rating);
+  }
+
+  if (req.body?.removeAfterRate !== false && idx !== -1) {
+    const [removed] = state.items.splice(idx, 1);
+    if (removed?.storedFile) {
+      const filePath = path.join(UPLOADS_DIR, path.basename(removed.storedFile));
+      if (fs.existsSync(filePath)) {
+        fs.unlink(filePath, () => {});
       }
     }
   }
 
-  const ext = path.extname(req.file.originalname || '.mp4').toLowerCase() || '.mp4';
-  const id = `vid_${now}_${Math.random().toString(36).slice(2, 6)}`;
-  const storagePath = `videos/${id}${ext}`;
-
-  try {
-    const { error: uploadError } = await supabase.storage
-      .from(SUPABASE_BUCKET)
-      .upload(storagePath, req.file.buffer, {
-        contentType: req.file.mimetype || 'video/mp4',
-        upsert: false
-      });
-
-    if (uploadError) {
-      console.error('Error subiendo a Supabase Storage:', uploadError.message);
-      return res.status(502).json({
-        ok: false,
-        error: 'No se pudo subir el video a Supabase Storage.'
-      });
-    }
-
-    if (userKey) {
-      lastUploadByUser.set(userKey, now);
-    }
-
-    ensureUserInLeaderboard(user, 1);
-
-    const publicUrl = getPublicVideoUrl(storagePath);
-    const item = {
-      id,
-      user,
-      fileName: req.file.originalname || `${id}${ext}`,
-      storagePath,
-      publicUrl,
-      streamUrl: `/api/queue/${encodeURIComponent(id)}/stream`,
-      createdAt: now
-    };
-
-    queueItems.push(item);
-    await saveState();
-    return res.status(201).json(item);
-  } catch (err) {
-    console.error('Error inesperado en POST /api/queue:', err.message);
-    return res.status(500).json({ ok: false, error: 'Error interno al procesar el video.' });
-  }
+  saveState();
+  res.json({ leaderboard: state.leaderboard });
 });
 
-app.get('/api/queue/:id/stream', (req, res) => {
-  const item = queueItems.find((v) => v.id === req.params.id);
-  if (!item || !item.storagePath) {
-    return res.status(404).send('Video no encontrado');
-  }
-
-  const publicUrl = item.publicUrl || getPublicVideoUrl(item.storagePath);
-  if (!publicUrl) {
-    return res.status(404).send('URL de video no disponible');
-  }
-
-  return res.redirect(302, publicUrl);
-});
-
-app.post('/api/queue/:id/rate', async (req, res) => {
-  const id = String(req.params.id || '').trim();
-  const rating = Number(req.body?.rating);
-  const removeAfterRate = req.body?.removeAfterRate !== false;
-
-  if (!Number.isInteger(rating) || rating < 1 || rating > 10) {
-    return res.status(400).json({ ok: false, error: 'La calificación debe ser un entero entre 1 y 10.' });
-  }
-
-  const idx = queueItems.findIndex((v) => v.id === id);
-  const targetVideo = idx !== -1 ? queueItems[idx] : null;
-  const targetUser = targetVideo ? targetVideo.user : String(req.body?.user || '').trim();
-
-  if (!targetUser) {
-    return res.status(404).json({ ok: false, error: 'Video o usuario no encontrado.' });
-  }
-
-  const { entry: updatedUserScore, eventEntry } = addUserScore(
-    targetUser,
-    rating,
-    targetVideo?.id || id,
-    targetVideo?.fileName || null
-  );
-
-  if (removeAfterRate && idx !== -1) {
-    const [removed] = queueItems.splice(idx, 1);
-    if (removed.storagePath) {
-      await deleteStorageObject(removed.storagePath);
-    } else {
-      await deleteFallbackVideoById(removed.id);
+// Marcar visto / eliminar de la cola
+app.delete('/api/queue/:id', (req, res) => {
+  const idx = state.items.findIndex(v => v.id === req.params.id);
+  if (idx !== -1) {
+    const [removed] = state.items.splice(idx, 1);
+    if (removed?.storedFile) {
+      const filePath = path.join(UPLOADS_DIR, path.basename(removed.storedFile));
+      if (fs.existsSync(filePath)) {
+        fs.unlink(filePath, () => {});
+      }
     }
+    saveState();
   }
-
-  await saveState();
-
-  return res.json({
-    ok: true,
-    rating,
-    event: eventEntry,
-    userScore: updatedUserScore,
-    leaderboard: getSortedLeaderboard(),
-    ratingHistory: ratingHistory.slice(-20)
-  });
+  res.json({ ok: true });
 });
 
-app.post('/api/leaderboard/videos/remove', async (req, res) => {
-  const userOrKey = req.body?.key || req.body?.user || '';
+// Ajustar videos enviados o eliminar usuario en leaderboard
+app.post('/api/leaderboard/videos/remove', (req, res) => {
+  const key = normalizeUser(req.body?.key || req.body?.user);
   const amount = Math.max(1, Number(req.body?.amount) || 1);
-  const updated = removeUserVideosFromLeaderboard(userOrKey, amount);
-
-  if (!updated) {
-    return res.status(404).json({ ok: false, error: 'Usuario no encontrado en el leaderboard.' });
+  if (key) {
+    state.leaderboard = state.leaderboard
+      .map(entry => {
+        if (normalizeUser(entry.key || entry.displayName) !== key) return entry;
+        const nextSubs = Math.max(0, (Number(entry.submissionsCount) || 0) - amount);
+        return { ...entry, submissionsCount: nextSubs };
+      })
+      .filter(entry => {
+        const subs = Number(entry.submissionsCount) || 0;
+        const score = Number(entry.totalScore) || 0;
+        const count = Number(entry.ratingsCount) || 0;
+        return subs > 0 || score > 0 || count > 0;
+      });
+    sortLeaderboard();
+    saveState();
   }
-
-  await saveState();
-
-  return res.json({
-    ok: true,
-    leaderboard: getSortedLeaderboard(),
-    ratingHistory: ratingHistory.slice(-20)
-  });
+  res.json({ leaderboard: state.leaderboard });
 });
 
-app.post('/api/leaderboard/remove', async (req, res) => {
-  const userOrKey = req.body?.key || req.body?.user || '';
-  const deleted = deleteUserCompletelyFromLeaderboard(userOrKey);
-
-  if (!deleted) {
-    return res.status(404).json({ ok: false, error: 'Usuario no encontrado en el leaderboard.' });
+app.post('/api/leaderboard/remove', (req, res) => {
+  const key = normalizeUser(req.body?.key || req.body?.user);
+  if (key) {
+    state.leaderboard = state.leaderboard.filter(
+      entry => normalizeUser(entry.key || entry.displayName) !== key
+    );
+    delete state.lastUploadByUser[key];
+    saveState();
   }
-
-  await saveState();
-
-  return res.json({
-    ok: true,
-    deleted: true,
-    leaderboard: getSortedLeaderboard(),
-    ratingHistory: ratingHistory.slice(-20)
-  });
+  res.json({ leaderboard: state.leaderboard });
 });
 
-app.post('/api/leaderboard/undo', async (req, res) => {
-  const eventId = req.body?.eventId ? String(req.body.eventId).trim() : '';
-  const undone = undoRatingEventById(eventId || null);
-
-  if (!undone) {
-    return res.status(404).json({ ok: false, error: 'No hay calificaciones para deshacer.' });
-  }
-
-  await saveState();
-
-  return res.json({
-    ok: true,
-    undone,
-    leaderboard: getSortedLeaderboard(),
-    ratingHistory: ratingHistory.slice(-20)
-  });
-});
-
-app.delete('/api/queue/:id', async (req, res) => {
-  const id = String(req.params.id || '').trim();
-  const idx = queueItems.findIndex((v) => v.id === id);
-
-  if (idx === -1) {
-    await deleteFallbackVideoById(id);
-    return res.json({ ok: true, deleted: false });
-  }
-
-  const [removed] = queueItems.splice(idx, 1);
-  if (removed.storagePath) {
-    await deleteStorageObject(removed.storagePath);
-  } else {
-    await deleteFallbackVideoById(removed.id);
-  }
-  await saveState();
-
-  return res.json({ ok: true, deleted: true });
-});
-
-app.get('/api/leaderboard', (_req, res) => {
-  res.json({
-    leaderboard: getSortedLeaderboard(),
-    ratingHistory: ratingHistory.slice(-20)
-  });
-});
-
-app.get('/api/settings/cooldown', (_req, res) => {
-  res.json(cooldownSettings);
-});
-
-app.put('/api/settings/cooldown', async (req, res) => {
-  const enabled = typeof req.body?.enabled === 'boolean' ? req.body.enabled : cooldownSettings.enabled;
-  const rawMins = Number(req.body?.minutes);
-  const minutes = Number.isFinite(rawMins) && rawMins > 0 ? Math.min(10080, Math.round(rawMins)) : cooldownSettings.minutes;
-
-  cooldownSettings = { enabled, minutes };
-  await saveState();
-  res.json(cooldownSettings);
-});
-
-loadState().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Reaccion17 corriendo en http://localhost:${PORT} (remoteLoaded=${stateLoadedSuccessfully})`);
-  });
+app.listen(PORT, () => {
+  console.log(`Reaccion17 corriendo en http://localhost:${PORT}`);
 });
