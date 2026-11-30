@@ -8,13 +8,84 @@ const PORT = process.env.PORT || 3000;
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
-const DATA_FILE = path.join(__dirname, 'data-state.json');
+const DATA_FILE = path.join(__dirname, 'reaccion17-state 30-11-2026.json');
 
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 const DEFAULT_MAINTENANCE_MESSAGE =
   'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
+
+function normalizeUser(name) {
+  return String(name || '').trim().replace(/^@+/, '').toLowerCase();
+}
+
+function formatDisplayUser(name) {
+  const clean = String(name || '').trim().replace(/^@+/, '');
+  return clean ? `@${clean}` : '@Anónimo';
+}
+
+function parseLeaderboardFromRaw(raw) {
+  const map = new Map();
+
+  // Formato antiguo: "leaderboardByUser": [["key", { ... }]]
+  if (Array.isArray(raw?.leaderboardByUser)) {
+    raw.leaderboardByUser.forEach(([k, entry]) => {
+      if (!entry || typeof entry !== 'object') return;
+      const key = normalizeUser(entry.key || k || entry.displayName);
+      if (!key) return;
+      map.set(key, {
+        key,
+        displayName: formatDisplayUser(entry.displayName || key),
+        totalScore: Number(entry.totalScore) || 0,
+        ratingsCount: Number(entry.ratingsCount) || 0,
+        submissionsCount: Number(entry.submissionsCount) || 0,
+        lastRating: Number.isFinite(Number(entry.lastRating)) ? Number(entry.lastRating) : null,
+        updatedAt: Number(entry.updatedAt) || 0
+      });
+    });
+  }
+
+  // Formato nuevo/directo: "leaderboard": [ { ... } ]
+  if (Array.isArray(raw?.leaderboard)) {
+    raw.leaderboard.forEach(entry => {
+      if (!entry || typeof entry !== 'object') return;
+      const key = normalizeUser(entry.key || entry.displayName);
+      if (!key) return;
+      map.set(key, {
+        key,
+        displayName: formatDisplayUser(entry.displayName || key),
+        totalScore: Number(entry.totalScore) || 0,
+        ratingsCount: Number(entry.ratingsCount) || 0,
+        submissionsCount: Number(entry.submissionsCount) || 0,
+        lastRating: Number.isFinite(Number(entry.lastRating)) ? Number(entry.lastRating) : null,
+        updatedAt: Number(entry.updatedAt) || 0
+      });
+    });
+  }
+
+  return Array.from(map.values());
+}
+
+function parseLastUploadFromRaw(raw) {
+  const obj = {};
+  if (Array.isArray(raw?.lastUploadByUser)) {
+    raw.lastUploadByUser.forEach(([k, ts]) => {
+      const key = normalizeUser(k);
+      if (key && Number.isFinite(Number(ts))) {
+        obj[key] = Number(ts);
+      }
+    });
+  } else if (raw?.lastUploadByUser && typeof raw.lastUploadByUser === 'object') {
+    Object.entries(raw.lastUploadByUser).forEach(([k, ts]) => {
+      const key = normalizeUser(k);
+      if (key && Number.isFinite(Number(ts))) {
+        obj[key] = Number(ts);
+      }
+    });
+  }
+  return obj;
+}
 
 function createDefaultState() {
   return {
@@ -28,6 +99,7 @@ function createDefaultState() {
       message: DEFAULT_MAINTENANCE_MESSAGE
     },
     leaderboard: [],
+    ratingHistory: [],
     lastUploadByUser: {}
   };
 }
@@ -41,22 +113,27 @@ function loadState() {
     }
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     const base = createDefaultState();
+    const queueList = Array.isArray(raw?.items)
+      ? raw.items
+      : Array.isArray(raw?.queueItems)
+      ? raw.queueItems
+      : [];
+    const cdSource = raw?.cooldown || raw?.cooldownSettings || {};
+    const mins = Number(cdSource?.minutes);
+
     return {
-      items: Array.isArray(raw?.items) ? raw.items : [],
+      items: queueList,
       cooldown: {
-        enabled: typeof raw?.cooldown?.enabled === 'boolean' ? raw.cooldown.enabled : base.cooldown.enabled,
-        minutes:
-          Number.isFinite(Number(raw?.cooldown?.minutes)) && Number(raw.cooldown.minutes) > 0
-            ? Math.round(Number(raw.cooldown.minutes))
-            : base.cooldown.minutes
+        enabled: typeof cdSource?.enabled === 'boolean' ? cdSource.enabled : base.cooldown.enabled,
+        minutes: Number.isFinite(mins) && mins > 0 ? Math.round(mins) : base.cooldown.minutes
       },
       maintenance: {
         enabled: Boolean(raw?.maintenance?.enabled),
         message: String(raw?.maintenance?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
       },
-      leaderboard: Array.isArray(raw?.leaderboard) ? raw.leaderboard : [],
-      lastUploadByUser:
-        raw?.lastUploadByUser && typeof raw.lastUploadByUser === 'object' ? raw.lastUploadByUser : {}
+      leaderboard: parseLeaderboardFromRaw(raw),
+      ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
+      lastUploadByUser: parseLastUploadFromRaw(raw)
     };
   } catch {
     return createDefaultState();
@@ -64,23 +141,6 @@ function loadState() {
 }
 
 let state = loadState();
-
-function saveState() {
-  try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2));
-  } catch (err) {
-    console.error('Error guardando estado:', err);
-  }
-}
-
-function normalizeUser(name) {
-  return String(name || '').trim().replace(/^@+/, '').toLowerCase();
-}
-
-function formatDisplayUser(name) {
-  const clean = String(name || '').trim().replace(/^@+/, '');
-  return clean ? `@${clean}` : '@Anónimo';
-}
 
 function sortLeaderboard() {
   state.leaderboard.sort((a, b) => {
@@ -92,6 +152,22 @@ function sortLeaderboard() {
     if (subsDiff !== 0) return subsDiff;
     return String(a.displayName || '').localeCompare(String(b.displayName || ''));
   });
+}
+
+sortLeaderboard();
+
+function saveState() {
+  try {
+    const payload = {
+      ...state,
+      queueItems: state.items,
+      cooldownSettings: state.cooldown,
+      leaderboardByUser: state.leaderboard.map(entry => [entry.key, entry])
+    };
+    fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2));
+  } catch (err) {
+    console.error('Error guardando estado:', err);
+  }
 }
 
 function upsertLeaderboardSubmission(rawUser) {
@@ -164,7 +240,6 @@ const upload = multer({
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
-// Estado de mantenimiento (compartido para todos los dispositivos)
 app.get('/api/settings/maintenance', (req, res) => {
   res.json(state.maintenance);
 });
@@ -180,7 +255,6 @@ app.put('/api/settings/maintenance', (req, res) => {
   res.json(state.maintenance);
 });
 
-// Cooldown
 app.get('/api/settings/cooldown', (req, res) => {
   res.json(state.cooldown);
 });
@@ -196,7 +270,6 @@ app.put('/api/settings/cooldown', (req, res) => {
   res.json(state.cooldown);
 });
 
-// Obtener cola + mantenimiento + leaderboard
 app.get('/api/queue', (req, res) => {
   const items = state.items.map(item => ({
     ...item,
@@ -209,7 +282,6 @@ app.get('/api/queue', (req, res) => {
   });
 });
 
-// Subir video a la cola (bloqueado si está en mantenimiento)
 app.post('/api/queue', upload.single('file'), (req, res) => {
   if (state.maintenance.enabled) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
@@ -269,7 +341,6 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   });
 });
 
-// Transmitir archivo de video
 app.get('/api/queue/:id/stream', (req, res) => {
   const item = state.items.find(v => v.id === req.params.id);
   if (!item || !item.storedFile) {
@@ -282,7 +353,6 @@ app.get('/api/queue/:id/stream', (req, res) => {
   res.sendFile(filePath);
 });
 
-// Calificar y retirar de la cola
 app.post('/api/queue/:id/rate', (req, res) => {
   const rating = Number(req.body?.rating);
   const idx = state.items.findIndex(v => v.id === req.params.id);
@@ -290,6 +360,15 @@ app.post('/api/queue/:id/rate', (req, res) => {
 
   if (Number.isInteger(rating) && rating >= 1 && rating <= 10 && itemUser) {
     upsertLeaderboardRating(itemUser, rating);
+    state.ratingHistory.push({
+      eventId: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      key: normalizeUser(itemUser),
+      displayName: formatDisplayUser(itemUser),
+      rating,
+      videoId: req.params.id,
+      fileName: idx !== -1 ? state.items[idx].fileName : '',
+      createdAt: Date.now()
+    });
   }
 
   if (req.body?.removeAfterRate !== false && idx !== -1) {
@@ -306,7 +385,6 @@ app.post('/api/queue/:id/rate', (req, res) => {
   res.json({ leaderboard: state.leaderboard });
 });
 
-// Marcar visto / eliminar de la cola
 app.delete('/api/queue/:id', (req, res) => {
   const idx = state.items.findIndex(v => v.id === req.params.id);
   if (idx !== -1) {
@@ -322,7 +400,6 @@ app.delete('/api/queue/:id', (req, res) => {
   res.json({ ok: true });
 });
 
-// Ajustar videos enviados o eliminar usuario en leaderboard
 app.post('/api/leaderboard/videos/remove', (req, res) => {
   const key = normalizeUser(req.body?.key || req.body?.user);
   const amount = Math.max(1, Number(req.body?.amount) || 1);
