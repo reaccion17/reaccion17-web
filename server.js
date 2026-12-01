@@ -25,14 +25,6 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
-function getRequestPasswordHash(req) {
-  const fromBody = typeof req.body?.passwordHash === 'string' ? req.body.passwordHash.trim() : '';
-  const fromHeader = typeof req.headers['x-viewer-password-hash'] === 'string'
-    ? String(req.headers['x-viewer-password-hash']).trim()
-    : '';
-  return (fromBody || fromHeader || '').slice(0, 256);
-}
-
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
@@ -93,25 +85,6 @@ function parseLastUploadFromRaw(raw) {
   return obj;
 }
 
-function parseViewerAuthFromRaw(raw) {
-  const obj = {};
-  if (raw?.viewerAuth && typeof raw.viewerAuth === 'object') {
-    Object.entries(raw.viewerAuth).forEach(([k, val]) => {
-      const key = normalizeUser(k);
-      if (!key || !val || typeof val !== 'object') return;
-      const passwordHash = String(val.passwordHash || '').trim();
-      if (!passwordHash) return;
-      obj[key] = {
-        passwordHash,
-        displayName: formatDisplayUser(val.displayName || key),
-        createdAt: Number(val.createdAt) || Date.now(),
-        updatedAt: Number(val.updatedAt) || Date.now()
-      };
-    });
-  }
-  return obj;
-}
-
 function createDefaultState() {
   return {
     items: [],
@@ -125,8 +98,7 @@ function createDefaultState() {
     },
     leaderboard: [],
     ratingHistory: [],
-    lastUploadByUser: {},
-    viewerAuth: {}
+    lastUploadByUser: {}
   };
 }
 
@@ -159,8 +131,7 @@ function loadState() {
       },
       leaderboard: parseLeaderboardFromRaw(raw),
       ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
-      lastUploadByUser: parseLastUploadFromRaw(raw),
-      viewerAuth: parseViewerAuthFromRaw(raw)
+      lastUploadByUser: parseLastUploadFromRaw(raw)
     };
   } catch {
     return createDefaultState();
@@ -168,66 +139,6 @@ function loadState() {
 }
 
 let state = loadState();
-
-function getProtectedUsersList() {
-  const set = new Set();
-  Object.keys(state.viewerAuth || {}).forEach(key => {
-    const clean = normalizeUser(key);
-    if (clean) set.add(clean);
-  });
-  (state.leaderboard || []).forEach(entry => {
-    const clean = normalizeUser(entry?.key || entry?.displayName);
-    if (clean) set.add(clean);
-  });
-  return Array.from(set);
-}
-
-function authenticateOrRegisterName(rawUser, passwordHash, { allowRegister = true } = {}) {
-  const key = normalizeUser(rawUser);
-  if (!key) {
-    return { ok: false, status: 400, message: 'Nombre de usuario inválido.' };
-  }
-
-  const existing = state.viewerAuth[key];
-  if (existing && existing.passwordHash) {
-    if (!passwordHash) {
-      return {
-        ok: false,
-        status: 401,
-        message: `🔐 ${formatDisplayUser(rawUser)} ya tiene contraseña: escríbela para continuar.`
-      };
-    }
-    if (existing.passwordHash !== passwordHash) {
-      return {
-        ok: false,
-        status: 401,
-        message: `❌ Contraseña incorrecta para ${formatDisplayUser(rawUser)}.`
-      };
-    }
-    existing.displayName = formatDisplayUser(rawUser);
-    existing.updatedAt = Date.now();
-    return { ok: true, key, registered: false };
-  }
-
-  if (allowRegister) {
-    if (!passwordHash || passwordHash.length < 4) {
-      return {
-        ok: false,
-        status: 400,
-        message: '⚠️ Este nombre es nuevo: agrega una contraseña para protegerlo.'
-      };
-    }
-    state.viewerAuth[key] = {
-      passwordHash,
-      displayName: formatDisplayUser(rawUser),
-      createdAt: Date.now(),
-      updatedAt: Date.now()
-    };
-    return { ok: true, key, registered: true };
-  }
-
-  return { ok: true, key, registered: false };
-}
 
 function sortLeaderboard() {
   state.leaderboard.sort((a, b) => {
@@ -327,34 +238,6 @@ const upload = multer({
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
-app.post('/api/session/auth', (req, res) => {
-  const rawUser = String(req.body?.user || req.body?.key || '').trim();
-  const passwordHash = getRequestPasswordHash(req);
-  const action = req.body?.action === 'login' ? 'login' : 'register';
-  const result = authenticateOrRegisterName(rawUser, passwordHash, {
-    allowRegister: action === 'register'
-  });
-
-  if (!result.ok) {
-    return res.status(result.status || 401).json({
-      ok: false,
-      message: result.message,
-      protectedUsers: getProtectedUsersList()
-    });
-  }
-
-  if (result.registered) {
-    saveState();
-  }
-
-  return res.json({
-    ok: true,
-    key: result.key,
-    registered: result.registered,
-    protectedUsers: getProtectedUsersList()
-  });
-});
-
 app.get('/api/settings/maintenance', (req, res) => {
   res.json(state.maintenance);
 });
@@ -393,8 +276,7 @@ app.get('/api/queue', (req, res) => {
   res.json({
     items,
     maintenance: state.maintenance,
-    leaderboard: state.leaderboard,
-    protectedUsers: getProtectedUsersList()
+    leaderboard: state.leaderboard
   });
 });
 
@@ -410,24 +292,12 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   }
 
   const user = String(req.body?.user || '').trim().replace(/^@+/, '');
-  const passwordHash = getRequestPasswordHash(req);
 
   if (!user || !req.file) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
       fs.unlink(req.file.path, () => {});
     }
     return res.status(400).json({ message: 'Falta usuario o archivo de video.' });
-  }
-
-  const authCheck = authenticateOrRegisterName(user, passwordHash, { allowRegister: true });
-  if (!authCheck.ok) {
-    if (req.file?.path && fs.existsSync(req.file.path)) {
-      fs.unlink(req.file.path, () => {});
-    }
-    return res.status(authCheck.status || 401).json({
-      message: authCheck.message,
-      protectedUsers: getProtectedUsersList()
-    });
   }
 
   const userKey = normalizeUser(user);
@@ -558,7 +428,6 @@ app.post('/api/leaderboard/remove', (req, res) => {
       entry => normalizeUser(entry.key || entry.displayName) !== key
     );
     delete state.lastUploadByUser[key];
-    delete state.viewerAuth[key];
     saveState();
   }
   res.json({ leaderboard: state.leaderboard });
