@@ -25,6 +25,14 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
+function sanitizeThumbDataUrl(rawThumb) {
+  if (typeof rawThumb !== 'string') return '';
+  const trimmed = rawThumb.trim();
+  if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) return '';
+  if (trimmed.length > 150000) return '';
+  return trimmed;
+}
+
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
@@ -112,9 +120,15 @@ function loadState() {
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     const base = createDefaultState();
     const queueList = Array.isArray(raw?.items)
-      ? raw.items
+      ? raw.items.map(item => ({
+          ...item,
+          thumb: sanitizeThumbDataUrl(item?.thumb)
+        }))
       : Array.isArray(raw?.queueItems)
-      ? raw.queueItems
+      ? raw.queueItems.map(item => ({
+          ...item,
+          thumb: sanitizeThumbDataUrl(item?.thumb)
+        }))
       : [];
     const cdSource = raw?.cooldown || raw?.cooldownSettings || {};
     const mins = Number(cdSource?.minutes);
@@ -271,6 +285,7 @@ app.put('/api/settings/cooldown', (req, res) => {
 app.get('/api/queue', (req, res) => {
   const items = state.items.map(item => ({
     ...item,
+    thumb: sanitizeThumbDataUrl(item?.thumb),
     streamUrl: `/api/queue/${encodeURIComponent(item.id)}/stream`
   }));
   res.json({
@@ -292,6 +307,7 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   }
 
   const user = String(req.body?.user || '').trim().replace(/^@+/, '');
+  const thumb = sanitizeThumbDataUrl(req.body?.thumb);
 
   if (!user || !req.file) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
@@ -322,6 +338,7 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
     user,
     fileName: req.file.originalname || req.file.filename,
     storedFile: req.file.filename,
+    thumb,
     createdAt: Date.now()
   };
 

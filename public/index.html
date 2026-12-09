@@ -520,12 +520,51 @@
             background: #111115;
             border: 1px solid var(--border);
             border-radius: 11px;
-            padding: 9px 11px;
+            padding: 8px 10px;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 6px;
             flex-shrink: 0;
             transition: border-color 0.18s var(--ease-smooth), background-color 0.18s var(--ease-smooth);
+        }
+
+        .my-video-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .my-video-thumb {
+            width: 52px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid rgba(145, 70, 255, 0.32);
+            background: #0b0b0e;
+        }
+
+        .my-video-thumb-fallback {
+            width: 52px;
+            height: 36px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            border: 1px solid var(--border);
+            background: #18181f;
+            color: #d8bfff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .my-video-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .my-video-top {
@@ -558,15 +597,18 @@
 
         .my-video-url {
             font-size: 0.8rem;
-            color: var(--text-muted);
+            color: var(--text-main);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
         .my-video-meta {
-            font-size: 0.74rem;
-            color: #9e9ea8;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .leaderboard-panel {
@@ -2215,6 +2257,96 @@
             return clean ? `@${clean}` : '@Anónimo';
         }
 
+        function sanitizeThumbDataUrl(rawThumb) {
+            if (typeof rawThumb !== 'string') return '';
+            const trimmed = rawThumb.trim();
+            if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) return '';
+            if (trimmed.length > 150000) return '';
+            return trimmed;
+        }
+
+        function generateVideoThumbnail(file) {
+            return new Promise((resolve) => {
+                if (!file || typeof document === 'undefined') {
+                    resolve('');
+                    return;
+                }
+
+                let objectUrl = '';
+                let settled = false;
+                const videoEl = document.createElement('video');
+                videoEl.preload = 'metadata';
+                videoEl.muted = true;
+                videoEl.playsInline = true;
+
+                const finish = (dataUrl = '') => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    videoEl.removeAttribute('src');
+                    videoEl.load();
+                    if (objectUrl) {
+                        URL.revokeObjectURL(objectUrl);
+                    }
+                    resolve(sanitizeThumbDataUrl(dataUrl));
+                };
+
+                const timeoutId = setTimeout(() => finish(''), 2600);
+
+                const captureFrame = () => {
+                    try {
+                        const vw = videoEl.videoWidth || 160;
+                        const vh = videoEl.videoHeight || 90;
+                        const maxW = 128;
+                        const maxH = 88;
+                        const scale = Math.min(maxW / vw, maxH / vh, 1);
+                        const cw = Math.max(1, Math.round(vw * scale));
+                        const ch = Math.max(1, Math.round(vh * scale));
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = cw;
+                        canvas.height = ch;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                            finish('');
+                            return;
+                        }
+                        ctx.drawImage(videoEl, 0, 0, cw, ch);
+                        finish(canvas.toDataURL('image/jpeg', 0.72));
+                    } catch {
+                        finish('');
+                    }
+                };
+
+                videoEl.addEventListener('loadedmetadata', () => {
+                    const duration = Number(videoEl.duration);
+                    const targetTime = Number.isFinite(duration) && duration > 0
+                        ? Math.min(0.6, Math.max(0.05, duration * 0.15))
+                        : 0.2;
+
+                    if (Math.abs((videoEl.currentTime || 0) - targetTime) < 0.04) {
+                        captureFrame();
+                        return;
+                    }
+                    try {
+                        videoEl.currentTime = targetTime;
+                    } catch {
+                        captureFrame();
+                    }
+                }, { once: true });
+
+                videoEl.addEventListener('seeked', captureFrame, { once: true });
+                videoEl.addEventListener('error', () => finish(''), { once: true });
+
+                try {
+                    objectUrl = URL.createObjectURL(file);
+                    videoEl.src = objectUrl;
+                } catch {
+                    finish('');
+                }
+            });
+        }
+
         function loadRemovedBoardUsers() {
             try {
                 const raw = localStorage.getItem(REMOVED_BOARD_USERS_KEY);
@@ -3301,7 +3433,10 @@
 
         function recordMySubmission(entry) {
             const history = loadMyHistory();
-            history.push(entry);
+            history.push({
+                ...entry,
+                thumb: sanitizeThumbDataUrl(entry?.thumb)
+            });
             saveMyHistory(history);
             renderUserVideosPanel();
         }
@@ -3349,6 +3484,15 @@
                 activeMapById.set(v.id, { video: v, position: idx + 1 });
             });
 
+            const historyMapById = new Map();
+            loadMyHistory()
+                .filter(item => normalizeUser(item.user) === currentNorm)
+                .forEach(item => {
+                    if (item?.id) {
+                        historyMapById.set(item.id, item);
+                    }
+                });
+
             const activeForUser = videos
                 .map((v, idx) => ({ ...v, position: idx + 1, isPending: true }))
                 .filter(v => normalizeUser(v.user) === currentNorm);
@@ -3358,9 +3502,12 @@
 
             const combined = [];
             activeForUser.forEach(v => {
+                const histMatch = historyMapById.get(v.id);
+                const thumb = sanitizeThumbDataUrl(v.thumb) || sanitizeThumbDataUrl(histMatch?.thumb);
                 combined.push({
                     id: v.id,
                     fileName: v.fileName || 'Video descargado',
+                    thumb,
                     position: v.position,
                     createdAt: v.createdAt || 0,
                     isPending: true
@@ -3374,6 +3521,7 @@
                     combined.push({
                         id: h.id,
                         fileName: h.fileName || 'Video descargado',
+                        thumb: sanitizeThumbDataUrl(h.thumb),
                         position: null,
                         createdAt: h.createdAt || 0,
                         isPending: false
@@ -3397,14 +3545,23 @@
                 const detailText = item.isPending
                     ? 'Listo en la cola del stream.'
                     : 'Marcado como visto y retirado de la cola.';
+                const safeTitle = String(item.fileName || '').replace(/"/g, '&quot;');
+                const thumbHtml = item.thumb
+                    ? `<img src="${item.thumb}" alt="Vista previa de ${safeTitle}" class="my-video-thumb">`
+                    : `<span class="my-video-thumb-fallback" aria-hidden="true">🎬</span>`;
 
                 return `
                     <div class="my-video-item">
                         <div class="my-video-top">
                             <span class="status-pill ${pillClass}">${pillText}</span>
                         </div>
-                        <div class="my-video-url" title="${item.fileName}">${item.fileName}</div>
-                        <div class="my-video-meta">${detailText}</div>
+                        <div class="my-video-row">
+                            ${thumbHtml}
+                            <div class="my-video-info">
+                                <div class="my-video-url" title="${safeTitle}">${item.fileName}</div>
+                                <div class="my-video-meta">${detailText}</div>
+                            </div>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -3773,9 +3930,13 @@
             status.textContent = '';
 
             try {
+                const thumb = await generateVideoThumbnail(file);
                 const formData = new FormData();
                 formData.append('user', username);
                 formData.append('file', file);
+                if (thumb) {
+                    formData.append('thumb', thumb);
+                }
 
                 const result = await uploadQueueFormWithProgress(formData);
 
@@ -3789,6 +3950,7 @@
                         id,
                         user: username,
                         fileName: created.fileName || file.name,
+                        thumb: sanitizeThumbDataUrl(created.thumb) || thumb,
                         createdAt: created.createdAt || Date.now()
                     });
                     await refreshQueue();
@@ -3826,6 +3988,7 @@
                         id: localId,
                         user: username,
                         fileName: file.name,
+                        thumb,
                         blobUrl,
                         createdAt
                     });
@@ -3835,6 +3998,7 @@
                         id: localId,
                         user: username,
                         fileName: file.name,
+                        thumb,
                         createdAt
                     });
 
@@ -4086,7 +4250,9 @@
                 const resp = await fetch(`${API_BASE}/api/queue`);
                 if (!resp.ok) return;
                 const data = await resp.json();
-                const remoteList = Array.isArray(data?.items) ? data.items : (Array.isArray(data) ? data : []);
+                const remoteList = Array.isArray(data?.items)
+                    ? data.items.map(item => ({ ...item, thumb: sanitizeThumbDataUrl(item?.thumb) }))
+                    : (Array.isArray(data) ? data : []);
                 const localItems = videos.filter(v => String(v.id).startsWith('local_'));
 
                 const nextVideos = [...remoteList, ...localItems].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
