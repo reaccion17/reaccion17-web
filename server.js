@@ -25,6 +25,16 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
+function sanitizeThumb(rawThumb) {
+  if (typeof rawThumb !== 'string') return '';
+  const trimmed = rawThumb.trim();
+  if (!trimmed.startsWith('data:image/jpeg;base64,') && !trimmed.startsWith('data:image/png;base64,') && !trimmed.startsWith('data:image/webp;base64,')) {
+    return '';
+  }
+  if (trimmed.length > 140000) return '';
+  return trimmed;
+}
+
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
@@ -87,8 +97,10 @@ function parseLastUploadFromRaw(raw) {
 
 function sanitizeQueueItem(item) {
   if (!item || typeof item !== 'object') return null;
-  const { thumb, ...rest } = item;
-  return rest;
+  return {
+    ...item,
+    thumb: sanitizeThumb(item.thumb)
+  };
 }
 
 function createDefaultState() {
@@ -346,11 +358,14 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
     }
   }
 
+  const cleanThumb = sanitizeThumb(req.body?.thumb);
+
   const newItem = {
     id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     user,
     fileName: req.file.originalname || req.file.filename,
     storedFile: req.file.filename,
+    thumb: cleanThumb,
     createdAt: Date.now()
   };
 
