@@ -25,14 +25,6 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
-function sanitizeThumbDataUrl(rawThumb) {
-  if (typeof rawThumb !== 'string') return '';
-  const trimmed = rawThumb.trim();
-  if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) return '';
-  if (trimmed.length > 150000) return '';
-  return trimmed;
-}
-
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
@@ -93,6 +85,12 @@ function parseLastUploadFromRaw(raw) {
   return obj;
 }
 
+function sanitizeQueueItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  const { thumb, ...rest } = item;
+  return rest;
+}
+
 function createDefaultState() {
   return {
     items: [],
@@ -119,17 +117,12 @@ function loadState() {
     }
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     const base = createDefaultState();
-    const queueList = Array.isArray(raw?.items)
-      ? raw.items.map(item => ({
-          ...item,
-          thumb: sanitizeThumbDataUrl(item?.thumb)
-        }))
+    const rawQueue = Array.isArray(raw?.items)
+      ? raw.items
       : Array.isArray(raw?.queueItems)
-      ? raw.queueItems.map(item => ({
-          ...item,
-          thumb: sanitizeThumbDataUrl(item?.thumb)
-        }))
+      ? raw.queueItems
       : [];
+    const queueList = rawQueue.map(sanitizeQueueItem).filter(Boolean);
     const cdSource = raw?.cooldown || raw?.cooldownSettings || {};
     const mins = Number(cdSource?.minutes);
 
@@ -170,9 +163,11 @@ sortLeaderboard();
 
 function saveState() {
   try {
+    const cleanItems = state.items.map(sanitizeQueueItem).filter(Boolean);
     const payload = {
       ...state,
-      queueItems: state.items,
+      items: cleanItems,
+      queueItems: cleanItems,
       cooldownSettings: state.cooldown,
       leaderboardByUser: state.leaderboard.map(entry => [entry.key, entry])
     };
@@ -304,8 +299,7 @@ app.put('/api/settings/cooldown', (req, res) => {
 
 app.get('/api/queue', (req, res) => {
   const items = state.items.map(item => ({
-    ...item,
-    thumb: sanitizeThumbDataUrl(item?.thumb),
+    ...sanitizeQueueItem(item),
     streamUrl: `/api/queue/${encodeURIComponent(item.id)}/stream`
   }));
   res.json({
@@ -327,7 +321,6 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
   }
 
   const user = String(req.body?.user || '').trim().replace(/^@+/, '');
-  const thumb = sanitizeThumbDataUrl(req.body?.thumb);
 
   if (!user || !req.file) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
@@ -358,7 +351,6 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
     user,
     fileName: req.file.originalname || req.file.filename,
     storedFile: req.file.filename,
-    thumb,
     createdAt: Date.now()
   };
 

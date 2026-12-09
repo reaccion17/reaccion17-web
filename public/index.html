@@ -437,7 +437,7 @@
             position: fixed;
             right: 20px;
             top: 20px;
-            width: 280px;
+            width: 286px;
             height: calc((100vh - 48px) * 0.36);
             max-height: none;
             background: rgba(24, 24, 27, 0.96);
@@ -548,52 +548,13 @@
         .my-video-item {
             background: #111115;
             border: 1px solid var(--border);
-            border-radius: 11px;
+            border-radius: 10px;
             padding: 8px 10px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
             flex-shrink: 0;
             transition: border-color 0.18s var(--ease-smooth), background-color 0.18s var(--ease-smooth);
-        }
-
-        .my-video-row {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            min-width: 0;
-        }
-
-        .my-video-thumb {
-            width: 52px;
-            height: 36px;
-            border-radius: 8px;
-            object-fit: cover;
-            flex-shrink: 0;
-            border: 1px solid rgba(145, 70, 255, 0.32);
-            background: #0b0b0e;
-        }
-
-        .my-video-thumb-fallback {
-            width: 52px;
-            height: 36px;
-            border-radius: 8px;
-            flex-shrink: 0;
-            border: 1px solid var(--border);
-            background: #18181f;
-            color: #d8bfff;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.9rem;
-        }
-
-        .my-video-info {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
         }
 
         .my-video-top {
@@ -643,7 +604,7 @@
         .leaderboard-panel {
             position: fixed;
             right: 20px;
-            width: 280px;
+            width: 286px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.34);
             border-radius: 16px;
@@ -694,7 +655,7 @@
         .leaderboard-list {
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
             overflow-y: auto;
             min-height: 0;
         }
@@ -702,8 +663,8 @@
         .leaderboard-row {
             background: #111115;
             border: 1px solid var(--border);
-            border-radius: 11px;
-            padding: 8px 10px;
+            border-radius: 12px;
+            padding: 9px 10px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -732,27 +693,31 @@
 
         .leaderboard-left {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            align-items: flex-start;
+            gap: 7px;
             min-width: 0;
+            flex: 1;
         }
 
         .leaderboard-rank {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 800;
             color: #d8bfff;
-            min-width: 24px;
+            min-width: 22px;
             text-align: center;
+            padding-top: 1px;
         }
 
         .leaderboard-user-wrap {
             display: flex;
             flex-direction: column;
+            gap: 4px;
             min-width: 0;
+            flex: 1;
         }
 
         .leaderboard-name {
-            font-size: 0.85rem;
+            font-size: 0.86rem;
             font-weight: 700;
             color: var(--text-main);
             white-space: nowrap;
@@ -760,24 +725,60 @@
             text-overflow: ellipsis;
         }
 
-        .leaderboard-sub {
-            font-size: 0.7rem;
-            color: var(--text-muted);
+        .leaderboard-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .leaderboard-chip {
+            font-size: 0.69rem;
+            font-weight: 600;
+            line-height: 1.25;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #c8c8d4;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .leaderboard-chip strong {
+            color: #f4efff;
+            font-weight: 700;
+        }
+
+        .leaderboard-chip.avg-chip {
+            background: rgba(145, 70, 255, 0.14);
+            border-color: rgba(145, 70, 255, 0.34);
+            color: #e3ceff;
         }
 
         .leaderboard-right {
             display: flex;
-            align-items: center;
-            gap: 5px;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 2px;
             flex-shrink: 0;
         }
 
+        .leaderboard-points-caption {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #8ee8be;
+        }
+
         .leaderboard-points {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             font-weight: 800;
             color: #63f5b9;
             background: rgba(0, 245, 147, 0.12);
-            border: 1px solid rgba(0, 245, 147, 0.30);
+            border: 1px solid rgba(0, 245, 147, 0.32);
             padding: 3px 8px;
             border-radius: 999px;
             white-space: nowrap;
@@ -870,7 +871,7 @@
             position: fixed;
             right: 20px;
             top: 20px;
-            width: 280px;
+            width: 286px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
             border-radius: 16px;
@@ -977,7 +978,7 @@
             position: fixed;
             right: 20px;
             top: 98px;
-            width: 280px;
+            width: 286px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
             border-radius: 16px;
@@ -1120,7 +1121,7 @@
             position: fixed;
             right: 20px;
             top: 204px;
-            width: 280px;
+            width: 286px;
             height: 108px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
@@ -2288,96 +2289,6 @@
             return clean ? `@${clean}` : '@Anónimo';
         }
 
-        function sanitizeThumbDataUrl(rawThumb) {
-            if (typeof rawThumb !== 'string') return '';
-            const trimmed = rawThumb.trim();
-            if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(trimmed)) return '';
-            if (trimmed.length > 150000) return '';
-            return trimmed;
-        }
-
-        function generateVideoThumbnail(file) {
-            return new Promise((resolve) => {
-                if (!file || typeof document === 'undefined') {
-                    resolve('');
-                    return;
-                }
-
-                let objectUrl = '';
-                let settled = false;
-                const videoEl = document.createElement('video');
-                videoEl.preload = 'metadata';
-                videoEl.muted = true;
-                videoEl.playsInline = true;
-
-                const finish = (dataUrl = '') => {
-                    if (settled) return;
-                    settled = true;
-                    clearTimeout(timeoutId);
-                    videoEl.removeAttribute('src');
-                    videoEl.load();
-                    if (objectUrl) {
-                        URL.revokeObjectURL(objectUrl);
-                    }
-                    resolve(sanitizeThumbDataUrl(dataUrl));
-                };
-
-                const timeoutId = setTimeout(() => finish(''), 2600);
-
-                const captureFrame = () => {
-                    try {
-                        const vw = videoEl.videoWidth || 160;
-                        const vh = videoEl.videoHeight || 90;
-                        const maxW = 128;
-                        const maxH = 88;
-                        const scale = Math.min(maxW / vw, maxH / vh, 1);
-                        const cw = Math.max(1, Math.round(vw * scale));
-                        const ch = Math.max(1, Math.round(vh * scale));
-
-                        const canvas = document.createElement('canvas');
-                        canvas.width = cw;
-                        canvas.height = ch;
-                        const ctx = canvas.getContext('2d');
-                        if (!ctx) {
-                            finish('');
-                            return;
-                        }
-                        ctx.drawImage(videoEl, 0, 0, cw, ch);
-                        finish(canvas.toDataURL('image/jpeg', 0.72));
-                    } catch {
-                        finish('');
-                    }
-                };
-
-                videoEl.addEventListener('loadedmetadata', () => {
-                    const duration = Number(videoEl.duration);
-                    const targetTime = Number.isFinite(duration) && duration > 0
-                        ? Math.min(0.6, Math.max(0.05, duration * 0.15))
-                        : 0.2;
-
-                    if (Math.abs((videoEl.currentTime || 0) - targetTime) < 0.04) {
-                        captureFrame();
-                        return;
-                    }
-                    try {
-                        videoEl.currentTime = targetTime;
-                    } catch {
-                        captureFrame();
-                    }
-                }, { once: true });
-
-                videoEl.addEventListener('seeked', captureFrame, { once: true });
-                videoEl.addEventListener('error', () => finish(''), { once: true });
-
-                try {
-                    objectUrl = URL.createObjectURL(file);
-                    videoEl.src = objectUrl;
-                } catch {
-                    finish('');
-                }
-            });
-        }
-
         function loadRemovedBoardUsers() {
             try {
                 const raw = localStorage.getItem(REMOVED_BOARD_USERS_KEY);
@@ -2745,7 +2656,7 @@
                 if (nextSubs <= 0 && score <= 0 && count <= 0) {
                     map.delete(normKey);
                 } else {
-                    map.set(normKey, {
+                    map.set(key, {
                         ...existing,
                         submissionsCount: nextSubs,
                         updatedAt: Date.now()
@@ -2856,9 +2767,8 @@
                 const score = Number(entry.totalScore || 0);
                 const count = Number(entry.ratingsCount) || 0;
                 const subs = Math.max(0, Number(entry.submissionsCount) || 0);
-                const subText = count > 0
-                    ? `${count} ${count === 1 ? 'calif.' : 'calif.'} · prom ${(score / count).toFixed(1)}/10 · ${subs} vid.`
-                    : `${subs} ${subs === 1 ? 'video enviado' : 'videos enviados'}`;
+                const avgText = count > 0 ? `Prom. ${(score / count).toFixed(1)}/10` : 'Prom. —';
+                const histText = `${subs} ${subs === 1 ? 'video' : 'videos'}`;
 
                 return `
                     <div class="leaderboard-row ${topClass}">
@@ -2866,10 +2776,14 @@
                             <span class="leaderboard-rank">${rankIcon}</span>
                             <div class="leaderboard-user-wrap">
                                 <span class="leaderboard-name" title="${entry.displayName}">${entry.displayName}</span>
-                                <span class="leaderboard-sub">${subText}</span>
+                                <div class="leaderboard-metrics">
+                                    <span class="leaderboard-chip avg-chip" title="Promedio de calificaciones (${count} calificaciones)">${avgText}</span>
+                                    <span class="leaderboard-chip" title="Total histórico de videos enviados">Histórico: <strong>${histText}</strong></span>
+                                </div>
                             </div>
                         </div>
                         <div class="leaderboard-right">
+                            <span class="leaderboard-points-caption">Puntaje</span>
                             <span class="leaderboard-points">${score} pts</span>
                         </div>
                     </div>
@@ -3487,7 +3401,11 @@
 
         function saveMyHistory(items) {
             try {
-                localStorage.setItem(MY_HISTORY_KEY, JSON.stringify(items.slice(-30)));
+                const cleanItems = items.slice(-30).map(item => {
+                    const { thumb, ...rest } = item || {};
+                    return rest;
+                });
+                localStorage.setItem(MY_HISTORY_KEY, JSON.stringify(cleanItems));
             } catch {
                 // Ignorar errores de cuota
             }
@@ -3495,10 +3413,8 @@
 
         function recordMySubmission(entry) {
             const history = loadMyHistory();
-            history.push({
-                ...entry,
-                thumb: sanitizeThumbDataUrl(entry?.thumb)
-            });
+            const { thumb, ...cleanEntry } = entry || {};
+            history.push(cleanEntry);
             saveMyHistory(history);
             renderUserVideosPanel();
         }
@@ -3626,15 +3542,6 @@
                 activeMapById.set(v.id, { video: v, position: idx + 1 });
             });
 
-            const historyMapById = new Map();
-            loadMyHistory()
-                .filter(item => normalizeUser(item.user) === currentNorm)
-                .forEach(item => {
-                    if (item?.id) {
-                        historyMapById.set(item.id, item);
-                    }
-                });
-
             const activeForUser = videos
                 .map((v, idx) => ({ ...v, position: idx + 1, isPending: true }))
                 .filter(v => normalizeUser(v.user) === currentNorm);
@@ -3644,12 +3551,9 @@
 
             const combined = [];
             activeForUser.forEach(v => {
-                const histMatch = historyMapById.get(v.id);
-                const thumb = sanitizeThumbDataUrl(v.thumb) || sanitizeThumbDataUrl(histMatch?.thumb);
                 combined.push({
                     id: v.id,
                     fileName: v.fileName || 'Video descargado',
-                    thumb,
                     position: v.position,
                     createdAt: v.createdAt || 0,
                     isPending: true
@@ -3663,7 +3567,6 @@
                     combined.push({
                         id: h.id,
                         fileName: h.fileName || 'Video descargado',
-                        thumb: sanitizeThumbDataUrl(h.thumb),
                         position: null,
                         createdAt: h.createdAt || 0,
                         isPending: false
@@ -3690,9 +3593,6 @@
                 const safeTitle = String(item.fileName || '').replace(/"/g, '&quot;');
                 const safeIdJs = String(item.id || '').replace(/'/g, "\\'");
                 const isRemoving = removingQueueVideoIds.has(item.id);
-                const thumbHtml = item.thumb
-                    ? `<img src="${item.thumb}" alt="Vista previa de ${safeTitle}" class="my-video-thumb">`
-                    : `<span class="my-video-thumb-fallback" aria-hidden="true">🎬</span>`;
                 const removeBtnHtml = item.isPending
                     ? `<button type="button" class="btn-remove-my-video" onclick="removeMyQueuedVideo('${safeIdJs}')" ${isRemoving ? 'disabled' : ''} title="Quitar este video de la cola">${isRemoving ? 'Quitando...' : 'Quitar'}</button>`
                     : '';
@@ -3703,13 +3603,8 @@
                             <span class="status-pill ${pillClass}">${pillText}</span>
                             ${removeBtnHtml}
                         </div>
-                        <div class="my-video-row">
-                            ${thumbHtml}
-                            <div class="my-video-info">
-                                <div class="my-video-url" title="${safeTitle}">${item.fileName}</div>
-                                <div class="my-video-meta">${detailText}</div>
-                            </div>
-                        </div>
+                        <div class="my-video-url" title="${safeTitle}">🎬 ${item.fileName}</div>
+                        <div class="my-video-meta">${detailText}</div>
                     </div>
                 `;
             }).join('');
@@ -4078,13 +3973,9 @@
             status.textContent = '';
 
             try {
-                const thumb = await generateVideoThumbnail(file);
                 const formData = new FormData();
                 formData.append('user', username);
                 formData.append('file', file);
-                if (thumb) {
-                    formData.append('thumb', thumb);
-                }
 
                 const result = await uploadQueueFormWithProgress(formData);
 
@@ -4098,7 +3989,6 @@
                         id,
                         user: username,
                         fileName: created.fileName || file.name,
-                        thumb: sanitizeThumbDataUrl(created.thumb) || thumb,
                         createdAt: created.createdAt || Date.now()
                     });
                     await refreshQueue();
@@ -4136,7 +4026,6 @@
                         id: localId,
                         user: username,
                         fileName: file.name,
-                        thumb,
                         blobUrl,
                         createdAt
                     });
@@ -4146,7 +4035,6 @@
                         id: localId,
                         user: username,
                         fileName: file.name,
-                        thumb,
                         createdAt
                     });
 
@@ -4399,7 +4287,10 @@
                 if (!resp.ok) return;
                 const data = await resp.json();
                 const remoteList = Array.isArray(data?.items)
-                    ? data.items.map(item => ({ ...item, thumb: sanitizeThumbDataUrl(item?.thumb) }))
+                    ? data.items.map(item => {
+                        const { thumb, ...rest } = item || {};
+                        return rest;
+                    })
                     : (Array.isArray(data) ? data : []);
                 const localItems = videos.filter(v => String(v.id).startsWith('local_'));
 
