@@ -508,6 +508,35 @@
             transform: scale(0.95);
         }
 
+        .btn-remove-my-video {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 107, 107, 0.42);
+            background: rgba(255, 107, 107, 0.14);
+            color: #ff9e9e;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth);
+        }
+
+        .btn-remove-my-video:hover:not(:disabled) {
+            transform: translateY(-1px);
+            background: rgba(255, 107, 107, 0.28);
+            border-color: rgba(255, 107, 107, 0.72);
+            color: #ffd0d0;
+        }
+
+        .btn-remove-my-video:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .btn-remove-my-video:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .my-video-list {
             display: flex;
             flex-direction: column;
@@ -1812,6 +1841,7 @@
             .btn-cd,
             .btn-maint,
             .btn-clear-seen,
+            .btn-remove-my-video,
             .btn-manage-sub,
             .btn-manage-del,
             .btn-mute-toggle,
@@ -2231,6 +2261,7 @@
         let leaderboard = [];
         let hasServerLeaderboardSync = false;
         const selectedRatingByVideoId = new Map();
+        const removingQueueVideoIds = new Set();
         let pendingConfirmCallback = null;
 
         let volumeState = {
@@ -2605,6 +2636,37 @@
             existing.submissionsCount = Number(existing.submissionsCount || 0) + 1;
             existing.updatedAt = Date.now();
             map.set(key, existing);
+            leaderboard = sortLeaderboardItems(Array.from(map.values()));
+            saveLocalLeaderboard(leaderboard);
+            renderLeaderboardPanel();
+        }
+
+        function decrementLocalLeaderboardSubmission(rawUsername) {
+            const key = normalizeUser(rawUsername);
+            if (!key) return;
+
+            const map = new Map();
+            leaderboard.forEach(item => {
+                const k = normalizeUser(item.key || item.displayName);
+                if (k) map.set(k, { ...item, key: k });
+            });
+
+            const existing = map.get(key);
+            if (existing) {
+                const nextSubs = Math.max(0, Number(existing.submissionsCount || 0) - 1);
+                const score = Number(existing.totalScore || 0);
+                const count = Number(existing.ratingsCount || 0);
+                if (nextSubs <= 0 && score <= 0 && count <= 0) {
+                    map.delete(key);
+                } else {
+                    map.set(key, {
+                        ...existing,
+                        submissionsCount: nextSubs,
+                        updatedAt: Date.now()
+                    });
+                }
+            }
+
             leaderboard = sortLeaderboardItems(Array.from(map.values()));
             saveLocalLeaderboard(leaderboard);
             renderLeaderboardPanel();
@@ -3441,6 +3503,86 @@
             renderUserVideosPanel();
         }
 
+        function removeSubmissionFromHistory(videoId) {
+            if (!videoId) return;
+            const history = loadMyHistory().filter(item => item?.id !== videoId);
+            saveMyHistory(history);
+        }
+
+        async function removeMyQueuedVideo(videoId) {
+            if (!videoId || removingQueueVideoIds.has(videoId)) return;
+
+            const currentUserRaw = document.getElementById('username').value.trim();
+            const currentNorm = normalizeUser(currentUserRaw);
+            const target = videos.find(v => v.id === videoId);
+            const ownerUser = currentNorm || normalizeUser(target?.user);
+
+            if (!ownerUser) return;
+            if (target && normalizeUser(target.user) !== ownerUser) return;
+
+            removingQueueVideoIds.add(videoId);
+            renderUserVideosPanel();
+
+            const statusEl = document.getElementById('status-msg');
+
+            try {
+                if (target?.blobUrl) {
+                    URL.revokeObjectURL(target.blobUrl);
+                }
+
+                videos = videos.filter(v => v.id !== videoId);
+                selectedRatingByVideoId.delete(videoId);
+                removeSubmissionFromHistory(videoId);
+                decrementLocalLeaderboardSubmission(ownerUser);
+
+                updateQueueCounterUI();
+                renderUserVideosPanel();
+                renderFeedUsersPanel();
+                if (document.getElementById('view-admin').classList.contains('active')) {
+                    renderFeed();
+                }
+
+                if (!String(videoId).startsWith('local_')) {
+                    const resp = await fetch(
+                        `${API_BASE}/api/queue/${encodeURIComponent(videoId)}?user=${encodeURIComponent(ownerUser)}`,
+                        {
+                            method: 'DELETE',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ user: ownerUser })
+                        }
+                    );
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (Array.isArray(data?.leaderboard)) {
+                            hasServerLeaderboardSync = true;
+                            leaderboard = sortLeaderboardItems(data.leaderboard, true);
+                            saveLocalLeaderboard(leaderboard);
+                            renderLeaderboardPanel();
+                        }
+                    }
+                }
+
+                if (statusEl) {
+                    statusEl.classList.remove('error', 'warn');
+                    statusEl.textContent = '🗑️ Video quitado de la cola y eliminado.';
+                    setTimeout(() => {
+                        if (statusEl.textContent === '🗑️ Video quitado de la cola y eliminado.') {
+                            statusEl.textContent = '';
+                        }
+                    }, 2400);
+                }
+            } catch {
+                if (statusEl) {
+                    statusEl.classList.remove('warn');
+                    statusEl.classList.add('error');
+                    statusEl.textContent = '❌ No se pudo quitar el video de la cola.';
+                }
+            } finally {
+                removingQueueVideoIds.delete(videoId);
+                renderUserVideosPanel();
+            }
+        }
+
         function clearSeenVideos() {
             const currentNorm = normalizeUser(document.getElementById('username').value.trim());
             if (!currentNorm) return;
@@ -3546,14 +3688,20 @@
                     ? 'Listo en la cola del stream.'
                     : 'Marcado como visto y retirado de la cola.';
                 const safeTitle = String(item.fileName || '').replace(/"/g, '&quot;');
+                const safeIdJs = String(item.id || '').replace(/'/g, "\\'");
+                const isRemoving = removingQueueVideoIds.has(item.id);
                 const thumbHtml = item.thumb
                     ? `<img src="${item.thumb}" alt="Vista previa de ${safeTitle}" class="my-video-thumb">`
                     : `<span class="my-video-thumb-fallback" aria-hidden="true">🎬</span>`;
+                const removeBtnHtml = item.isPending
+                    ? `<button type="button" class="btn-remove-my-video" onclick="removeMyQueuedVideo('${safeIdJs}')" ${isRemoving ? 'disabled' : ''} title="Quitar este video de la cola">${isRemoving ? 'Quitando...' : 'Quitar'}</button>`
+                    : '';
 
                 return `
                     <div class="my-video-item">
                         <div class="my-video-top">
                             <span class="status-pill ${pillClass}">${pillText}</span>
+                            ${removeBtnHtml}
                         </div>
                         <div class="my-video-row">
                             ${thumbHtml}

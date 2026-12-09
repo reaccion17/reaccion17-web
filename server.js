@@ -206,6 +206,26 @@ function upsertLeaderboardSubmission(rawUser) {
   sortLeaderboard();
 }
 
+function decrementLeaderboardSubmission(rawUser) {
+  const key = normalizeUser(rawUser);
+  if (!key) return;
+
+  state.leaderboard = state.leaderboard
+    .map(entry => {
+      if (normalizeUser(entry.key || entry.displayName) !== key) return entry;
+      const nextSubs = Math.max(0, (Number(entry.submissionsCount) || 0) - 1);
+      return { ...entry, submissionsCount: nextSubs, updatedAt: Date.now() };
+    })
+    .filter(entry => {
+      const subs = Number(entry.submissionsCount) || 0;
+      const score = Number(entry.totalScore) || 0;
+      const count = Number(entry.ratingsCount) || 0;
+      return subs > 0 || score > 0 || count > 0;
+    });
+
+  sortLeaderboard();
+}
+
 function upsertLeaderboardRating(rawUser, rating) {
   const key = normalizeUser(rawUser) || 'anonimo';
   const displayName = formatDisplayUser(rawUser);
@@ -403,17 +423,32 @@ app.post('/api/queue/:id/rate', (req, res) => {
 
 app.delete('/api/queue/:id', (req, res) => {
   const idx = state.items.findIndex(v => v.id === req.params.id);
-  if (idx !== -1) {
-    const [removed] = state.items.splice(idx, 1);
-    if (removed?.storedFile) {
-      const filePath = path.join(UPLOADS_DIR, path.basename(removed.storedFile));
-      if (fs.existsSync(filePath)) {
-        fs.unlink(filePath, () => {});
-      }
-    }
-    saveState();
+  if (idx === -1) {
+    return res.json({ ok: true, leaderboard: state.leaderboard });
   }
-  res.json({ ok: true });
+
+  const targetItem = state.items[idx];
+  const requestedUser = normalizeUser(req.query?.user || req.body?.user);
+  const isOwnerCancel = Boolean(requestedUser);
+
+  if (isOwnerCancel && normalizeUser(targetItem.user) !== requestedUser) {
+    return res.status(403).json({ message: 'Solo puedes quitar tus propios videos de la cola.' });
+  }
+
+  const [removed] = state.items.splice(idx, 1);
+  if (removed?.storedFile) {
+    const filePath = path.join(UPLOADS_DIR, path.basename(removed.storedFile));
+    if (fs.existsSync(filePath)) {
+      fs.unlink(filePath, () => {});
+    }
+  }
+
+  if (isOwnerCancel && removed?.user) {
+    decrementLeaderboardSubmission(removed.user);
+  }
+
+  saveState();
+  res.json({ ok: true, leaderboard: state.leaderboard });
 });
 
 app.post('/api/leaderboard/videos/remove', (req, res) => {
