@@ -214,6 +214,53 @@
             box-shadow: 0 0 14px rgba(145, 70, 255, 0.48);
         }
 
+        /* Botón exclusivo para celulares y tablets entre navbar y tarjeta de enviar videos */
+        .mobile-rank-trigger-wrap {
+            display: none;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto 10px auto;
+            flex-shrink: 0;
+            z-index: 9;
+        }
+
+        .mobile-rank-trigger-btn {
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 11px;
+            border: 1px solid rgba(182, 128, 255, 0.48);
+            background: linear-gradient(135deg, rgba(145, 70, 255, 0.22) 0%, rgba(43, 22, 77, 0.90) 100%);
+            color: #f3e8ff;
+            font-size: 0.84rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
+        }
+
+        .mobile-rank-trigger-btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(216, 191, 255, 0.8);
+            box-shadow: 0 8px 22px rgba(145, 70, 255, 0.35);
+        }
+
+        .mobile-rank-trigger-btn:active {
+            transform: scale(0.98);
+        }
+
+        .mobile-rank-trigger-btn.active {
+            background: var(--accent);
+            border-color: #e2cbff;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(145, 70, 255, 0.52);
+        }
+
         .admin-corner-btn {
             position: fixed;
             left: 20px;
@@ -288,9 +335,33 @@
             }
         }
 
-        #view-admin-panel.active {
+        #view-admin-panel.active,
+        #view-rank-level.active {
             overflow-y: auto;
             padding-bottom: 16px;
+        }
+
+        /* Vista dedicada de RANK LEVEL para móviles/tablets */
+        .mobile-rank-view-card {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(145, 70, 255, 0.26), transparent 55%),
+                linear-gradient(155deg, rgba(24, 24, 29, 0.98) 0%, rgba(36, 20, 64, 0.96) 100%);
+            border: 1px solid rgba(145, 70, 255, 0.45);
+            border-radius: 20px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .mobile-rank-back-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 2px;
         }
 
         .admin-menu-wrap {
@@ -2012,6 +2083,7 @@
             .splash-brand,
             .splash-loader-bar,
             .nav-buttons button,
+            .mobile-rank-trigger-btn,
             .admin-corner-btn,
             .btn-submit,
             .btn-small,
@@ -2039,6 +2111,9 @@
         @media (max-width: 1250px) {
             .rank-hype-panel.visible-in-chat {
                 display: none;
+            }
+            .mobile-rank-trigger-wrap.show-on-mobile {
+                display: block;
             }
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-feed,
@@ -2129,6 +2204,12 @@
         </div>
     </div>
 
+    <div id="mobile-rank-trigger-wrap" class="mobile-rank-trigger-wrap show-on-mobile">
+        <button id="btn-mobile-rank-level" type="button" class="mobile-rank-trigger-btn" onclick="switchView('rank-level')">
+            ✦ RANK LEVEL
+        </button>
+    </div>
+
     <button id="btn-admin-panel" type="button" class="admin-corner-btn" onclick="requestAdminMenuView()" title="Menú de Admin" aria-label="Abrir menú de Admin">
         <span class="admin-crown-icon" aria-hidden="true">👑</span>
     </button>
@@ -2176,6 +2257,41 @@
                     </div>
                 </form>
                 <div id="status-msg" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-rank-level" class="view-section" aria-label="RANK LEVEL">
+        <div class="mobile-rank-view-card">
+            <div class="rank-hype-top">
+                <span class="rank-hype-eyebrow">RANK LEVELS</span>
+                <span class="rank-coming-soon-pill">COMING SOON!</span>
+            </div>
+
+            <div class="rank-player-box">
+                <div>
+                    <div class="rank-player-label">Jugador</div>
+                    <div id="mobile-rank-preview-username" class="rank-player-name">@Invitado</div>
+                </div>
+
+                <div class="rank-divider"></div>
+
+                <div class="rank-status-row">
+                    <div class="rank-emblem-slot" aria-hidden="true">✦</div>
+                    <div class="rank-status-meta">
+                        <span class="rank-title-text">Sin rango</span>
+                        <span class="rank-division-text">UNRANKED · DIVISIÓN —</span>
+                    </div>
+                </div>
+            </div>
+
+            <p class="rank-hype-footer">
+                Pronto podrás subir de división y desbloquear insignias según tu rendimiento en las reacciones.
+            </p>
+
+            <div class="mobile-rank-back-row">
+                <button type="button" class="btn-small btn-seen" onclick="switchView('chat')">← Volver a Vista Chat</button>
+                <button type="button" class="btn-small" onclick="requestAdminView()">Ir al Feed</button>
             </div>
         </div>
     </div>
@@ -2577,7 +2693,7 @@
                 playUiSound('remove');
                 return;
             }
-            if (target.classList.contains('side-btn') || target.classList.contains('feed-user-row') || target.closest('.nav-buttons') || target.id === 'btn-admin-panel') {
+            if (target.classList.contains('side-btn') || target.classList.contains('feed-user-row') || target.closest('.nav-buttons') || target.id === 'btn-admin-panel' || target.id === 'btn-mobile-rank-level') {
                 playUiSound('nav');
                 return;
             }
@@ -2595,11 +2711,14 @@
 
         function updateRankPreviewCard() {
             const rawUser = document.getElementById('username')?.value.trim() || '';
-            const nameEl = document.getElementById('rank-preview-username');
-            if (!nameEl) return;
-
             const clean = rawUser.replace(/^@+/, '');
-            nameEl.textContent = clean ? `@${clean}` : '@Invitado';
+            const formatted = clean ? `@${clean}` : '@Invitado';
+
+            const nameEl = document.getElementById('rank-preview-username');
+            const mobileNameEl = document.getElementById('mobile-rank-preview-username');
+
+            if (nameEl) nameEl.textContent = formatted;
+            if (mobileNameEl) mobileNameEl.textContent = formatted;
         }
 
         function generateVideoThumbnailDataUrl(file) {
@@ -4071,12 +4190,22 @@
         function syncUserPanelVisibility() {
             const panel = document.getElementById('user-queue-panel');
             const rankPanel = document.getElementById('rank-hype-panel');
+            const mobileRankWrap = document.getElementById('mobile-rank-trigger-wrap');
+            const mobileRankBtn = document.getElementById('btn-mobile-rank-level');
             const chatActive = document.getElementById('view-chat').classList.contains('active');
+            const rankViewActive = document.getElementById('view-rank-level').classList.contains('active');
+
             if (panel) {
                 panel.classList.toggle('visible-in-chat', Boolean(chatActive));
             }
             if (rankPanel) {
                 rankPanel.classList.toggle('visible-in-chat', Boolean(chatActive));
+            }
+            if (mobileRankWrap) {
+                mobileRankWrap.classList.toggle('show-on-mobile', Boolean(chatActive || rankViewActive));
+            }
+            if (mobileRankBtn) {
+                mobileRankBtn.classList.toggle('active', Boolean(rankViewActive));
             }
             updateRankPreviewCard();
             renderFeedUsersPanel();
@@ -4120,7 +4249,9 @@
             if (cornerBtn) {
                 cornerBtn.classList.toggle('active', view === 'admin-panel');
             }
-            if (view !== 'admin-panel') {
+            if (view === 'chat' || view === 'rank-level') {
+                document.getElementById('btn-chat')?.classList.add('active');
+            } else if (view !== 'admin-panel') {
                 document.getElementById(`btn-${view}`)?.classList.add('active');
             }
 
