@@ -433,6 +433,139 @@
             margin-bottom: 3px;
         }
 
+        .rank-hype-panel {
+            position: fixed;
+            left: 20px;
+            top: 76px;
+            width: 310px;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(145, 70, 255, 0.24), transparent 55%),
+                linear-gradient(155deg, rgba(24, 24, 29, 0.96) 0%, rgba(36, 20, 64, 0.94) 100%);
+            border: 1px solid rgba(145, 70, 255, 0.38);
+            border-radius: 18px;
+            padding: 18px 18px 16px;
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 15;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .rank-hype-panel.visible-in-chat {
+            display: flex;
+            animation: viewFadeIn 0.24s var(--ease-smooth);
+        }
+
+        .rank-hype-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .rank-hype-eyebrow {
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #d8bfff;
+        }
+
+        .rank-coming-soon-pill {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 4px 9px;
+            border-radius: 999px;
+            color: #ffe394;
+            background: rgba(255, 209, 77, 0.14);
+            border: 1px solid rgba(255, 209, 77, 0.45);
+            box-shadow: 0 0 14px rgba(255, 209, 77, 0.14);
+        }
+
+        .rank-player-box {
+            background: rgba(13, 13, 17, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .rank-player-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .rank-player-name {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rank-divider {
+            height: 1px;
+            background: linear-gradient(90deg, rgba(145, 70, 255, 0.45), rgba(255, 255, 255, 0.08), transparent);
+        }
+
+        .rank-status-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rank-emblem-slot {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: rgba(145, 70, 255, 0.12);
+            border: 1px dashed rgba(182, 128, 255, 0.42);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #c79bff;
+            flex-shrink: 0;
+        }
+
+        .rank-status-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .rank-title-text {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #f0e6ff;
+            letter-spacing: 0.01em;
+        }
+
+        .rank-division-text {
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #adadb8;
+        }
+
+        .rank-hype-footer {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
         .user-queue-panel {
             position: fixed;
             right: 20px;
@@ -1860,6 +1993,9 @@
         }
 
         @media (max-width: 1200px) {
+            .rank-hype-panel.visible-in-chat {
+                display: none;
+            }
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-feed,
             .leaderboard-panel.visible-in-chat,
@@ -1999,6 +2135,34 @@
             </div>
         </div>
     </div>
+
+    <aside id="rank-hype-panel" class="rank-hype-panel visible-in-chat" aria-label="Sistema de rangos próximamente">
+        <div class="rank-hype-top">
+            <span class="rank-hype-eyebrow">RANK LEVELS</span>
+            <span class="rank-coming-soon-pill">COMING SOON!</span>
+        </div>
+
+        <div class="rank-player-box">
+            <div>
+                <div class="rank-player-label">Jugador</div>
+                <div id="rank-preview-username" class="rank-player-name">@Invitado</div>
+            </div>
+
+            <div class="rank-divider"></div>
+
+            <div class="rank-status-row">
+                <div class="rank-emblem-slot" aria-hidden="true">✦</div>
+                <div class="rank-status-meta">
+                    <span class="rank-title-text">Sin rango</span>
+                    <span class="rank-division-text">UNRANKED · DIVISIÓN —</span>
+                </div>
+            </div>
+        </div>
+
+        <p class="rank-hype-footer">
+            Pronto podrás subir de división y desbloquear insignias según tu rendimiento en las reacciones.
+        </p>
+    </aside>
 
     <aside id="user-queue-panel" class="user-queue-panel visible-in-chat" aria-label="Tus videos enviados">
         <div class="user-queue-header">
@@ -2287,6 +2451,15 @@
         function formatDisplayUser(name) {
             const clean = String(name || '').trim().replace(/^@+/, '');
             return clean ? `@${clean}` : '@Anónimo';
+        }
+
+        function updateRankPreviewCard() {
+            const rawUser = document.getElementById('username')?.value.trim() || '';
+            const nameEl = document.getElementById('rank-preview-username');
+            if (!nameEl) return;
+
+            const clean = rawUser.replace(/^@+/, '');
+            nameEl.textContent = clean ? `@${clean}` : '@Invitado';
         }
 
         function loadRemovedBoardUsers() {
@@ -2778,7 +2951,7 @@
                                 <span class="leaderboard-name" title="${entry.displayName}">${entry.displayName}</span>
                                 <div class="leaderboard-metrics">
                                     <span class="leaderboard-chip avg-chip" title="Promedio de calificaciones (${count} calificaciones)">${avgText}</span>
-                                    <span class="leaderboard-chip" title="Total histórico de videos enviados">Videos Totales: <strong>${histText}</strong></span>
+                                    <span class="leaderboard-chip" title="Total histórico de videos enviados">Histórico: <strong>${histText}</strong></span>
                                 </div>
                             </div>
                         </div>
@@ -2952,6 +3125,7 @@
         if (savedUsername) {
             document.getElementById('username').value = savedUsername;
         }
+        updateRankPreviewCard();
 
         function loadCooldownMap() {
             try {
@@ -3518,6 +3692,7 @@
         }
 
         function renderUserVideosPanel() {
+            updateRankPreviewCard();
             const listEl = document.getElementById('my-videos-list');
             const subEl = document.getElementById('my-queue-subtitle');
             const badgeEl = document.getElementById('my-pending-count');
@@ -3679,9 +3854,15 @@
 
         function syncUserPanelVisibility() {
             const panel = document.getElementById('user-queue-panel');
+            const rankPanel = document.getElementById('rank-hype-panel');
             const chatActive = document.getElementById('view-chat').classList.contains('active');
-            if (!panel) return;
-            panel.classList.toggle('visible-in-chat', Boolean(chatActive));
+            if (panel) {
+                panel.classList.toggle('visible-in-chat', Boolean(chatActive));
+            }
+            if (rankPanel) {
+                rankPanel.classList.toggle('visible-in-chat', Boolean(chatActive));
+            }
+            updateRankPreviewCard();
             renderFeedUsersPanel();
         }
 
