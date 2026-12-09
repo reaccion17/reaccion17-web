@@ -2488,6 +2488,101 @@
         let meterRafId = null;
         let scrollSyncRaf = null;
         let pollTimer = null;
+        let lastTrackedFeedIndex = 0;
+        const lastSfxTimeByType = new Map();
+
+        function getSfxGainLevel() {
+            if (typeof volumeState === 'undefined' || !volumeState) return 0.05;
+            if (volumeState.muted) return 0;
+            const baseVol = Math.min(1, Math.max(0, Number(volumeState.volume) || 0.8));
+            return 0.065 * baseVol;
+        }
+
+        function playUiSound(type = 'click') {
+            try {
+                const gainPeak = getSfxGainLevel();
+                if (gainPeak <= 0.0005) return;
+
+                const nowMs = performance.now();
+                const prevMs = lastSfxTimeByType.get(type) || 0;
+                const minGapMs = type === 'nav' ? 140 : 45;
+                if (nowMs - prevMs < minGapMs) return;
+                lastSfxTimeByType.set(type, nowMs);
+
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+
+                if (!audioCtx) {
+                    audioCtx = new AudioContextClass();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+
+                const t = audioCtx.currentTime;
+
+                const tone = (freqStart, freqEnd, durationSec, waveType = 'sine', delaySec = 0, peakMult = 1) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const start = t + delaySec;
+                    const end = start + durationSec;
+                    const peak = Math.min(0.14, gainPeak * peakMult);
+
+                    osc.type = waveType;
+                    osc.frequency.setValueAtTime(freqStart, start);
+                    if (freqEnd && freqEnd !== freqStart) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), end);
+                    }
+
+                    gain.gain.setValueAtTime(0.0001, start);
+                    gain.gain.linearRampToValueAtTime(peak, start + Math.min(0.012, durationSec * 0.25));
+                    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(start);
+                    osc.stop(end + 0.01);
+                };
+
+                if (type === 'click') {
+                    tone(540, 720, 0.035, 'triangle', 0, 0.75);
+                } else if (type === 'nav') {
+                    tone(360, 480, 0.055, 'sine', 0, 0.65);
+                } else if (type === 'success') {
+                    tone(587.33, 659.25, 0.07, 'sine', 0, 0.85);
+                    tone(880, 987.77, 0.11, 'sine', 0.065, 0.9);
+                } else if (type === 'error') {
+                    tone(240, 165, 0.14, 'sawtooth', 0, 0.55);
+                } else if (type === 'remove') {
+                    tone(430, 250, 0.075, 'sine', 0, 0.75);
+                } else if (type === 'seen') {
+                    tone(784, 1046.5, 0.14, 'sine', 0, 0.95);
+                }
+            } catch {
+                // Ignorar si el navegador bloquea el audio
+            }
+        }
+
+        function playSeenSound() {
+            playUiSound('seen');
+        }
+
+        document.addEventListener('click', (e) => {
+            const target = e.target.closest('button, label.file-picker-btn, .feed-user-row');
+            if (!target) return;
+            if (target.disabled) return;
+            if (target.classList.contains('btn-seen')) return;
+            if (target.classList.contains('btn-remove-my-video') || target.classList.contains('btn-clear-seen') || target.classList.contains('file-clear-btn')) {
+                playUiSound('remove');
+                return;
+            }
+            if (target.classList.contains('side-btn') || target.classList.contains('feed-user-row') || target.closest('.nav-buttons') || target.id === 'btn-admin-panel') {
+                playUiSound('nav');
+                return;
+            }
+            playUiSound('click');
+        }, { capture: true, passive: true });
 
         function normalizeUser(name) {
             return String(name || '').trim().replace(/^@+/, '').toLowerCase();
@@ -2940,6 +3035,7 @@
             if (!normKey) return;
             const dec = Math.max(1, Number(amount) || 1);
 
+            playUiSound('remove');
             submissionsAdjust[normKey] = (Number(submissionsAdjust[normKey]) || 0) - dec;
             saveSubmissionsAdjust(submissionsAdjust);
 
@@ -3009,6 +3105,7 @@
             const normKey = normalizeUser(userKey || displayName);
             if (!normKey) return;
 
+            playUiSound('remove');
             removedBoardUsers.add(normKey);
             saveRemovedBoardUsers(removedBoardUsers);
             purgeUserLocalTraces(normKey);
@@ -3347,7 +3444,12 @@
             updateFilePickerUI();
         }
 
-        document.getElementById('video-file').addEventListener('change', updateFilePickerUI);
+        document.getElementById('video-file').addEventListener('change', () => {
+            updateFilePickerUI();
+            if (document.getElementById('video-file')?.files?.length) {
+                playUiSound('click');
+            }
+        });
 
         function renderAdminMenuSummary() {
             const qEl = document.getElementById('admin-menu-queue-summary');
@@ -3480,6 +3582,7 @@
         document.getElementById('maintenance-message-input').addEventListener('change', () => {
             if (!isAdminAuthenticated()) return;
             setMaintenanceState(maintenanceConfig.enabled);
+            playUiSound('success');
         });
 
         applyMaintenanceUIState();
@@ -3556,6 +3659,7 @@
         function lockAdminSession() {
             sessionStorage.removeItem('denora_admin_unlocked');
             pendingViewAfterAuth = 'admin';
+            playUiSound('remove');
             switchView('chat');
         }
 
@@ -3573,45 +3677,14 @@
                 sessionStorage.setItem('denora_admin_unlocked', 'true');
                 const nextTarget = pendingViewAfterAuth || 'admin';
                 pendingViewAfterAuth = 'admin';
+                playUiSound('success');
                 closeAdminAuthModal();
                 switchView(nextTarget);
             } else {
+                playUiSound('error');
                 errEl.textContent = 'Clave incorrecta.';
             }
         });
-
-        function playSeenSound() {
-            try {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) return;
-
-                if (!audioCtx) {
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-
-                const now = audioCtx.currentTime;
-                const osc1 = audioCtx.createOscillator();
-                const gain1 = audioCtx.createGain();
-                osc1.type = 'sine';
-                osc1.frequency.setValueAtTime(784, now);
-                osc1.frequency.exponentialRampToValueAtTime(1046.5, now + 0.09);
-
-                gain1.gain.setValueAtTime(0.001, now);
-                gain1.gain.linearRampToValueAtTime(0.06, now + 0.015);
-                gain1.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
-
-                osc1.connect(gain1);
-                gain1.connect(audioCtx.destination);
-
-                osc1.start(now);
-                osc1.stop(now + 0.19);
-            } catch {
-                // Ignorar si el navegador bloquea el audio
-            }
-        }
 
         function renderCooldownControls() {
             const badge = document.getElementById('cooldown-status-badge');
@@ -3680,6 +3753,7 @@
         document.getElementById('cooldown-minutes-input').addEventListener('change', () => {
             if (!isAdminAuthenticated()) return;
             setCooldownState(cooldownConfig.enabled);
+            playUiSound('success');
         });
 
         function updateQueueCounterUI() {
@@ -3791,6 +3865,7 @@
                     }, 2400);
                 }
             } catch {
+                playUiSound('error');
                 if (statusEl) {
                     statusEl.classList.remove('warn');
                     statusEl.classList.add('error');
@@ -3985,6 +4060,7 @@
             const feed = document.getElementById('feed-container');
             if (!feed || index < 0 || index >= videos.length) return;
             const step = feed.clientHeight + 16;
+            lastTrackedFeedIndex = index;
             feed.scrollTo({
                 top: index * step,
                 behavior: 'smooth'
@@ -4145,7 +4221,12 @@
                 if (scrollSyncRaf) return;
                 scrollSyncRaf = requestAnimationFrame(() => {
                     scrollSyncRaf = null;
-                    syncActiveVideoFrame();
+                    const idx = getActiveFeedIndex();
+                    if (idx !== lastTrackedFeedIndex) {
+                        lastTrackedFeedIndex = idx;
+                        playUiSound('nav');
+                    }
+                    syncActiveVideoFrame(idx);
                 });
             }, { passive: true });
         }
@@ -4157,6 +4238,11 @@
             const step = feed.clientHeight + 16;
             const currentIdx = getActiveFeedIndex();
             const targetIdx = Math.max(0, Math.min(videos.length - 1, currentIdx + direction));
+
+            if (targetIdx !== currentIdx) {
+                lastTrackedFeedIndex = targetIdx;
+                playUiSound('nav');
+            }
 
             feed.scrollTo({
                 top: targetIdx * step,
@@ -4175,6 +4261,11 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                const anyOpen =
+                    document.getElementById('admin-auth-modal').classList.contains('open') ||
+                    document.getElementById('leaderboard-manage-modal').classList.contains('open') ||
+                    document.getElementById('leaderboard-confirm-modal').classList.contains('open');
+                if (anyOpen) playUiSound('remove');
                 closeAdminAuthModal();
                 closeLeaderboardManageModal();
                 closeConfirmModal();
@@ -4267,6 +4358,7 @@
 
             if (maintenanceConfig.enabled) {
                 applyMaintenanceUIState();
+                playUiSound('error');
                 status.classList.remove('error');
                 status.classList.add('warn');
                 status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
@@ -4282,6 +4374,7 @@
 
             const remainingLocalMs = getRemainingLocalCooldownMs(username);
             if (remainingLocalMs > 0) {
+                playUiSound('error');
                 status.classList.remove('warn');
                 status.classList.add('error');
                 status.textContent = `⏳ Cooldown activo: espera ${formatRemainingTime(remainingLocalMs)} para volver a enviar.`;
@@ -4305,6 +4398,7 @@
                 const result = await uploadQueueFormWithProgress(formData);
 
                 if (result.ok) {
+                    playUiSound('success');
                     setUserLastUploadTime(username, Date.now());
                     registerSubmittedUserInLeaderboard(username);
                     setUploadProgressUI(true, 100, '¡Subida completada!');
@@ -4322,6 +4416,7 @@
                     });
                     await refreshQueue();
                 } else if (result.status === 429) {
+                    playUiSound('error');
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     const serverMs = Number(result.data?.remainingMs);
                     const waitMs = Number.isFinite(serverMs) && serverMs > 0
@@ -4332,6 +4427,7 @@
                     status.textContent = result.data?.message || `⏳ Cooldown activo: espera ${formatRemainingTime(waitMs)} para volver a enviar.`;
                     return;
                 } else if (result.status === 503 || result.data?.maintenance === true) {
+                    playUiSound('error');
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     maintenanceConfig = {
                         enabled: true,
@@ -4344,6 +4440,7 @@
                     status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
                     return;
                 } else {
+                    playUiSound('success');
                     setUserLastUploadTime(username, Date.now());
                     registerSubmittedUserInLeaderboard(username);
                     setUploadProgressUI(true, 100, 'Guardado en cola local');
@@ -4388,6 +4485,7 @@
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                 }, 2400);
             } catch {
+                playUiSound('error');
                 setUploadProgressUI(false, 0, 'Subiendo video...');
                 status.classList.add('error');
                 status.textContent = '❌ Error al preparar el video.';
