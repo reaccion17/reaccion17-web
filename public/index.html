@@ -44,6 +44,120 @@
             position: relative;
         }
 
+        body.auth-locked .navbar,
+        body.auth-locked #mobile-rank-trigger-wrap,
+        body.auth-locked .view-section,
+        body.auth-locked #rank-hype-panel,
+        body.auth-locked #user-queue-panel,
+        body.auth-locked #feed-cooldown-panel,
+        body.auth-locked #feed-volume-panel,
+        body.auth-locked #feed-users-panel,
+        body.auth-locked #leaderboard-panel,
+        body.auth-locked #side-nav,
+        body.auth-locked .admin-corner-btn {
+            display: none !important;
+        }
+
+        #auth-gate-screen {
+            display: none;
+            width: 100%;
+            max-width: 430px;
+            margin: auto;
+            z-index: 30;
+        }
+
+        body.auth-locked #auth-gate-screen {
+            display: block;
+            animation: viewFadeIn 0.24s var(--ease-smooth);
+        }
+
+        .auth-gate-card {
+            background:
+                radial-gradient(circle at 50% -15%, rgba(145, 70, 255, 0.24), transparent 60%),
+                var(--bg-card);
+            border: 1px solid rgba(145, 70, 255, 0.42);
+            border-radius: 18px;
+            padding: 26px 24px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+        }
+
+        .auth-gate-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .auth-gate-brand img {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(145, 70, 255, 0.45);
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+            background: #111115;
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .auth-tab-btn {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth);
+        }
+
+        .auth-tab-btn.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .auth-switch-hint {
+            margin-top: 14px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .auth-switch-link {
+            color: #d3adff;
+            font-weight: 700;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.82rem;
+        }
+
+        .session-user-chip {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #efe5ff;
+            background: rgba(145, 70, 255, 0.18);
+            border: 1px solid rgba(182, 128, 255, 0.35);
+            padding: 5px 10px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-logout {
+            background: rgba(255, 107, 107, 0.12) !important;
+            border-color: rgba(255, 107, 107, 0.38) !important;
+            color: #ffaaaa !important;
+        }
+
         #splash-screen {
             position: fixed;
             inset: 0;
@@ -129,7 +243,7 @@
 
         .navbar {
             width: 100%;
-            max-width: 580px;
+            max-width: 660px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -175,11 +289,11 @@
             padding: 3px 9px;
             border-radius: 999px;
             white-space: nowrap;
-            transition: transform 0.16s var(--ease-smooth), background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
         }
 
         .nav-buttons {
             display: flex;
+            align-items: center;
             gap: 6px;
             flex-shrink: 0;
         }
@@ -193,7 +307,7 @@
             cursor: pointer;
             font-size: 0.85rem;
             font-weight: 600;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
+            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth);
         }
 
         .nav-buttons button:hover {
@@ -203,10 +317,6 @@
             color: #ffffff;
         }
 
-        .nav-buttons button:active {
-            transform: scale(0.96);
-        }
-
         .nav-buttons button.active {
             background: var(--accent);
             color: white;
@@ -214,7 +324,6 @@
             box-shadow: 0 0 14px rgba(145, 70, 255, 0.48);
         }
 
-        /* Botón exclusivo para celulares y tablets entre navbar y tarjeta de enviar videos */
         .mobile-rank-trigger-wrap {
             display: none;
             width: 100%;
@@ -240,25 +349,12 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-        }
-
-        .mobile-rank-trigger-btn:hover {
-            transform: translateY(-1px);
-            border-color: rgba(216, 191, 255, 0.8);
-            box-shadow: 0 8px 22px rgba(145, 70, 255, 0.35);
-        }
-
-        .mobile-rank-trigger-btn:active {
-            transform: scale(0.98);
         }
 
         .mobile-rank-trigger-btn.active {
             background: var(--accent);
             border-color: #e2cbff;
             color: #ffffff;
-            box-shadow: 0 0 16px rgba(145, 70, 255, 0.52);
         }
 
         .admin-corner-btn {
@@ -272,39 +368,11 @@
             background: rgba(24, 24, 27, 0.92);
             color: #ffe394;
             font-size: 1rem;
-            line-height: 1;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             z-index: 20;
-            backdrop-filter: blur(8px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
-            transition: transform 0.15s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-        }
-
-        .admin-corner-btn:hover {
-            transform: translateY(-2px) scale(1.05);
-            background: rgba(52, 36, 78, 0.96);
-            border-color: rgba(255, 209, 77, 0.75);
-            box-shadow: 0 10px 24px rgba(255, 209, 77, 0.22);
-        }
-
-        .admin-corner-btn:active {
-            transform: scale(0.94);
-        }
-
-        .admin-corner-btn.active {
-            background: linear-gradient(135deg, #8b4dff 0%, #c4841d 100%);
-            border-color: #ffd14d;
-            color: #ffffff;
-            box-shadow: 0 0 16px rgba(255, 209, 77, 0.42);
-        }
-
-        .admin-crown-icon {
-            font-size: 0.98rem;
-            line-height: 1;
-            filter: drop-shadow(0 0 6px rgba(255, 209, 77, 0.65));
         }
 
         .view-section {
@@ -325,14 +393,8 @@
         }
 
         @keyframes viewFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(6px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         #view-admin-panel.active,
@@ -341,7 +403,6 @@
             padding-bottom: 16px;
         }
 
-        /* Vista dedicada de RANK LEVEL para móviles/tablets */
         .mobile-rank-view-card {
             width: 100%;
             max-width: 480px;
@@ -355,7 +416,6 @@
             display: flex;
             flex-direction: column;
             gap: 18px;
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .mobile-rank-back-row {
@@ -375,7 +435,6 @@
             display: flex;
             flex-direction: column;
             gap: 14px;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
         }
 
         .admin-menu-header {
@@ -472,12 +531,10 @@
             padding: 24px;
             border-radius: 16px;
             border: 1px solid var(--border);
-            transition: border-color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
         }
 
         .card.maintenance-locked {
             border-color: rgba(255, 179, 71, 0.52);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
         }
 
         .maintenance-banner {
@@ -494,7 +551,6 @@
 
         .maintenance-banner.active {
             display: block;
-            animation: viewFadeIn 0.2s var(--ease-smooth);
         }
 
         .maintenance-banner strong {
@@ -519,12 +575,10 @@
             flex-direction: column;
             gap: 18px;
             z-index: 15;
-            box-shadow: 0 16px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         .rank-hype-panel.visible-in-chat {
             display: flex;
-            animation: viewFadeIn 0.24s var(--ease-smooth);
         }
 
         .rank-hype-top {
@@ -552,7 +606,6 @@
             color: #ffe394;
             background: rgba(255, 209, 77, 0.15);
             border: 1px solid rgba(255, 209, 77, 0.48);
-            box-shadow: 0 0 16px rgba(255, 209, 77, 0.16);
         }
 
         .rank-player-box {
@@ -620,7 +673,6 @@
             font-size: 1.15rem;
             font-weight: 800;
             color: #f4ecff;
-            letter-spacing: 0.01em;
         }
 
         .rank-division-text {
@@ -643,7 +695,6 @@
             top: 20px;
             width: 330px;
             height: calc((100vh - 48px) * 0.36);
-            max-height: none;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
             border-radius: 16px;
@@ -653,7 +704,6 @@
             gap: 8px;
             overflow-y: auto;
             z-index: 15;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
         }
 
         .user-queue-panel.visible-in-chat {
@@ -697,19 +747,6 @@
             background: rgba(255, 107, 107, 0.12);
             color: #ff9b9b;
             cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth);
-            white-space: nowrap;
-        }
-
-        .btn-clear-seen:hover {
-            transform: translateY(-1px);
-            background: rgba(255, 107, 107, 0.22);
-            border-color: rgba(255, 107, 107, 0.65);
-            color: #ffc2c2;
-        }
-
-        .btn-clear-seen:active {
-            transform: scale(0.95);
         }
 
         .btn-remove-my-video {
@@ -721,24 +758,6 @@
             background: rgba(255, 107, 107, 0.14);
             color: #ff9e9e;
             cursor: pointer;
-            white-space: nowrap;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth);
-        }
-
-        .btn-remove-my-video:hover:not(:disabled) {
-            transform: translateY(-1px);
-            background: rgba(255, 107, 107, 0.28);
-            border-color: rgba(255, 107, 107, 0.72);
-            color: #ffd0d0;
-        }
-
-        .btn-remove-my-video:active:not(:disabled) {
-            transform: scale(0.95);
-        }
-
-        .btn-remove-my-video:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
         }
 
         .my-video-list {
@@ -758,11 +777,6 @@
             flex-direction: column;
             gap: 6px;
             flex-shrink: 0;
-            transition: border-color 0.18s var(--ease-smooth), background-color 0.18s var(--ease-smooth);
-        }
-
-        .my-video-item:hover {
-            border-color: rgba(145, 70, 255, 0.36);
         }
 
         .my-video-top {
@@ -785,7 +799,6 @@
             border-radius: 8px;
             object-fit: cover;
             background: #1a1a22;
-            border: 1px solid rgba(255, 255, 255, 0.10);
             flex-shrink: 0;
         }
 
@@ -817,7 +830,6 @@
             padding: 3px 8px;
             border-radius: 999px;
             white-space: nowrap;
-            transition: transform 0.16s var(--ease-smooth), background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
         }
 
         .status-pill.pending {
@@ -862,21 +874,18 @@
             gap: 8px;
             overflow-y: auto;
             z-index: 15;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
         }
 
         .leaderboard-panel.visible-in-feed {
             display: flex;
             top: 326px;
             bottom: 14px;
-            max-height: none;
         }
 
         .leaderboard-panel.visible-in-chat {
             display: flex;
             top: calc(20px + (100vh - 48px) * 0.36 + 14px);
             bottom: 14px;
-            max-height: none;
         }
 
         .leaderboard-header {
@@ -892,12 +901,6 @@
         .leaderboard-header h3 {
             font-size: 0.96rem;
             font-weight: 700;
-        }
-
-        .leaderboard-header-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
 
         .leaderboard-list {
@@ -918,25 +921,11 @@
             justify-content: space-between;
             gap: 8px;
             flex-shrink: 0;
-            transition: transform 0.15s var(--ease-smooth), border-color 0.18s var(--ease-smooth), background-color 0.18s var(--ease-smooth);
-        }
-
-        .leaderboard-row:hover {
-            transform: translateX(2px);
-            border-color: rgba(182, 128, 255, 0.42);
         }
 
         .leaderboard-row.top-1 {
             border-color: rgba(255, 215, 64, 0.55);
             background: rgba(255, 215, 64, 0.06);
-        }
-
-        .leaderboard-row.top-2 {
-            border-color: rgba(200, 210, 224, 0.42);
-        }
-
-        .leaderboard-row.top-3 {
-            border-color: rgba(224, 142, 85, 0.42);
         }
 
         .leaderboard-left {
@@ -953,7 +942,6 @@
             color: #d8bfff;
             min-width: 22px;
             text-align: center;
-            padding-top: 1px;
         }
 
         .leaderboard-user-wrap {
@@ -977,25 +965,16 @@
             display: flex;
             flex-wrap: wrap;
             gap: 4px;
-            align-items: center;
         }
 
         .leaderboard-chip {
             font-size: 0.69rem;
             font-weight: 600;
-            line-height: 1.25;
             padding: 2px 6px;
             border-radius: 6px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.09);
             color: #c8c8d4;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-
-        .leaderboard-chip strong {
-            color: #f4efff;
-            font-weight: 700;
         }
 
         .leaderboard-chip.avg-chip {
@@ -1008,7 +987,6 @@
             display: flex;
             flex-direction: column;
             align-items: flex-end;
-            justify-content: center;
             gap: 2px;
             flex-shrink: 0;
         }
@@ -1017,7 +995,6 @@
             font-size: 0.62rem;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
             color: #8ee8be;
         }
 
@@ -1029,9 +1006,6 @@
             border: 1px solid rgba(0, 245, 147, 0.32);
             padding: 3px 8px;
             border-radius: 999px;
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-            transition: transform 0.16s var(--ease-smooth), background-color 0.2s var(--ease-smooth);
         }
 
         .manage-board-list {
@@ -1064,9 +1038,6 @@
             font-size: 0.88rem;
             font-weight: 700;
             color: var(--text-main);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         .manage-board-meta {
@@ -1076,49 +1047,32 @@
 
         .manage-board-actions {
             display: flex;
-            align-items: center;
             gap: 6px;
-            flex-shrink: 0;
+        }
+
+        .btn-manage-sub, .btn-manage-del {
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .btn-manage-sub {
-            padding: 5px 9px;
-            border-radius: 8px;
             border: 1px solid rgba(182, 128, 255, 0.42);
             background: rgba(145, 70, 255, 0.16);
             color: #e6d4ff;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth);
-        }
-
-        .btn-manage-sub:hover {
-            transform: translateY(-1px);
-            background: rgba(145, 70, 255, 0.30);
         }
 
         .btn-manage-del {
-            padding: 5px 9px;
-            border-radius: 8px;
             border: 1px solid rgba(255, 107, 107, 0.42);
             background: rgba(255, 107, 107, 0.14);
             color: #ff9b9b;
-            font-size: 0.75rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth);
         }
 
-        .btn-manage-del:hover {
-            transform: translateY(-1px);
-            background: rgba(255, 107, 107, 0.28);
-        }
-
-        .feed-cooldown-panel {
+        .feed-cooldown-panel, .feed-volume-panel, .feed-users-panel {
             position: fixed;
             right: 20px;
-            top: 20px;
             width: 330px;
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.30);
@@ -1128,17 +1082,22 @@
             flex-direction: column;
             gap: 7px;
             z-index: 15;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
         }
 
-        .feed-cooldown-panel.visible-in-feed {
+        .feed-cooldown-panel { top: 20px; }
+        .feed-volume-panel { top: 98px; }
+        .feed-users-panel { top: 204px; height: 108px; overflow-y: auto; }
+
+        .feed-cooldown-panel.visible-in-feed,
+        .feed-volume-panel.visible-in-feed,
+        .feed-users-panel.visible-in-feed {
             display: flex;
         }
 
-        .feed-cooldown-header {
+        .feed-cooldown-header, .feed-users-header {
             display: flex;
-            align-items: center;
             justify-content: space-between;
+            align-items: center;
             gap: 6px;
             font-size: 0.84rem;
             font-weight: 700;
@@ -1148,24 +1107,22 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            flex-wrap: wrap;
         }
 
-        .maintenance-badge {
+        .maintenance-badge, .cooldown-badge {
             font-size: 0.7rem;
             font-weight: 700;
             padding: 2px 7px;
             border-radius: 999px;
-            transition: background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
         }
 
-        .maintenance-badge.on {
+        .maintenance-badge.on, .cooldown-badge.off {
             background: rgba(255, 179, 71, 0.18);
             color: #ffd591;
             border: 1px solid rgba(255, 179, 71, 0.50);
         }
 
-        .maintenance-badge.off {
+        .maintenance-badge.off, .cooldown-badge.on {
             background: rgba(0, 245, 147, 0.14);
             color: #63f5b9;
             border: 1px solid rgba(0, 245, 147, 0.35);
@@ -1181,12 +1138,7 @@
             font-size: 0.8rem;
         }
 
-        .maintenance-reason-input:focus {
-            outline: none;
-            border-color: rgba(255, 179, 71, 0.65);
-        }
-
-        .btn-maint {
+        .btn-maint, .btn-cd {
             padding: 5px 11px;
             border-radius: 8px;
             border: 1px solid var(--border);
@@ -1195,54 +1147,32 @@
             font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
         }
 
-        .btn-maint:hover {
-            transform: translateY(-1px);
-            background: #34343d;
-            border-color: rgba(255, 179, 71, 0.45);
-        }
-
-        .btn-maint:active {
-            transform: scale(0.95);
-        }
-
-        .btn-maint.enable.active {
-            background: rgba(255, 179, 71, 0.22);
-            border-color: rgba(255, 179, 71, 0.65);
-            color: #ffe0ad;
-            box-shadow: 0 0 10px rgba(255, 179, 71, 0.22);
-        }
-
-        .btn-maint.disable.active {
-            background: rgba(0, 245, 147, 0.18);
-            border-color: rgba(0, 245, 147, 0.52);
+        .btn-maint.enable.active, .btn-cd.enable.active {
+            background: rgba(0, 245, 147, 0.20);
+            border-color: rgba(0, 245, 147, 0.55);
             color: #7df7c6;
-            box-shadow: 0 0 10px rgba(0, 245, 147, 0.18);
         }
 
-        .feed-volume-panel {
-            position: fixed;
-            right: 20px;
-            top: 98px;
-            width: 330px;
-            background: rgba(24, 24, 27, 0.96);
-            border: 1px solid rgba(145, 70, 255, 0.30);
-            border-radius: 16px;
-            padding: 10px 14px;
-            display: none;
-            flex-direction: column;
-            gap: 7px;
-            z-index: 15;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        .btn-maint.disable.active, .btn-cd.disable.active {
+            background: rgba(255, 107, 107, 0.20);
+            border-color: rgba(255, 107, 107, 0.55);
+            color: #ff9b9b;
         }
 
-        .feed-volume-panel.visible-in-feed {
-            display: flex;
+        .cooldown-mins-input {
+            width: 62px;
+            padding: 4px 6px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: #0e0e10;
+            color: #fff;
+            font-size: 0.78rem;
+            text-align: center;
         }
 
-        .volume-slider-row {
+        .volume-slider-row, .audio-meter-row {
             display: flex;
             align-items: center;
             gap: 8px;
@@ -1256,18 +1186,6 @@
             padding: 4px 8px;
             font-size: 0.82rem;
             cursor: pointer;
-            flex-shrink: 0;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth);
-        }
-
-        .btn-mute-toggle:hover {
-            transform: translateY(-1px);
-            background: #32323a;
-            border-color: rgba(182, 128, 255, 0.45);
-        }
-
-        .btn-mute-toggle:active {
-            transform: scale(0.94);
         }
 
         .volume-range {
@@ -1285,47 +1203,6 @@
                 rgba(255, 255, 255, 0.14) 100%
             );
             cursor: pointer;
-            outline: none;
-            transition: background 0.1s linear;
-        }
-
-        .volume-range::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: #9146ff;
-            border: 2px solid #ffffff;
-            box-shadow: 0 0 8px rgba(145, 70, 255, 0.75);
-            cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), box-shadow 0.16s var(--ease-smooth);
-        }
-
-        .volume-range::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            box-shadow: 0 0 12px rgba(182, 128, 255, 0.9);
-        }
-
-        .volume-range::-moz-range-thumb {
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: #9146ff;
-            border: 2px solid #ffffff;
-            box-shadow: 0 0 8px rgba(145, 70, 255, 0.75);
-            cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), box-shadow 0.16s var(--ease-smooth);
-        }
-
-        .volume-range::-moz-range-thumb:hover {
-            transform: scale(1.15);
-        }
-
-        .volume-range::-moz-range-track {
-            height: 7px;
-            border-radius: 999px;
-            background: transparent;
         }
 
         .volume-pct-label {
@@ -1334,19 +1211,11 @@
             font-size: 0.78rem;
             font-weight: 700;
             color: #d8bfff;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .audio-meter-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
 
         .audio-meter-label {
             font-size: 0.74rem;
             color: var(--text-muted);
-            white-space: nowrap;
         }
 
         .audio-meter-track {
@@ -1362,43 +1231,6 @@
             height: 100%;
             border-radius: 999px;
             background: linear-gradient(90deg, var(--accent) 0%, #00f593 100%);
-            transition: width 60ms linear;
-        }
-
-        .feed-users-panel {
-            position: fixed;
-            right: 20px;
-            top: 204px;
-            width: 330px;
-            height: 108px;
-            background: rgba(24, 24, 27, 0.96);
-            border: 1px solid rgba(145, 70, 255, 0.30);
-            border-radius: 16px;
-            padding: 12px 14px;
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-            overflow-y: auto;
-            z-index: 15;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-        }
-
-        .feed-users-panel.visible-in-feed {
-            display: flex;
-        }
-
-        .feed-users-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding-bottom: 6px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .feed-users-header h3 {
-            font-size: 0.92rem;
-            font-weight: 700;
         }
 
         .feed-users-list {
@@ -1415,28 +1247,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
             cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), border-color 0.18s var(--ease-smooth), background-color 0.18s var(--ease-smooth);
-        }
-
-        .feed-user-row:hover {
-            transform: translateX(-2px);
-            background: #191822;
-            border-color: rgba(145, 70, 255, 0.55);
-        }
-
-        .feed-user-row:active {
-            transform: scale(0.98);
         }
 
         .feed-user-name {
             font-size: 0.86rem;
             font-weight: 600;
             color: #d8bfff;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
         }
 
         .feed-user-count {
@@ -1447,11 +1264,10 @@
             background: rgba(145, 70, 255, 0.20);
             color: #e6d4ff;
             border: 1px solid rgba(145, 70, 255, 0.45);
-            white-space: nowrap;
         }
 
         .form-group {
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         label {
@@ -1463,19 +1279,22 @@
 
         input {
             width: 100%;
-            padding: 12px;
+            padding: 11px 12px;
             border-radius: 8px;
             border: 1px solid var(--border);
             background: #0e0e10;
             color: white;
             font-size: 0.95rem;
-            transition: border-color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth), background-color 0.18s var(--ease-smooth);
         }
 
         input:focus {
             outline: none;
             border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(145, 70, 255, 0.18);
+        }
+
+        input[readonly] {
+            opacity: 0.82;
+            cursor: not-allowed;
         }
 
         .file-input-hidden {
@@ -1494,22 +1313,12 @@
             border-radius: 10px;
             border: 1px dashed rgba(145, 70, 255, 0.42);
             background: #0e0e10;
-            transition: border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-        }
-
-        .file-picker-box:hover,
-        .file-picker-box.has-file {
-            border-style: solid;
-            border-color: rgba(145, 70, 255, 0.75);
-            background: #14111d;
-            box-shadow: 0 0 0 2px rgba(145, 70, 255, 0.12);
         }
 
         .file-picker-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
             padding: 8px 14px;
             border-radius: 8px;
             background: linear-gradient(135deg, var(--accent) 0%, #6d28d9 100%);
@@ -1519,18 +1328,6 @@
             cursor: pointer;
             margin: 0;
             flex-shrink: 0;
-            user-select: none;
-            transition: transform 0.14s var(--ease-smooth), filter 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-        }
-
-        .file-picker-btn:hover {
-            filter: brightness(1.12);
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(145, 70, 255, 0.35);
-        }
-
-        .file-picker-btn:active {
-            transform: scale(0.96);
         }
 
         .file-picker-info {
@@ -1568,19 +1365,6 @@
             font-size: 0.75rem;
             font-weight: 600;
             cursor: pointer;
-            flex-shrink: 0;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth);
-        }
-
-        .file-clear-btn:hover {
-            transform: translateY(-1px);
-            background: rgba(255, 107, 107, 0.16);
-            border-color: rgba(255, 107, 107, 0.45);
-            color: #ff9b9b;
-        }
-
-        .file-clear-btn:active {
-            transform: scale(0.94);
         }
 
         .upload-progress-wrap {
@@ -1594,32 +1378,17 @@
 
         .upload-progress-wrap.active {
             display: block;
-            animation: viewFadeIn 0.2s var(--ease-smooth);
         }
 
         .upload-progress-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             font-size: 0.82rem;
             margin-bottom: 7px;
-            gap: 8px;
         }
 
-        .upload-progress-label {
-            color: #e4d4ff;
-            font-weight: 600;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .upload-progress-percent {
-            color: #7df7c6;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            flex-shrink: 0;
-        }
+        .upload-progress-label { color: #e4d4ff; font-weight: 600; }
+        .upload-progress-percent { color: #7df7c6; font-weight: 700; }
 
         .upload-progress-track {
             width: 100%;
@@ -1634,7 +1403,6 @@
             height: 100%;
             border-radius: 999px;
             background: linear-gradient(90deg, var(--accent) 0%, #00f593 100%);
-            transition: width 0.14s var(--ease-smooth);
         }
 
         .btn-submit {
@@ -1647,17 +1415,10 @@
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
         }
 
         .btn-submit:hover:not(:disabled) {
-            transform: translateY(-1px);
             background: var(--accent-hover);
-            box-shadow: 0 8px 20px rgba(145, 70, 255, 0.38);
-        }
-
-        .btn-submit:active:not(:disabled) {
-            transform: scale(0.98);
         }
 
         .btn-submit:disabled {
@@ -1668,85 +1429,12 @@
         .status-msg {
             margin-top: 12px;
             text-align: center;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #00f593;
-            transition: opacity 0.2s var(--ease-smooth);
         }
 
-        .status-msg.error {
-            color: #ff6b6b;
-        }
-
-        .status-msg.warn {
-            color: #ffd591;
-        }
-
-        .cooldown-badge {
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 999px;
-            transition: background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
-        }
-
-        .cooldown-badge.on {
-            background: rgba(0, 245, 147, 0.14);
-            color: #63f5b9;
-            border: 1px solid rgba(0, 245, 147, 0.35);
-        }
-
-        .cooldown-badge.off {
-            background: rgba(255, 107, 107, 0.14);
-            color: #ff9b9b;
-            border: 1px solid rgba(255, 107, 107, 0.35);
-        }
-
-        .cooldown-mins-input {
-            width: 62px;
-            padding: 4px 6px;
-            border-radius: 7px;
-            border: 1px solid var(--border);
-            background: #0e0e10;
-            color: #fff;
-            font-size: 0.78rem;
-            text-align: center;
-        }
-
-        .btn-cd {
-            padding: 4px 9px;
-            border-radius: 7px;
-            border: 1px solid var(--border);
-            background: #26262c;
-            color: var(--text-main);
-            font-size: 0.75rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-        }
-
-        .btn-cd:hover {
-            transform: translateY(-1px);
-            background: #34343d;
-            border-color: rgba(182, 128, 255, 0.45);
-        }
-
-        .btn-cd:active {
-            transform: scale(0.95);
-        }
-
-        .btn-cd.enable.active {
-            background: rgba(0, 245, 147, 0.20);
-            border-color: rgba(0, 245, 147, 0.55);
-            color: #7df7c6;
-            box-shadow: 0 0 10px rgba(0, 245, 147, 0.2);
-        }
-
-        .btn-cd.disable.active {
-            background: rgba(255, 107, 107, 0.20);
-            border-color: rgba(255, 107, 107, 0.55);
-            color: #ff9b9b;
-            box-shadow: 0 0 10px rgba(255, 107, 107, 0.2);
-        }
+        .status-msg.error { color: #ff6b6b; }
+        .status-msg.warn { color: #ffd591; }
 
         #feed-container {
             width: 100%;
@@ -1759,9 +1447,7 @@
             border-radius: 16px;
         }
 
-        #feed-container::-webkit-scrollbar {
-            display: none;
-        }
+        #feed-container::-webkit-scrollbar { display: none; }
 
         .video-card {
             height: 100%;
@@ -1777,7 +1463,6 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: border-color 0.2s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
         }
 
         .video-header {
@@ -1785,23 +1470,13 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 8px;
-            flex-shrink: 0;
             gap: 8px;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-            justify-content: flex-end;
         }
 
         .user-badge {
             font-weight: 600;
             color: #bf94ff;
             font-size: 0.95rem;
-            white-space: nowrap;
         }
 
         .platform-tag {
@@ -1814,13 +1489,11 @@
 
         .player-container {
             width: 100%;
-            max-height: 100%;
             flex: 1;
             min-height: 0;
             background: #141418;
             border-radius: 12px;
             overflow: hidden;
-            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1839,7 +1512,6 @@
             border-radius: 12px;
             background: #111116;
             border: 1px solid rgba(145, 70, 255, 0.25);
-            flex-shrink: 0;
         }
 
         .rating-bar-top {
@@ -1849,12 +1521,6 @@
             margin-bottom: 6px;
             font-size: 0.75rem;
             color: var(--text-muted);
-            gap: 6px;
-        }
-
-        .rating-bar-top strong {
-            color: #e4d4ff;
-            font-size: 0.78rem;
         }
 
         .rating-selection-pill {
@@ -1865,15 +1531,12 @@
             border: 1px solid rgba(145, 70, 255, 0.4);
             padding: 2px 8px;
             border-radius: 999px;
-            white-space: nowrap;
-            transition: transform 0.16s var(--ease-smooth), background-color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth);
         }
 
         .rating-selection-pill.has-pick {
             color: #63f5b9;
             background: rgba(0, 245, 147, 0.14);
             border-color: rgba(0, 245, 147, 0.45);
-            transform: scale(1.02);
         }
 
         .rating-buttons-grid {
@@ -1891,41 +1554,24 @@
             font-size: 0.78rem;
             font-weight: 700;
             cursor: pointer;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth), box-shadow 0.18s var(--ease-smooth);
-            font-variant-numeric: tabular-nums;
-        }
-
-        .btn-rate:hover {
-            transform: translateY(-1.5px);
-            border-color: #b680ff;
-            background: #2b2936;
-        }
-
-        .btn-rate:active {
-            transform: scale(0.92);
         }
 
         .btn-rate.selected {
             background: var(--accent);
             border-color: #d8bfff;
             color: #ffffff;
-            transform: translateY(-1px) scale(1.04);
-            box-shadow: 0 0 12px rgba(145, 70, 255, 0.55);
         }
 
         .btn-rate.high-score.selected {
             background: #009e5c;
             border-color: #7df7c6;
             color: #ffffff;
-            transform: translateY(-1px) scale(1.04);
-            box-shadow: 0 0 12px rgba(0, 245, 147, 0.42);
         }
 
         .video-actions {
             display: flex;
             gap: 10px;
             margin-top: 8px;
-            flex-shrink: 0;
         }
 
         .btn-small {
@@ -1937,20 +1583,8 @@
             color: var(--text-main);
             cursor: pointer;
             text-align: center;
-            text-decoration: none;
             font-size: 0.85rem;
             font-weight: 500;
-            transition: transform 0.14s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-        }
-
-        .btn-small:hover {
-            transform: translateY(-1px);
-            background: #32323a;
-            border-color: rgba(182, 128, 255, 0.45);
-        }
-
-        .btn-small:active {
-            transform: scale(0.97);
         }
 
         .btn-seen {
@@ -1960,27 +1594,16 @@
             font-weight: 700;
         }
 
-        .btn-seen:hover {
-            background: #00f5932e;
-            border-color: #00f59399;
-            box-shadow: 0 0 14px rgba(0, 245, 147, 0.22);
-        }
-
         .side-nav {
             position: fixed;
             left: 20px;
             bottom: 78px;
             display: none;
-            flex-direction: row;
-            align-items: center;
             gap: 12px;
             z-index: 20;
         }
 
-        .side-nav.visible {
-            display: flex;
-            animation: viewFadeIn 0.22s var(--ease-smooth);
-        }
+        .side-nav.visible { display: flex; }
 
         .side-btn {
             width: 44px;
@@ -1991,23 +1614,6 @@
             color: #efeff1;
             font-size: 1.15rem;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(8px);
-            transition: transform 0.15s var(--ease-smooth), background-color 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-        }
-
-        .side-btn:hover {
-            background: rgba(88, 52, 152, 0.92);
-            border-color: rgba(182, 128, 255, 0.55);
-            transform: translateY(-2px) scale(1.06);
-            box-shadow: 0 10px 22px rgba(145, 70, 255, 0.32);
-        }
-
-        .side-btn:active {
-            transform: scale(0.93);
         }
 
         .creator-credit {
@@ -2015,31 +1621,23 @@
             left: 20px;
             bottom: 8px;
             font-size: 0.72rem;
-            letter-spacing: 0.02em;
             color: rgba(173, 173, 184, 0.65);
             z-index: 12;
             pointer-events: none;
-            user-select: none;
         }
 
         .modal-backdrop {
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, 0.72);
-            backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
             padding: 20px;
             z-index: 50;
-            opacity: 0;
-            transition: opacity 0.2s var(--ease-smooth);
         }
 
-        .modal-backdrop.open {
-            display: flex;
-            opacity: 1;
-        }
+        .modal-backdrop.open { display: flex; }
 
         .modal-box {
             width: 100%;
@@ -2048,18 +1646,9 @@
             border: 1px solid rgba(145, 70, 255, 0.35);
             border-radius: 16px;
             padding: 22px;
-            transform: translateY(10px) scale(0.97);
-            transition: transform 0.24s var(--ease-smooth);
-            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
         }
 
-        .modal-box.wide {
-            max-width: 440px;
-        }
-
-        .modal-backdrop.open .modal-box {
-            transform: translateY(0) scale(1);
-        }
+        .modal-box.wide { max-width: 440px; }
 
         .modal-actions {
             display: flex;
@@ -2077,44 +1666,16 @@
             color: #ffd0d0;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            #splash-screen,
-            .splash-logo,
-            .splash-brand,
-            .splash-loader-bar,
-            .nav-buttons button,
-            .mobile-rank-trigger-btn,
-            .admin-corner-btn,
-            .btn-submit,
-            .btn-small,
-            .btn-rate,
-            .btn-cd,
-            .btn-maint,
-            .btn-clear-seen,
-            .btn-remove-my-video,
-            .btn-manage-sub,
-            .btn-manage-del,
-            .btn-mute-toggle,
-            .side-btn,
-            .feed-user-row,
-            .leaderboard-row,
-            .file-picker-btn,
-            .file-clear-btn,
-            .modal-backdrop,
-            .modal-box,
-            .view-section.active {
-                transition: none !important;
-                animation: none !important;
-            }
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 18px 0;
+            font-size: 0.86rem;
         }
 
         @media (max-width: 1250px) {
-            .rank-hype-panel.visible-in-chat {
-                display: none;
-            }
-            .mobile-rank-trigger-wrap.show-on-mobile {
-                display: block;
-            }
+            .rank-hype-panel.visible-in-chat { display: none; }
+            .mobile-rank-trigger-wrap.show-on-mobile { display: block; }
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-feed,
             .leaderboard-panel.visible-in-chat,
@@ -2126,69 +1687,76 @@
                 max-width: 480px;
                 margin: 12px auto 0 auto;
                 height: auto;
-                max-height: none;
-                top: auto;
-                bottom: auto;
-                box-shadow: none;
             }
             .side-nav.visible {
                 position: static;
                 justify-content: center;
                 margin: 12px auto 0 auto;
-                flex-direction: row;
-                transform: none;
-            }
-            .admin-corner-btn {
-                position: fixed;
-                left: 14px;
-                bottom: 14px;
             }
             .creator-credit {
                 position: static;
-                width: 100%;
-                max-width: 480px;
-                margin: 14px auto 4px auto;
                 text-align: center;
+                margin-top: 12px;
             }
             body {
                 height: auto;
                 min-height: 100vh;
                 overflow-y: auto;
             }
-            .view-section.active {
-                overflow: visible;
-            }
-        }
-
-        @media (max-width: 680px) {
-            .queue-pill {
-                display: none;
-            }
-            .side-btn {
-                width: 40px;
-                height: 40px;
-                font-size: 1rem;
-            }
-            .admin-menu-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .empty-state {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 18px 0;
-            font-size: 0.86rem;
+            .view-section.active { overflow: visible; }
         }
     </style>
 </head>
-<body>
+<body class="auth-locked">
 
     <div id="splash-screen" role="status" aria-live="polite" aria-label="Cargando Reaccion17">
         <img src="/logo.png" alt="Logo Reaccion17" class="splash-logo">
         <div class="splash-brand">Reaccion17</div>
         <div class="splash-loader-track">
             <div class="splash-loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- Pantalla de Registro primero y luego Login -->
+    <div id="auth-gate-screen">
+        <div class="auth-gate-card">
+            <div class="auth-gate-brand">
+                <img src="/logo.png" alt="Logo Reaccion17">
+                <div>
+                    <h2 style="font-size: 1.15rem;">Reaccion17</h2>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">Regístrate primero y luego inicia sesión</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" id="tab-register" class="auth-tab-btn active" onclick="setAuthMode('register')">1. Registrarse</button>
+                <button type="button" id="tab-login" class="auth-tab-btn" onclick="setAuthMode('login')">2. Iniciar sesión</button>
+            </div>
+
+            <form id="auth-gate-form">
+                <div class="form-group">
+                    <label for="auth-username">Nombre de usuario</label>
+                    <input type="text" id="auth-username" placeholder="" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="auth-password">Contraseña</label>
+                    <input type="password" id="auth-password" placeholder="Mínimo 4 caracteres" autocomplete="current-password" required>
+                </div>
+
+                <div class="form-group" id="auth-confirm-group">
+                    <label for="auth-password-confirm">Confirmar contraseña</label>
+                    <input type="password" id="auth-password-confirm" placeholder="Repite tu contraseña" autocomplete="new-password" required>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="btn-submit">Crear cuenta</button>
+                <div id="auth-gate-msg" class="status-msg"></div>
+            </form>
+
+            <div id="auth-switch-hint" class="auth-switch-hint">
+                ¿Ya tienes cuenta?
+                <button type="button" class="auth-switch-link" onclick="setAuthMode('login')">Ir al inicio de sesión</button>
+            </div>
         </div>
     </div>
 
@@ -2199,8 +1767,10 @@
             <span id="queue-counter-pill" class="queue-pill">Cola: 0 video/s</span>
         </div>
         <div class="nav-buttons">
+            <span id="active-session-badge" class="session-user-chip">@Usuario</span>
             <button id="btn-chat" class="active" onclick="switchView('chat')">Vista Chat</button>
             <button id="btn-admin" onclick="requestAdminView()">Feed</button>
+            <button type="button" class="btn-logout" onclick="logoutUserSession()">Salir</button>
         </div>
     </div>
 
@@ -2230,7 +1800,7 @@
                 <form id="video-form">
                     <div class="form-group">
                         <label for="username">Nombre de usuario</label>
-                        <input type="text" id="username" required>
+                        <input type="text" id="username" readonly required>
                     </div>
                     <div class="form-group">
                         <label for="video-file">Archivo de video (.mp4, .webm, .mov)</label>
@@ -2385,9 +1955,7 @@
     <aside id="leaderboard-panel" class="leaderboard-panel visible-in-chat" aria-label="Leaderboard de participantes">
         <div class="leaderboard-header">
             <h3>🏆 Leaderboard</h3>
-            <div class="leaderboard-header-right">
-                <span id="leaderboard-count-badge" class="status-pill pending">0 usuarios</span>
-            </div>
+            <span id="leaderboard-count-badge" class="status-pill pending">0 usuarios</span>
         </div>
         <div id="leaderboard-list" class="leaderboard-list">
             <div class="empty-state">Aún no hay usuarios con videos registrados.</div>
@@ -2509,30 +2077,23 @@
         (function initInitialSplash() {
             const splash = document.getElementById('splash-screen');
             if (!splash) return;
-
             let dismissed = false;
             const hideSplash = () => {
                 if (dismissed) return;
                 dismissed = true;
                 splash.classList.add('splash-hide');
-                setTimeout(() => {
-                    splash.classList.add('splash-gone');
-                }, 1050);
+                setTimeout(() => splash.classList.add('splash-gone'), 1050);
             };
-
-            window.addEventListener('DOMContentLoaded', () => {
-                setTimeout(hideSplash, 1150);
-            });
-            window.addEventListener('load', () => {
-                setTimeout(hideSplash, 850);
-            });
-            setTimeout(hideSplash, 3400);
+            window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplash, 900));
+            window.addEventListener('load', () => setTimeout(hideSplash, 650));
+            setTimeout(hideSplash, 2600);
         })();
     </script>
 
     <script>
         const API_BASE = '';
         const ADMIN_PIN = 'dn17';
+        const LOGGED_USER_KEY = 'reaccion17_logged_user_v1';
         const MY_HISTORY_KEY = 'reaccion17_downloaded_history_v1';
         const COOLDOWN_TRACK_KEY = 'reaccion17_last_upload_by_user_v1';
         const MAINTENANCE_STORAGE_KEY = 'reaccion17_maintenance_state_v1';
@@ -2542,14 +2103,146 @@
         const REMOVED_BOARD_USERS_KEY = 'reaccion17_removed_board_users_v1';
         const SUBMISSIONS_ADJUST_KEY = 'reaccion17_submissions_adjust_v1';
 
-        const DEFAULT_MAINTENANCE_MESSAGE = 'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
+        const DEFAULT_MAINTENANCE_MESSAGE =
+            'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
 
+        let authMode = 'register'; // 'register' primero, luego 'login'
         let pendingViewAfterAuth = 'admin';
 
-        let cooldownConfig = {
-            enabled: true,
-            minutes: 120
-        };
+        function normalizeUser(name) {
+            return String(name || '').trim().replace(/^@+/, '').toLowerCase();
+        }
+
+        function formatDisplayUser(name) {
+            const clean = String(name || '').trim().replace(/^@+/, '');
+            return clean ? `@${clean}` : '@Anónimo';
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode === 'login' ? 'login' : 'register';
+            const tabReg = document.getElementById('tab-register');
+            const tabLogin = document.getElementById('tab-login');
+            const confirmGroup = document.getElementById('auth-confirm-group');
+            const confirmInput = document.getElementById('auth-password-confirm');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const hintEl = document.getElementById('auth-switch-hint');
+            const msgEl = document.getElementById('auth-gate-msg');
+
+            if (msgEl) {
+                msgEl.classList.remove('error');
+                msgEl.textContent = '';
+            }
+
+            if (authMode === 'register') {
+                tabReg?.classList.add('active');
+                tabLogin?.classList.remove('active');
+                if (confirmGroup) confirmGroup.style.display = 'block';
+                if (confirmInput) confirmInput.required = true;
+                if (submitBtn) submitBtn.textContent = 'Crear cuenta';
+                if (hintEl) {
+                    hintEl.innerHTML = '¿Ya tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'login\')">Ir al inicio de sesión</button>';
+                }
+            } else {
+                tabLogin?.classList.add('active');
+                tabReg?.classList.remove('active');
+                if (confirmGroup) confirmGroup.style.display = 'none';
+                if (confirmInput) {
+                    confirmInput.required = false;
+                    confirmInput.value = '';
+                }
+                if (submitBtn) submitBtn.textContent = 'Iniciar sesión';
+                if (hintEl) {
+                    hintEl.innerHTML = '¿Aún no tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'register\')">Regístrate primero</button>';
+                }
+            }
+        }
+
+        function applyAuthenticatedUser(username) {
+            const clean = String(username || '').trim().replace(/^@+/, '');
+            if (!clean) return;
+            localStorage.setItem(LOGGED_USER_KEY, clean);
+            localStorage.setItem('denora_last_username', clean);
+
+            const userInput = document.getElementById('username');
+            const badgeEl = document.getElementById('active-session-badge');
+            if (userInput) userInput.value = clean;
+            if (badgeEl) badgeEl.textContent = `@${clean}`;
+
+            document.body.classList.remove('auth-locked');
+            updateRankPreviewCard();
+            renderUserVideosPanel();
+            syncUserPanelVisibility();
+        }
+
+        function logoutUserSession() {
+            localStorage.removeItem(LOGGED_USER_KEY);
+            sessionStorage.removeItem('denora_admin_unlocked');
+            unloadAllFeedVideos();
+            document.body.classList.add('auth-locked');
+            const passInput = document.getElementById('auth-password');
+            if (passInput) passInput.value = '';
+            setAuthMode('login');
+        }
+
+        document.getElementById('auth-gate-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('auth-username');
+            const passwordInput = document.getElementById('auth-password');
+            const confirmInput = document.getElementById('auth-password-confirm');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const msgEl = document.getElementById('auth-gate-msg');
+
+            const username = String(usernameInput?.value || '').trim().replace(/^@+/, '');
+            const password = String(passwordInput?.value || '');
+            const confirmPass = String(confirmInput?.value || '');
+
+            msgEl.classList.remove('error');
+            msgEl.textContent = '';
+
+            if (authMode === 'register' && password !== confirmPass) {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+                const resp = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await resp.json().catch(() => ({}));
+
+                if (!resp.ok) {
+                    msgEl.classList.add('error');
+                    msgEl.textContent = data.message || 'No se pudo completar la acción.';
+                    return;
+                }
+
+                if (authMode === 'register') {
+                    // Tras registrarse, pasa a la pantalla de inicio de sesión con el usuario listo
+                    if (passwordInput) passwordInput.value = '';
+                    if (confirmInput) confirmInput.value = '';
+                    setAuthMode('login');
+                    msgEl.classList.remove('error');
+                    msgEl.textContent = '✅ ¡Registro listo! Ahora inicia sesión con tu contraseña.';
+                    passwordInput?.focus();
+                } else {
+                    applyAuthenticatedUser(data.username || username);
+                    switchView('chat');
+                }
+            } catch {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'Error de conexión con el servidor.';
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+
+        let cooldownConfig = { enabled: true, minutes: 120 };
 
         function loadLocalMaintenanceConfig() {
             try {
@@ -2561,13 +2254,8 @@
                         message: String(parsed.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
                     };
                 }
-            } catch {
-                // Ignorar errores de almacenamiento
-            }
-            return {
-                enabled: false,
-                message: DEFAULT_MAINTENANCE_MESSAGE
-            };
+            } catch {}
+            return { enabled: false, message: DEFAULT_MAINTENANCE_MESSAGE };
         }
 
         function saveLocalMaintenanceConfig(cfg) {
@@ -2576,25 +2264,17 @@
                     enabled: Boolean(cfg?.enabled),
                     message: String(cfg?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
                 }));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            } catch {}
         }
 
         let maintenanceConfig = loadLocalMaintenanceConfig();
-
         let leaderboard = [];
         let hasServerLeaderboardSync = false;
         const selectedRatingByVideoId = new Map();
         const removingQueueVideoIds = new Set();
         const videoThumbsById = new Map();
         let pendingConfirmCallback = null;
-
-        let volumeState = {
-            volume: 0.8,
-            muted: false
-        };
-
+        let volumeState = { volume: 0.8, muted: false };
         let videos = [];
         let audioCtx = null;
         let analyserNode = null;
@@ -2603,136 +2283,25 @@
         let meterCorsBlocked = false;
         let meterRafId = null;
         let scrollSyncRaf = null;
-        let pollTimer = null;
         let lastTrackedFeedIndex = 0;
-        const lastSfxTimeByType = new Map();
-
-        function getSfxGainLevel() {
-            if (typeof volumeState === 'undefined' || !volumeState) return 0.05;
-            if (volumeState.muted) return 0;
-            const baseVol = Math.min(1, Math.max(0, Number(volumeState.volume) || 0.8));
-            return 0.065 * baseVol;
-        }
-
-        function playUiSound(type = 'click') {
-            try {
-                const gainPeak = getSfxGainLevel();
-                if (gainPeak <= 0.0005) return;
-
-                const nowMs = performance.now();
-                const prevMs = lastSfxTimeByType.get(type) || 0;
-                const minGapMs = type === 'nav' ? 140 : 45;
-                if (nowMs - prevMs < minGapMs) return;
-                lastSfxTimeByType.set(type, nowMs);
-
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) return;
-
-                if (!audioCtx) {
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume().catch(() => {});
-                }
-
-                const t = audioCtx.currentTime;
-
-                const tone = (freqStart, freqEnd, durationSec, waveType = 'sine', delaySec = 0, peakMult = 1) => {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    const start = t + delaySec;
-                    const end = start + durationSec;
-                    const peak = Math.min(0.14, gainPeak * peakMult);
-
-                    osc.type = waveType;
-                    osc.frequency.setValueAtTime(freqStart, start);
-                    if (freqEnd && freqEnd !== freqStart) {
-                        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), end);
-                    }
-
-                    gain.gain.setValueAtTime(0.0001, start);
-                    gain.gain.linearRampToValueAtTime(peak, start + Math.min(0.012, durationSec * 0.25));
-                    gain.gain.exponentialRampToValueAtTime(0.0001, end);
-
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-
-                    osc.start(start);
-                    osc.stop(end + 0.01);
-                };
-
-                if (type === 'click') {
-                    tone(540, 720, 0.035, 'triangle', 0, 0.75);
-                } else if (type === 'nav') {
-                    tone(360, 480, 0.055, 'sine', 0, 0.65);
-                } else if (type === 'success') {
-                    tone(587.33, 659.25, 0.07, 'sine', 0, 0.85);
-                    tone(880, 987.77, 0.11, 'sine', 0.065, 0.9);
-                } else if (type === 'error') {
-                    tone(240, 165, 0.14, 'sawtooth', 0, 0.55);
-                } else if (type === 'remove') {
-                    tone(430, 250, 0.075, 'sine', 0, 0.75);
-                } else if (type === 'seen') {
-                    tone(784, 1046.5, 0.14, 'sine', 0, 0.95);
-                }
-            } catch {
-                // Ignorar si el navegador bloquea el audio
-            }
-        }
-
-        function playSeenSound() {
-            playUiSound('seen');
-        }
-
-        document.addEventListener('click', (e) => {
-            const target = e.target.closest('button, label.file-picker-btn, .feed-user-row');
-            if (!target) return;
-            if (target.disabled) return;
-            if (target.classList.contains('btn-seen')) return;
-            if (target.classList.contains('btn-remove-my-video') || target.classList.contains('btn-clear-seen') || target.classList.contains('file-clear-btn')) {
-                playUiSound('remove');
-                return;
-            }
-            if (target.classList.contains('side-btn') || target.classList.contains('feed-user-row') || target.closest('.nav-buttons') || target.id === 'btn-admin-panel' || target.id === 'btn-mobile-rank-level') {
-                playUiSound('nav');
-                return;
-            }
-            playUiSound('click');
-        }, { capture: true, passive: true });
-
-        function normalizeUser(name) {
-            return String(name || '').trim().replace(/^@+/, '').toLowerCase();
-        }
-
-        function formatDisplayUser(name) {
-            const clean = String(name || '').trim().replace(/^@+/, '');
-            return clean ? `@${clean}` : '@Anónimo';
-        }
 
         function updateRankPreviewCard() {
             const rawUser = document.getElementById('username')?.value.trim() || '';
             const clean = rawUser.replace(/^@+/, '');
             const formatted = clean ? `@${clean}` : '@Invitado';
-
             const nameEl = document.getElementById('rank-preview-username');
             const mobileNameEl = document.getElementById('mobile-rank-preview-username');
-
             if (nameEl) nameEl.textContent = formatted;
             if (mobileNameEl) mobileNameEl.textContent = formatted;
         }
 
         function generateVideoThumbnailDataUrl(file) {
             return new Promise((resolve) => {
-                if (!file || typeof document === 'undefined') {
-                    resolve('');
-                    return;
-                }
-
+                if (!file) return resolve('');
                 const tempVideo = document.createElement('video');
                 tempVideo.preload = 'metadata';
                 tempVideo.muted = true;
                 tempVideo.playsInline = true;
-
                 const objectUrl = URL.createObjectURL(file);
                 let settled = false;
 
@@ -2752,20 +2321,14 @@
                     try {
                         const vw = tempVideo.videoWidth || 320;
                         const vh = tempVideo.videoHeight || 180;
-                        if (!vw || !vh) {
-                            finish('');
-                            return;
-                        }
+                        if (!vw || !vh) return finish('');
                         const targetW = 160;
                         const targetH = Math.max(80, Math.min(120, Math.round((vh / vw) * targetW)));
                         const canvas = document.createElement('canvas');
                         canvas.width = targetW;
                         canvas.height = targetH;
                         const ctx = canvas.getContext('2d');
-                        if (!ctx) {
-                            finish('');
-                            return;
-                        }
+                        if (!ctx) return finish('');
                         ctx.drawImage(tempVideo, 0, 0, targetW, targetH);
                         const url = canvas.toDataURL('image/jpeg', 0.68);
                         finish(url && url.length < 130000 ? url : '');
@@ -2778,11 +2341,7 @@
                     const seekTarget = tempVideo.duration && Number.isFinite(tempVideo.duration)
                         ? Math.min(1.0, Math.max(0.05, tempVideo.duration * 0.15))
                         : 0.1;
-                    try {
-                        tempVideo.currentTime = seekTarget;
-                    } catch {
-                        captureFrame();
-                    }
+                    try { tempVideo.currentTime = seekTarget; } catch { captureFrame(); }
                 }, { once: true });
 
                 tempVideo.addEventListener('seeked', captureFrame, { once: true });
@@ -2793,14 +2352,10 @@
 
         function getThumbForVideo(item) {
             if (item?.thumb && typeof item.thumb === 'string' && item.thumb.startsWith('data:image/')) {
-                if (item.id && !videoThumbsById.has(item.id)) {
-                    videoThumbsById.set(item.id, item.thumb);
-                }
+                if (item.id && !videoThumbsById.has(item.id)) videoThumbsById.set(item.id, item.thumb);
                 return item.thumb;
             }
-            if (item?.id && videoThumbsById.has(item.id)) {
-                return videoThumbsById.get(item.id) || '';
-            }
+            if (item?.id && videoThumbsById.has(item.id)) return videoThumbsById.get(item.id) || '';
             return '';
         }
 
@@ -2809,17 +2364,11 @@
                 const raw = localStorage.getItem(REMOVED_BOARD_USERS_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
                 return new Set(Array.isArray(parsed) ? parsed.map(normalizeUser).filter(Boolean) : []);
-            } catch {
-                return new Set();
-            }
+            } catch { return new Set(); }
         }
 
         function saveRemovedBoardUsers(setObj) {
-            try {
-                localStorage.setItem(REMOVED_BOARD_USERS_KEY, JSON.stringify(Array.from(setObj)));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            try { localStorage.setItem(REMOVED_BOARD_USERS_KEY, JSON.stringify(Array.from(setObj))); } catch {}
         }
 
         function loadSubmissionsAdjust() {
@@ -2827,17 +2376,11 @@
                 const raw = localStorage.getItem(SUBMISSIONS_ADJUST_KEY);
                 const parsed = raw ? JSON.parse(raw) : {};
                 return parsed && typeof parsed === 'object' ? parsed : {};
-            } catch {
-                return {};
-            }
+            } catch { return {}; }
         }
 
         function saveSubmissionsAdjust(obj) {
-            try {
-                localStorage.setItem(SUBMISSIONS_ADJUST_KEY, JSON.stringify(obj));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            try { localStorage.setItem(SUBMISSIONS_ADJUST_KEY, JSON.stringify(obj)); } catch {}
         }
 
         let removedBoardUsers = loadRemovedBoardUsers();
@@ -2846,86 +2389,61 @@
         function purgeUserLocalTraces(userKey) {
             const key = normalizeUser(userKey);
             if (!key) return;
-
             try {
                 const history = loadMyHistory().filter(item => normalizeUser(item?.user) !== key);
                 saveMyHistory(history);
-            } catch {
-                // Ignorar errores
-            }
-
+            } catch {}
             try {
                 const cdMap = loadCooldownMap();
                 if (Object.prototype.hasOwnProperty.call(cdMap, key)) {
                     delete cdMap[key];
                     saveCooldownMap(cdMap);
                 }
-            } catch {
-                // Ignorar errores
-            }
+            } catch {}
         }
 
         function openConfirmModal({ title, message, detail, onConfirm }) {
             const modal = document.getElementById('leaderboard-confirm-modal');
-            const titleEl = document.getElementById('confirm-modal-title');
-            const msgEl = document.getElementById('confirm-modal-message');
-            const detailEl = document.getElementById('confirm-modal-detail');
-            const confirmBtn = document.getElementById('btn-confirm-action');
-
-            if (!modal || !titleEl || !msgEl || !detailEl || !confirmBtn) return;
-
-            titleEl.textContent = title || 'Confirmar acción';
-            msgEl.textContent = message || '¿Seguro que deseas continuar?';
-            detailEl.textContent = detail || '';
+            document.getElementById('confirm-modal-title').textContent = title || 'Confirmar acción';
+            document.getElementById('confirm-modal-message').textContent = message || '¿Seguro que deseas continuar?';
+            document.getElementById('confirm-modal-detail').textContent = detail || '';
             pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
-
-            confirmBtn.onclick = async () => {
+            document.getElementById('btn-confirm-action').onclick = async () => {
                 const cb = pendingConfirmCallback;
                 closeConfirmModal();
                 if (cb) await cb();
             };
-
             modal.classList.add('open');
         }
 
         function closeConfirmModal() {
-            const modal = document.getElementById('leaderboard-confirm-modal');
-            if (modal) modal.classList.remove('open');
+            document.getElementById('leaderboard-confirm-modal')?.classList.remove('open');
             pendingConfirmCallback = null;
         }
 
         function openLeaderboardManageModal() {
-            if (!isAdminAuthenticated()) {
-                requestAdminMenuView();
-                return;
-            }
-            const modal = document.getElementById('leaderboard-manage-modal');
-            if (!modal) return;
+            if (!isAdminAuthenticated()) return requestAdminMenuView();
             renderLeaderboardManageModal();
-            modal.classList.add('open');
+            document.getElementById('leaderboard-manage-modal')?.classList.add('open');
         }
 
         function closeLeaderboardManageModal() {
-            const modal = document.getElementById('leaderboard-manage-modal');
-            if (modal) modal.classList.remove('open');
+            document.getElementById('leaderboard-manage-modal')?.classList.remove('open');
         }
 
         function renderLeaderboardManageModal() {
             const listEl = document.getElementById('manage-board-list');
             if (!listEl) return;
-
             const sorted = sortLeaderboardItems(leaderboard);
             if (sorted.length === 0) {
                 listEl.innerHTML = '<div class="empty-state">No hay usuarios en la leaderboard para administrar.</div>';
                 return;
             }
-
             listEl.innerHTML = sorted.map(entry => {
                 const entryKey = normalizeUser(entry.key || entry.displayName);
                 const safeNameJs = entry.displayName.replace(/'/g, "\\'");
                 const subs = Math.max(0, Number(entry.submissionsCount) || 0);
                 const score = Number(entry.totalScore) || 0;
-
                 return `
                     <div class="manage-board-item">
                         <div class="manage-board-info">
@@ -2933,9 +2451,7 @@
                             <span class="manage-board-meta">${score} pts · ${subs} ${subs === 1 ? 'video enviado' : 'videos enviados'}</span>
                         </div>
                         <div class="manage-board-actions">
-                            ${subs > 0
-                                ? `<button type="button" class="btn-manage-sub" onclick="promptRemoveVideoCount('${entryKey}', '${safeNameJs}', ${subs})">-1 video</button>`
-                                : ''}
+                            ${subs > 0 ? `<button type="button" class="btn-manage-sub" onclick="promptRemoveVideoCount('${entryKey}', '${safeNameJs}', ${subs})">-1 video</button>` : ''}
                             <button type="button" class="btn-manage-del" onclick="promptRemoveUserFromLeaderboard('${entryKey}', '${safeNameJs}')">Eliminar</button>
                         </div>
                     </div>
@@ -2948,22 +2464,15 @@
                 const raw = localStorage.getItem(LEADERBOARD_LOCAL_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
                 return Array.isArray(parsed) ? parsed : [];
-            } catch {
-                return [];
-            }
+            } catch { return []; }
         }
 
         function saveLocalLeaderboard(items) {
-            try {
-                localStorage.setItem(LEADERBOARD_LOCAL_KEY, JSON.stringify(items));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            try { localStorage.setItem(LEADERBOARD_LOCAL_KEY, JSON.stringify(items)); } catch {}
         }
 
         function sortLeaderboardItems(items, fromServer = false) {
             const merged = new Map();
-
             (Array.isArray(items) ? items : []).forEach(entry => {
                 if (!entry || typeof entry !== 'object') return;
                 const key = normalizeUser(entry.key || entry.displayName) || 'anonimo';
@@ -3025,15 +2534,12 @@
                 });
             }
 
-            return Array.from(merged.values()).sort((a, b) => {
-                const scoreDiff = (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0);
-                if (scoreDiff !== 0) return scoreDiff;
-                const ratingsDiff = (Number(b.ratingsCount) || 0) - (Number(a.ratingsCount) || 0);
-                if (ratingsDiff !== 0) return ratingsDiff;
-                const subsDiff = (Number(b.submissionsCount) || 0) - (Number(a.submissionsCount) || 0);
-                if (subsDiff !== 0) return subsDiff;
-                return String(a.displayName || '').localeCompare(String(b.displayName || ''));
-            });
+            return Array.from(merged.values()).sort((a, b) =>
+                (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) ||
+                (Number(b.ratingsCount) || 0) - (Number(a.ratingsCount) || 0) ||
+                (Number(b.submissionsCount) || 0) - (Number(a.submissionsCount) || 0) ||
+                String(a.displayName || '').localeCompare(String(b.displayName || ''))
+            );
         }
 
         function registerSubmittedUserInLeaderboard(rawUsername) {
@@ -3050,13 +2556,7 @@
                 if (k) map.set(k, { ...item, key: k });
             });
             const existing = map.get(key) || {
-                key,
-                displayName,
-                totalScore: 0,
-                ratingsCount: 0,
-                submissionsCount: 0,
-                lastRating: null,
-                updatedAt: Date.now()
+                key, displayName, totalScore: 0, ratingsCount: 0, submissionsCount: 0, lastRating: null, updatedAt: Date.now()
             };
             existing.displayName = displayName;
             existing.submissionsCount = Number(existing.submissionsCount || 0) + 1;
@@ -3070,29 +2570,20 @@
         function decrementLocalLeaderboardSubmission(rawUsername) {
             const key = normalizeUser(rawUsername);
             if (!key) return;
-
             const map = new Map();
             leaderboard.forEach(item => {
                 const k = normalizeUser(item.key || item.displayName);
                 if (k) map.set(k, { ...item, key: k });
             });
-
             const existing = map.get(key);
             if (existing) {
                 const nextSubs = Math.max(0, Number(existing.submissionsCount || 0) - 1);
-                const score = Number(existing.totalScore || 0);
-                const count = Number(existing.ratingsCount || 0);
-                if (nextSubs <= 0 && score <= 0 && count <= 0) {
+                if (nextSubs <= 0 && (Number(existing.totalScore) || 0) <= 0 && (Number(existing.ratingsCount) || 0) <= 0) {
                     map.delete(key);
                 } else {
-                    map.set(key, {
-                        ...existing,
-                        submissionsCount: nextSubs,
-                        updatedAt: Date.now()
-                    });
+                    map.set(key, { ...existing, submissionsCount: nextSubs, updatedAt: Date.now() });
                 }
             }
-
             leaderboard = sortLeaderboardItems(Array.from(map.values()));
             saveLocalLeaderboard(leaderboard);
             renderLeaderboardPanel();
@@ -3106,28 +2597,18 @@
             }
             const displayName = formatDisplayUser(rawUsername);
             const currentMap = new Map();
-
             leaderboard.forEach(item => {
                 const k = normalizeUser(item.key || item.displayName);
                 if (k) currentMap.set(k, { ...item, key: k });
             });
-
             const existing = currentMap.get(key) || {
-                key,
-                displayName,
-                totalScore: 0,
-                ratingsCount: 0,
-                submissionsCount: 1,
-                lastRating: null,
-                updatedAt: 0
+                key, displayName, totalScore: 0, ratingsCount: 0, submissionsCount: 1, lastRating: null, updatedAt: 0
             };
-
             existing.displayName = displayName;
             existing.totalScore = Number(existing.totalScore || 0) + rating;
             existing.ratingsCount = Number(existing.ratingsCount || 0) + 1;
             existing.lastRating = rating;
             existing.updatedAt = Date.now();
-
             currentMap.set(key, existing);
             leaderboard = sortLeaderboardItems(Array.from(currentMap.values()));
             saveLocalLeaderboard(leaderboard);
@@ -3138,12 +2619,10 @@
             if (!isAdminAuthenticated()) return;
             const normKey = normalizeUser(userKey || displayName);
             const shownName = displayName || formatDisplayUser(normKey);
-            const countNow = Math.max(0, Number(currentSubs) || 0);
-
             openConfirmModal({
                 title: 'Eliminar videos enviados',
                 message: `¿Deseas eliminar 1 video enviado de ${shownName} en la leaderboard?`,
-                detail: `Usuario: ${shownName} · Videos enviados actuales en tabla: ${countNow}`,
+                detail: `Usuario: ${shownName} · Videos enviados actuales en tabla: ${Math.max(0, Number(currentSubs) || 0)}`,
                 onConfirm: () => removeVideoCountFromLeaderboard(normKey, shownName, 1)
             });
         }
@@ -3153,38 +2632,10 @@
             const normKey = normalizeUser(userKey || displayName);
             if (!normKey) return;
             const dec = Math.max(1, Number(amount) || 1);
-
-            playUiSound('remove');
             submissionsAdjust[normKey] = (Number(submissionsAdjust[normKey]) || 0) - dec;
             saveSubmissionsAdjust(submissionsAdjust);
-
-            const map = new Map();
-            leaderboard.forEach(item => {
-                const k = normalizeUser(item.key || item.displayName);
-                if (k) map.set(k, { ...item, key: k });
-            });
-
-            const existing = map.get(normKey);
-            if (existing) {
-                const nextSubs = Math.max(0, Number(existing.submissionsCount || 0) - dec);
-                const score = Number(existing.totalScore || 0);
-                const count = Number(existing.ratingsCount || 0);
-                if (nextSubs <= 0 && score <= 0 && count <= 0) {
-                    map.delete(normKey);
-                } else {
-                    map.set(normKey, {
-                        ...existing,
-                        submissionsCount: nextSubs,
-                        updatedAt: Date.now()
-                    });
-                }
-            }
-
-            leaderboard = sortLeaderboardItems(Array.from(map.values()));
-            saveLocalLeaderboard(leaderboard);
-            renderLeaderboardPanel();
+            decrementLocalLeaderboardSubmission(normKey);
             renderLeaderboardManageModal();
-
             try {
                 const resp = await fetch(`${API_BASE}/api/leaderboard/videos/remove`, {
                     method: 'POST',
@@ -3201,16 +2652,13 @@
                     renderLeaderboardPanel();
                     renderLeaderboardManageModal();
                 }
-            } catch {
-                // Mantener ajuste local si el backend no responde
-            }
+            } catch {}
         }
 
         function promptRemoveUserFromLeaderboard(userKey, displayName) {
             if (!isAdminAuthenticated()) return;
             const normKey = normalizeUser(userKey || displayName);
             const shownName = displayName || formatDisplayUser(normKey);
-
             openConfirmModal({
                 title: 'Eliminar usuario del leaderboard',
                 message: `¿Estás seguro de que quieres eliminar a ${shownName} de la leaderboard?`,
@@ -3223,18 +2671,14 @@
             if (!isAdminAuthenticated()) return;
             const normKey = normalizeUser(userKey || displayName);
             if (!normKey) return;
-
-            playUiSound('remove');
             removedBoardUsers.add(normKey);
             saveRemovedBoardUsers(removedBoardUsers);
             purgeUserLocalTraces(normKey);
-
             leaderboard = leaderboard.filter(item => normalizeUser(item.key || item.displayName) !== normKey);
             saveLocalLeaderboard(leaderboard);
             renderLeaderboardPanel();
             renderLeaderboardManageModal();
             renderUserVideosPanel();
-
             try {
                 const resp = await fetch(`${API_BASE}/api/leaderboard/remove`, {
                     method: 'POST',
@@ -3251,9 +2695,7 @@
                     renderLeaderboardPanel();
                     renderLeaderboardManageModal();
                 }
-            } catch {
-                // Mantener eliminación local si el backend no responde
-            }
+            } catch {}
         }
 
         function renderLeaderboardPanel() {
@@ -3280,13 +2722,12 @@
             const medals = ['🥇', '🥈', '🥉'];
             listEl.innerHTML = sorted.map((entry, idx) => {
                 const rankIcon = medals[idx] || `#${idx + 1}`;
-                const topClass = idx === 0 ? 'top-1' : idx === 1 ? 'top-2' : idx === 2 ? 'top-3' : '';
+                const topClass = idx === 0 ? 'top-1' : '';
                 const score = Number(entry.totalScore || 0);
                 const count = Number(entry.ratingsCount) || 0;
                 const subs = Math.max(0, Number(entry.submissionsCount) || 0);
                 const avgText = count > 0 ? `Prom. ${(score / count).toFixed(1)}/10` : 'Prom. —';
                 const histText = `${subs} ${subs === 1 ? 'video' : 'videos'}`;
-
                 return `
                     <div class="leaderboard-row ${topClass}">
                         <div class="leaderboard-left">
@@ -3294,8 +2735,8 @@
                             <div class="leaderboard-user-wrap">
                                 <span class="leaderboard-name" title="${entry.displayName}">${entry.displayName}</span>
                                 <div class="leaderboard-metrics">
-                                    <span class="leaderboard-chip avg-chip" title="Promedio de calificaciones (${count} calificaciones)">${avgText}</span>
-                                    <span class="leaderboard-chip" title="Total histórico de videos enviados">Histórico: <strong>${histText}</strong></span>
+                                    <span class="leaderboard-chip avg-chip">${avgText}</span>
+                                    <span class="leaderboard-chip">Histórico: <strong>${histText}</strong></span>
                                 </div>
                             </div>
                         </div>
@@ -3327,40 +2768,28 @@
             try {
                 localStorage.setItem(VOLUME_STORAGE_KEY, String(volumeState.volume));
                 localStorage.setItem(MUTED_STORAGE_KEY, String(volumeState.muted));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            } catch {}
         }
 
         function renderVolumePanelUI() {
             const slider = document.getElementById('global-volume-slider');
             const pctLabel = document.getElementById('volume-pct-label');
             const muteBtn = document.getElementById('btn-mute-toggle');
-
             const clampedVol = Math.min(1, Math.max(0, Number(volumeState.volume) || 0));
             const displayVol = volumeState.muted ? 0 : clampedVol;
             const pct = Math.round(clampedVol * 100);
-
             if (slider) {
                 slider.value = String(clampedVol);
                 slider.style.setProperty('--vol-pct', `${Math.round(displayVol * 100)}%`);
             }
-            if (pctLabel) {
-                pctLabel.textContent = volumeState.muted || pct === 0 ? 'Silencio' : `${pct}%`;
-            }
-            if (muteBtn) {
-                muteBtn.textContent = volumeState.muted || pct === 0 ? '🔇' : '🔊';
-            }
+            if (pctLabel) pctLabel.textContent = volumeState.muted || pct === 0 ? 'Silencio' : `${pct}%`;
+            if (muteBtn) muteBtn.textContent = volumeState.muted || pct === 0 ? '🔇' : '🔊';
         }
 
         function applyVolumeToAllVideos() {
             document.querySelectorAll('.video-card video').forEach(videoEl => {
-                if (videoEl.volume !== volumeState.volume) {
-                    videoEl.volume = volumeState.volume;
-                }
-                if (videoEl.muted !== volumeState.muted) {
-                    videoEl.muted = volumeState.muted;
-                }
+                if (videoEl.volume !== volumeState.volume) videoEl.volume = volumeState.volume;
+                if (videoEl.muted !== volumeState.muted) videoEl.muted = volumeState.muted;
             });
             renderVolumePanelUI();
         }
@@ -3368,11 +2797,8 @@
         function setGlobalVolume(newVol, muteOverride = null) {
             const clamped = Math.min(1, Math.max(0, Number(newVol)));
             volumeState.volume = Number.isFinite(clamped) ? clamped : 0.8;
-            if (typeof muteOverride === 'boolean') {
-                volumeState.muted = muteOverride;
-            } else if (volumeState.volume > 0 && volumeState.muted) {
-                volumeState.muted = false;
-            }
+            if (typeof muteOverride === 'boolean') volumeState.muted = muteOverride;
+            else if (volumeState.volume > 0 && volumeState.muted) volumeState.muted = false;
             saveVolumeState();
             applyVolumeToAllVideos();
         }
@@ -3391,26 +2817,19 @@
         function startAudioMeterForVideo(videoEl) {
             const meterFill = document.getElementById('global-audio-meter-fill');
             if (!meterFill || !videoEl) return;
-
             activeMeterVideo = videoEl;
             meterCorsBlocked = false;
-
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (AudioContextClass) {
-                    if (!audioCtx) {
-                        audioCtx = new AudioContextClass();
-                    }
-                    if (audioCtx.state === 'suspended') {
-                        audioCtx.resume().catch(() => {});
-                    }
+                    if (!audioCtx) audioCtx = new AudioContextClass();
+                    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
                     if (!analyserNode) {
                         analyserNode = audioCtx.createAnalyser();
                         analyserNode.fftSize = 256;
                         analyserNode.smoothingTimeConstant = 0.78;
                         analyserNode.connect(audioCtx.destination);
                     }
-
                     let source = linkedVideoSources.get(videoEl);
                     if (!source) {
                         source = audioCtx.createMediaElementSource(videoEl);
@@ -3418,75 +2837,44 @@
                         linkedVideoSources.set(videoEl, source);
                     }
                 }
-            } catch {
-                meterCorsBlocked = true;
-            }
+            } catch { meterCorsBlocked = true; }
 
             if (meterRafId) return;
-
             const freqData = analyserNode ? new Uint8Array(analyserNode.frequencyBinCount) : null;
-
             const updateMeter = () => {
                 const adminActive = document.getElementById('view-admin').classList.contains('active');
                 const currentActiveVideo = document.querySelectorAll('.video-card video')[getActiveFeedIndex()] || activeMeterVideo;
-                const isAudible = adminActive &&
-                    currentActiveVideo &&
-                    !currentActiveVideo.paused &&
-                    !currentActiveVideo.muted &&
-                    currentActiveVideo.volume > 0;
-
+                const isAudible = adminActive && currentActiveVideo && !currentActiveVideo.paused && !currentActiveVideo.muted && currentActiveVideo.volume > 0;
                 if (!isAudible) {
                     meterFill.style.width = '0%';
                 } else if (!meterCorsBlocked && analyserNode && freqData && audioCtx && audioCtx.state === 'running') {
                     analyserNode.getByteFrequencyData(freqData);
                     let sum = 0;
-                    for (let i = 0; i < freqData.length; i++) {
-                        sum += freqData[i];
-                    }
-                    const avg = sum / freqData.length;
-                    const levelPct = Math.min(100, Math.round((avg / 128) * 100));
-                    meterFill.style.width = `${levelPct}%`;
+                    for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+                    meterFill.style.width = `${Math.min(100, Math.round(((sum / freqData.length) / 128) * 100))}%`;
                 } else {
                     const pulse = 35 + Math.abs(Math.sin(performance.now() * 0.008)) * 45;
-                    const levelPct = Math.min(100, Math.round(pulse * currentActiveVideo.volume));
-                    meterFill.style.width = `${levelPct}%`;
+                    meterFill.style.width = `${Math.min(100, Math.round(pulse * currentActiveVideo.volume))}%`;
                 }
-
                 meterRafId = requestAnimationFrame(updateMeter);
             };
-
             meterRafId = requestAnimationFrame(updateMeter);
         }
 
         loadSavedVolumeState();
         renderVolumePanelUI();
-
-        document.getElementById('global-volume-slider').addEventListener('input', (e) => {
-            setGlobalVolume(parseFloat(e.target.value));
-        });
-
-        const savedUsername = localStorage.getItem('denora_last_username');
-        if (savedUsername) {
-            document.getElementById('username').value = savedUsername;
-        }
-        updateRankPreviewCard();
+        document.getElementById('global-volume-slider').addEventListener('input', (e) => setGlobalVolume(parseFloat(e.target.value)));
 
         function loadCooldownMap() {
             try {
                 const raw = localStorage.getItem(COOLDOWN_TRACK_KEY);
                 const parsed = raw ? JSON.parse(raw) : {};
                 return parsed && typeof parsed === 'object' ? parsed : {};
-            } catch {
-                return {};
-            }
+            } catch { return {}; }
         }
 
         function saveCooldownMap(mapObj) {
-            try {
-                localStorage.setItem(COOLDOWN_TRACK_KEY, JSON.stringify(mapObj));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            try { localStorage.setItem(COOLDOWN_TRACK_KEY, JSON.stringify(mapObj)); } catch {}
         }
 
         function setUserLastUploadTime(username, timestampMs = Date.now()) {
@@ -3502,16 +2890,14 @@
             if (!key) return;
             const totalMs = (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
             const clampedRemaining = Math.max(0, Math.min(totalMs, Number(remainingMs) || 0));
-            const estimatedLastUploadMs = Date.now() - (totalMs - clampedRemaining);
-            setUserLastUploadTime(key, estimatedLastUploadMs);
+            setUserLastUploadTime(key, Date.now() - (totalMs - clampedRemaining));
         }
 
         function getRemainingLocalCooldownMs(username) {
             if (!cooldownConfig.enabled) return 0;
             const key = normalizeUser(username);
             if (!key) return 0;
-            const mapObj = loadCooldownMap();
-            const lastMs = Number(mapObj[key]);
+            const lastMs = Number(loadCooldownMap()[key]);
             if (!Number.isFinite(lastMs) || lastMs <= 0) return 0;
             const totalMs = (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
             const remaining = totalMs - (Date.now() - lastMs);
@@ -3522,8 +2908,7 @@
             const totalSec = Math.max(1, Math.ceil(ms / 1000));
             const mins = Math.floor(totalSec / 60);
             const secs = totalSec % 60;
-            if (mins > 0) return `${mins}m ${secs}s`;
-            return `${secs}s`;
+            return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
         }
 
         function formatFileSize(bytes) {
@@ -3539,9 +2924,7 @@
             const sizeEl = document.getElementById('file-picker-size');
             const clearBtn = document.getElementById('file-clear-btn');
             const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-
             if (!boxEl || !nameEl || !sizeEl) return;
-
             if (file) {
                 boxEl.classList.add('has-file');
                 nameEl.textContent = file.name;
@@ -3563,76 +2946,47 @@
             updateFilePickerUI();
         }
 
-        document.getElementById('video-file').addEventListener('change', () => {
-            updateFilePickerUI();
-            if (document.getElementById('video-file')?.files?.length) {
-                playUiSound('click');
-            }
-        });
+        document.getElementById('video-file').addEventListener('change', updateFilePickerUI);
 
         function renderAdminMenuSummary() {
             const qEl = document.getElementById('admin-menu-queue-summary');
             const mEl = document.getElementById('admin-menu-maint-summary');
             const bEl = document.getElementById('admin-menu-board-summary');
-
-            if (qEl) {
-                qEl.textContent = `Videos pendientes en cola: ${videos.length}`;
-            }
-            if (mEl) {
-                mEl.textContent = `Estado actual: ${maintenanceConfig.enabled ? 'Activo (pausado)' : 'Desactivado'}`;
-            }
-            if (bEl) {
-                const count = sortLeaderboardItems(leaderboard).length;
-                bEl.textContent = `Usuarios registrados: ${count}`;
-            }
+            if (qEl) qEl.textContent = `Videos pendientes en cola: ${videos.length}`;
+            if (mEl) mEl.textContent = `Estado actual: ${maintenanceConfig.enabled ? 'Activo (pausado)' : 'Desactivado'}`;
+            if (bEl) bEl.textContent = `Usuarios registrados: ${sortLeaderboardItems(leaderboard).length}`;
         }
 
         function applyMaintenanceUIState() {
             const isMaint = Boolean(maintenanceConfig.enabled);
             const msgText = String(maintenanceConfig.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE;
-
             const maintBadge = document.getElementById('maintenance-status-badge');
             const btnEnable = document.getElementById('btn-maint-enable');
             const btnDisable = document.getElementById('btn-maint-disable');
             const msgInput = document.getElementById('maintenance-message-input');
-
             if (maintBadge) {
                 maintBadge.textContent = isMaint ? 'Activo' : 'Desactivado';
                 maintBadge.className = `maintenance-badge ${isMaint ? 'on' : 'off'}`;
             }
-            if (btnEnable) {
-                btnEnable.classList.toggle('active', isMaint);
-            }
-            if (btnDisable) {
-                btnDisable.classList.toggle('active', !isMaint);
-            }
+            if (btnEnable) btnEnable.classList.toggle('active', isMaint);
+            if (btnDisable) btnDisable.classList.toggle('active', !isMaint);
             if (msgInput && document.activeElement !== msgInput) {
                 msgInput.value = msgText === DEFAULT_MAINTENANCE_MESSAGE ? '' : msgText;
             }
-
             const chatCard = document.getElementById('chat-upload-card');
             const bannerEl = document.getElementById('chat-maintenance-banner');
             const bannerMsgEl = document.getElementById('chat-maintenance-message');
             const submitBtn = document.getElementById('btn-submit-video');
             const fileInput = document.getElementById('video-file');
             const statusEl = document.getElementById('status-msg');
-
-            if (chatCard) {
-                chatCard.classList.toggle('maintenance-locked', isMaint);
-            }
-            if (bannerEl) {
-                bannerEl.classList.toggle('active', isMaint);
-            }
-            if (bannerMsgEl) {
-                bannerMsgEl.textContent = msgText;
-            }
+            if (chatCard) chatCard.classList.toggle('maintenance-locked', isMaint);
+            if (bannerEl) bannerEl.classList.toggle('active', isMaint);
+            if (bannerMsgEl) bannerMsgEl.textContent = msgText;
             if (submitBtn) {
                 submitBtn.disabled = isMaint;
                 submitBtn.textContent = isMaint ? '🛠️ En mantenimiento — Envío pausado' : 'Enviar a la cola';
             }
-            if (fileInput) {
-                fileInput.disabled = isMaint;
-            }
+            if (fileInput) fileInput.disabled = isMaint;
             if (statusEl) {
                 if (isMaint) {
                     statusEl.classList.remove('error');
@@ -3659,49 +3013,34 @@
                     saveLocalMaintenanceConfig(maintenanceConfig);
                     applyMaintenanceUIState();
                 }
-            } catch {
-                // Mantener configuración local si no existe el endpoint
-            }
+            } catch {}
         }
 
         async function setMaintenanceState(enabled) {
-            if (!isAdminAuthenticated()) {
-                requestAdminMenuView();
-                return;
-            }
+            if (!isAdminAuthenticated()) return requestAdminMenuView();
             const msgInput = document.getElementById('maintenance-message-input');
-            const customMsg = msgInput ? msgInput.value.trim() : '';
-
             maintenanceConfig = {
                 enabled: Boolean(enabled),
-                message: customMsg || DEFAULT_MAINTENANCE_MESSAGE
+                message: (msgInput ? msgInput.value.trim() : '') || DEFAULT_MAINTENANCE_MESSAGE
             };
             saveLocalMaintenanceConfig(maintenanceConfig);
             applyMaintenanceUIState();
-
             try {
                 await fetch(`${API_BASE}/api/settings/maintenance`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(maintenanceConfig)
                 });
-            } catch {
-                // Mantener estado local si no existe el endpoint
-            }
+            } catch {}
         }
 
         async function toggleMaintenanceFromAdminMenu() {
-            if (!isAdminAuthenticated()) {
-                requestAdminMenuView();
-                return;
-            }
+            if (!isAdminAuthenticated()) return requestAdminMenuView();
             await setMaintenanceState(!maintenanceConfig.enabled);
         }
 
         document.getElementById('maintenance-message-input').addEventListener('change', () => {
-            if (!isAdminAuthenticated()) return;
-            setMaintenanceState(maintenanceConfig.enabled);
-            playUiSound('success');
+            if (isAdminAuthenticated()) setMaintenanceState(maintenanceConfig.enabled);
         });
 
         applyMaintenanceUIState();
@@ -3711,9 +3050,7 @@
             const labelEl = document.getElementById('upload-progress-label');
             const percentEl = document.getElementById('upload-progress-percent');
             const fillEl = document.getElementById('upload-progress-fill');
-
             if (!wrapEl || !labelEl || !percentEl || !fillEl) return;
-
             wrapEl.classList.toggle('active', Boolean(visible));
             const clamped = Math.max(0, Math.min(100, Math.round(percent)));
             labelEl.textContent = label;
@@ -3725,15 +3062,9 @@
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return;
-                if (!audioCtx) {
-                    audioCtx = new AudioContextClass();
-                }
-                if (audioCtx.state === 'suspended') {
-                    audioCtx.resume();
-                }
-            } catch {
-                // Ignorar si no es posible
-            }
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch {}
         }
 
         document.addEventListener('pointerdown', unlockAudioContext, { passive: true });
@@ -3746,26 +3077,18 @@
         function requestAdminView() {
             unlockAudioContext();
             pendingViewAfterAuth = 'admin';
-            if (isAdminAuthenticated()) {
-                switchView('admin');
-                return;
-            }
-            const modal = document.getElementById('admin-auth-modal');
-            const input = document.getElementById('admin-pin-input');
-            const errEl = document.getElementById('auth-error');
-            errEl.textContent = '';
-            input.value = '';
-            modal.classList.add('open');
-            setTimeout(() => input.focus(), 50);
+            if (isAdminAuthenticated()) return switchView('admin');
+            openPinModal();
         }
 
         function requestAdminMenuView() {
             unlockAudioContext();
             pendingViewAfterAuth = 'admin-panel';
-            if (isAdminAuthenticated()) {
-                switchView('admin-panel');
-                return;
-            }
+            if (isAdminAuthenticated()) return switchView('admin-panel');
+            openPinModal();
+        }
+
+        function openPinModal() {
             const modal = document.getElementById('admin-auth-modal');
             const input = document.getElementById('admin-pin-input');
             const errEl = document.getElementById('auth-error');
@@ -3778,7 +3101,6 @@
         function lockAdminSession() {
             sessionStorage.removeItem('denora_admin_unlocked');
             pendingViewAfterAuth = 'admin';
-            playUiSound('remove');
             switchView('chat');
         }
 
@@ -3787,20 +3109,17 @@
             document.getElementById('auth-error').textContent = '';
         }
 
-        document.getElementById('admin-auth-form').addEventListener('submit', function(e) {
+        document.getElementById('admin-auth-form').addEventListener('submit', function (e) {
             e.preventDefault();
             const enteredPin = document.getElementById('admin-pin-input').value;
             const errEl = document.getElementById('auth-error');
-
             if (enteredPin === ADMIN_PIN) {
                 sessionStorage.setItem('denora_admin_unlocked', 'true');
                 const nextTarget = pendingViewAfterAuth || 'admin';
                 pendingViewAfterAuth = 'admin';
-                playUiSound('success');
                 closeAdminAuthModal();
                 switchView(nextTarget);
             } else {
-                playUiSound('error');
                 errEl.textContent = 'Clave incorrecta.';
             }
         });
@@ -3811,23 +3130,14 @@
             const input = document.getElementById('cooldown-minutes-input');
             const btnEnable = document.getElementById('btn-cd-enable');
             const btnDisable = document.getElementById('btn-cd-disable');
-
             if (badge) {
                 badge.textContent = cooldownConfig.enabled ? 'Activado' : 'Desactivado';
                 badge.className = `cooldown-badge ${cooldownConfig.enabled ? 'on' : 'off'}`;
             }
-            if (label) {
-                label.textContent = `(${cooldownConfig.minutes} min)`;
-            }
-            if (input && document.activeElement !== input) {
-                input.value = cooldownConfig.minutes;
-            }
-            if (btnEnable) {
-                btnEnable.classList.toggle('active', Boolean(cooldownConfig.enabled));
-            }
-            if (btnDisable) {
-                btnDisable.classList.toggle('active', !cooldownConfig.enabled);
-            }
+            if (label) label.textContent = `(${cooldownConfig.minutes} min)`;
+            if (input && document.activeElement !== input) input.value = cooldownConfig.minutes;
+            if (btnEnable) btnEnable.classList.toggle('active', Boolean(cooldownConfig.enabled));
+            if (btnDisable) btnDisable.classList.toggle('active', !cooldownConfig.enabled);
         }
 
         async function loadCooldownSettings() {
@@ -3841,9 +3151,7 @@
                     minutes: Number.isFinite(mins) && mins > 0 ? Math.round(mins) : 120
                 };
                 renderCooldownControls();
-            } catch {
-                // Mantener valores actuales si no hay backend
-            }
+            } catch {}
         }
 
         async function setCooldownState(enabled) {
@@ -3851,36 +3159,24 @@
             const input = document.getElementById('cooldown-minutes-input');
             const rawMins = Number(input ? input.value : cooldownConfig.minutes);
             const minutes = Number.isFinite(rawMins) && rawMins > 0 ? Math.min(10080, Math.round(rawMins)) : 120;
-
-            cooldownConfig = {
-                enabled: Boolean(enabled),
-                minutes
-            };
+            cooldownConfig = { enabled: Boolean(enabled), minutes };
             renderCooldownControls();
-
             try {
                 await fetch(`${API_BASE}/api/settings/cooldown`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(cooldownConfig)
                 });
-            } catch {
-                // Ignorar si no hay backend
-            }
+            } catch {}
         }
 
         document.getElementById('cooldown-minutes-input').addEventListener('change', () => {
-            if (!isAdminAuthenticated()) return;
-            setCooldownState(cooldownConfig.enabled);
-            playUiSound('success');
+            if (isAdminAuthenticated()) setCooldownState(cooldownConfig.enabled);
         });
 
         function updateQueueCounterUI() {
             const pill = document.getElementById('queue-counter-pill');
-            if (pill) {
-                const count = videos.length;
-                pill.textContent = `Cola: ${count} video/s`;
-            }
+            if (pill) pill.textContent = `Cola: ${videos.length} video/s`;
             renderAdminMenuSummary();
         }
 
@@ -3889,21 +3185,14 @@
                 const raw = localStorage.getItem(MY_HISTORY_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
                 return Array.isArray(parsed) ? parsed : [];
-            } catch {
-                return [];
-            }
+            } catch { return []; }
         }
 
         function saveMyHistory(items) {
             try {
-                const cleanItems = items.slice(-30).map(item => {
-                    const { thumb, ...rest } = item || {};
-                    return rest;
-                });
+                const cleanItems = items.slice(-30).map(({ thumb, ...rest }) => rest);
                 localStorage.setItem(MY_HISTORY_KEY, JSON.stringify(cleanItems));
-            } catch {
-                // Ignorar errores de cuota
-            }
+            } catch {}
         }
 
         function recordMySubmission(entry) {
@@ -3916,52 +3205,34 @@
 
         function removeSubmissionFromHistory(videoId) {
             if (!videoId) return;
-            const history = loadMyHistory().filter(item => item?.id !== videoId);
-            saveMyHistory(history);
+            saveMyHistory(loadMyHistory().filter(item => item?.id !== videoId));
         }
 
         async function removeMyQueuedVideo(videoId) {
             if (!videoId || removingQueueVideoIds.has(videoId)) return;
-
             const currentUserRaw = document.getElementById('username').value.trim();
             const currentNorm = normalizeUser(currentUserRaw);
             const target = videos.find(v => v.id === videoId);
             const ownerUser = currentNorm || normalizeUser(target?.user);
-
-            if (!ownerUser) return;
-            if (target && normalizeUser(target.user) !== ownerUser) return;
+            if (!ownerUser || (target && normalizeUser(target.user) !== ownerUser)) return;
 
             removingQueueVideoIds.add(videoId);
             renderUserVideosPanel();
-
-            const statusEl = document.getElementById('status-msg');
-
             try {
-                if (target?.blobUrl) {
-                    URL.revokeObjectURL(target.blobUrl);
-                }
-
+                if (target?.blobUrl) URL.revokeObjectURL(target.blobUrl);
                 videos = videos.filter(v => v.id !== videoId);
                 selectedRatingByVideoId.delete(videoId);
                 videoThumbsById.delete(videoId);
                 removeSubmissionFromHistory(videoId);
                 decrementLocalLeaderboardSubmission(ownerUser);
-
                 updateQueueCounterUI();
                 renderUserVideosPanel();
                 renderFeedUsersPanel();
-                if (document.getElementById('view-admin').classList.contains('active')) {
-                    renderFeed();
-                }
-
+                if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
                 if (!String(videoId).startsWith('local_')) {
                     const resp = await fetch(
                         `${API_BASE}/api/queue/${encodeURIComponent(videoId)}?user=${encodeURIComponent(ownerUser)}`,
-                        {
-                            method: 'DELETE',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ user: ownerUser })
-                        }
+                        { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: ownerUser }) }
                     );
                     if (resp.ok) {
                         const data = await resp.json();
@@ -3973,23 +3244,6 @@
                         }
                     }
                 }
-
-                if (statusEl) {
-                    statusEl.classList.remove('error', 'warn');
-                    statusEl.textContent = '🗑️ Video quitado de la cola y eliminado.';
-                    setTimeout(() => {
-                        if (statusEl.textContent === '🗑️ Video quitado de la cola y eliminado.') {
-                            statusEl.textContent = '';
-                        }
-                    }, 2400);
-                }
-            } catch {
-                playUiSound('error');
-                if (statusEl) {
-                    statusEl.classList.remove('warn');
-                    statusEl.classList.add('error');
-                    statusEl.textContent = '❌ No se pudo quitar el video de la cola.';
-                }
             } finally {
                 removingQueueVideoIds.delete(videoId);
                 renderUserVideosPanel();
@@ -3999,17 +3253,8 @@
         function clearSeenVideos() {
             const currentNorm = normalizeUser(document.getElementById('username').value.trim());
             if (!currentNorm) return;
-
             const activeIds = new Set(videos.map(v => v.id));
-            const history = loadMyHistory();
-
-            const remaining = history.filter(item => {
-                if (normalizeUser(item.user) !== currentNorm) {
-                    return true;
-                }
-                return activeIds.has(item.id);
-            });
-
+            const remaining = loadMyHistory().filter(item => normalizeUser(item.user) !== currentNorm || activeIds.has(item.id));
             saveMyHistory(remaining);
             renderUserVideosPanel();
         }
@@ -4022,11 +3267,10 @@
             const clearSeenBtn = document.getElementById('btn-clear-seen');
             const currentUserRaw = document.getElementById('username').value.trim();
             const currentNorm = normalizeUser(currentUserRaw);
-
             if (!listEl || !subEl || !badgeEl) return;
 
             if (!currentNorm) {
-                subEl.textContent = 'Escribe tu usuario para ver tu estado';
+                subEl.textContent = 'Inicia sesión para ver tu estado';
                 badgeEl.textContent = '0 en cola';
                 if (clearSeenBtn) clearSeenBtn.style.display = 'none';
                 listEl.innerHTML = '<div class="empty-state">Aún no has enviado videos con este usuario.</div>';
@@ -4034,27 +3278,22 @@
             }
 
             subEl.textContent = `Usuario: @${currentUserRaw.replace(/^@+/, '')}`;
-
             const activeMapById = new Map();
-            videos.forEach((v, idx) => {
-                activeMapById.set(v.id, { video: v, position: idx + 1 });
-            });
+            videos.forEach((v, idx) => activeMapById.set(v.id, { video: v, position: idx + 1 }));
 
             const activeForUser = videos
-                .map((v, idx) => ({ ...v, position: idx + 1, isPending: true }))
+                .map((v, idx) => ({ ...v, position: idx + 1 }))
                 .filter(v => normalizeUser(v.user) === currentNorm);
 
-            const historyForUser = loadMyHistory()
-                .filter(item => normalizeUser(item.user) === currentNorm);
-
+            const historyForUser = loadMyHistory().filter(item => normalizeUser(item.user) === currentNorm);
             const combined = [];
+
             activeForUser.forEach(v => {
                 combined.push({
                     id: v.id,
                     fileName: v.fileName || 'Video descargado',
                     thumb: getThumbForVideo(v),
                     position: v.position,
-                    createdAt: v.createdAt || 0,
                     isPending: true
                 });
             });
@@ -4068,16 +3307,13 @@
                         fileName: h.fileName || 'Video descargado',
                         thumb: getThumbForVideo(h),
                         position: null,
-                        createdAt: h.createdAt || 0,
                         isPending: false
                     });
                 }
             });
 
             badgeEl.textContent = `${activeForUser.length} en cola`;
-            if (clearSeenBtn) {
-                clearSeenBtn.style.display = seenCount > 0 ? 'inline-flex' : 'none';
-            }
+            if (clearSeenBtn) clearSeenBtn.style.display = seenCount > 0 ? 'inline-flex' : 'none';
 
             if (combined.length === 0) {
                 listEl.innerHTML = '<div class="empty-state">No tienes videos enviados con este usuario.</div>';
@@ -4087,20 +3323,16 @@
             listEl.innerHTML = combined.slice(0, 12).map(item => {
                 const pillClass = item.isPending ? 'pending' : 'seen';
                 const pillText = item.isPending ? `En cola (#${item.position})` : 'Visto';
-                const detailText = item.isPending
-                    ? 'Listo en la cola del stream.'
-                    : 'Marcado como visto y retirado de la cola.';
+                const detailText = item.isPending ? 'Listo en la cola del stream.' : 'Marcado como visto y retirado de la cola.';
                 const safeTitle = String(item.fileName || '').replace(/"/g, '&quot;');
                 const safeIdJs = String(item.id || '').replace(/'/g, "\\'");
                 const isRemoving = removingQueueVideoIds.has(item.id);
                 const removeBtnHtml = item.isPending
-                    ? `<button type="button" class="btn-remove-my-video" onclick="removeMyQueuedVideo('${safeIdJs}')" ${isRemoving ? 'disabled' : ''} title="Quitar este video de la cola">${isRemoving ? 'Quitando...' : 'Quitar'}</button>`
+                    ? `<button type="button" class="btn-remove-my-video" onclick="removeMyQueuedVideo('${safeIdJs}')" ${isRemoving ? 'disabled' : ''}>${isRemoving ? 'Quitando...' : 'Quitar'}</button>`
                     : '';
-
                 const thumbHtml = item.thumb
                     ? `<img src="${item.thumb}" alt="Vista previa de ${safeTitle}" class="my-video-thumb">`
                     : `<div class="my-video-thumb-placeholder" aria-hidden="true">🎬</div>`;
-
                 return `
                     <div class="my-video-item">
                         <div class="my-video-top">
@@ -4119,9 +3351,6 @@
             }).join('');
         }
 
-        document.getElementById('username').addEventListener('input', renderUserVideosPanel);
-        renderUserVideosPanel();
-
         function renderFeedUsersPanel() {
             const cdPanel = document.getElementById('feed-cooldown-panel');
             const volPanel = document.getElementById('feed-volume-panel');
@@ -4130,12 +3359,8 @@
             const totalBadge = document.getElementById('feed-users-total-badge');
             const adminActive = document.getElementById('view-admin').classList.contains('active') && isAdminAuthenticated();
 
-            if (cdPanel) {
-                cdPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
-            }
-            if (volPanel) {
-                volPanel.classList.toggle('visible-in-feed', Boolean(adminActive));
-            }
+            cdPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
+            volPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
             renderLeaderboardPanel();
             if (!panel || !listEl || !totalBadge) return;
 
@@ -4147,27 +3372,18 @@
                 const rawName = String(v.user || '').trim() || 'Anónimo';
                 const normKey = rawName.replace(/^@+/, '').toLowerCase() || 'anonimo';
                 const existing = grouped.get(normKey);
-                if (existing) {
-                    existing.count += 1;
-                } else {
-                    grouped.set(normKey, {
-                        displayName: `@${rawName.replace(/^@+/, '')}`,
-                        count: 1,
-                        firstIndex: idx
-                    });
-                }
+                if (existing) existing.count += 1;
+                else grouped.set(normKey, { displayName: `@${rawName.replace(/^@+/, '')}`, count: 1, firstIndex: idx });
             });
 
             const rows = Array.from(grouped.values()).sort((a, b) => b.count - a.count || a.firstIndex - b.firstIndex);
             totalBadge.textContent = `${rows.length} ${rows.length === 1 ? 'usuario' : 'usuarios'}`;
-
             if (rows.length === 0) {
                 listEl.innerHTML = '<div class="empty-state">No hay usuarios con videos en cola.</div>';
                 return;
             }
-
             listEl.innerHTML = rows.map(r => `
-                <div class="feed-user-row" onclick="jumpToFeedIndex(${r.firstIndex})" title="Ir al primer video de ${r.displayName}">
+                <div class="feed-user-row" onclick="jumpToFeedIndex(${r.firstIndex})">
                     <span class="feed-user-name">${r.displayName}</span>
                     <span class="feed-user-count">${r.count} ${r.count === 1 ? 'video' : 'videos'}</span>
                 </div>
@@ -4180,10 +3396,7 @@
             if (!feed || index < 0 || index >= videos.length) return;
             const step = feed.clientHeight + 16;
             lastTrackedFeedIndex = index;
-            feed.scrollTo({
-                top: index * step,
-                behavior: 'smooth'
-            });
+            feed.scrollTo({ top: index * step, behavior: 'smooth' });
             syncActiveVideoFrame(index);
         }
 
@@ -4195,18 +3408,10 @@
             const chatActive = document.getElementById('view-chat').classList.contains('active');
             const rankViewActive = document.getElementById('view-rank-level').classList.contains('active');
 
-            if (panel) {
-                panel.classList.toggle('visible-in-chat', Boolean(chatActive));
-            }
-            if (rankPanel) {
-                rankPanel.classList.toggle('visible-in-chat', Boolean(chatActive));
-            }
-            if (mobileRankWrap) {
-                mobileRankWrap.classList.toggle('show-on-mobile', Boolean(chatActive || rankViewActive));
-            }
-            if (mobileRankBtn) {
-                mobileRankBtn.classList.toggle('active', Boolean(rankViewActive));
-            }
+            panel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            rankPanel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            mobileRankWrap?.classList.toggle('show-on-mobile', Boolean(chatActive || rankViewActive));
+            mobileRankBtn?.classList.toggle('active', Boolean(rankViewActive));
             updateRankPreviewCard();
             renderFeedUsersPanel();
         }
@@ -4214,11 +3419,8 @@
         function updateSideNavVisibility() {
             const sideNav = document.getElementById('side-nav');
             const adminActive = document.getElementById('view-admin').classList.contains('active');
-            if (adminActive && videos.length > 0) {
-                sideNav.classList.add('visible');
-            } else {
-                sideNav.classList.remove('visible');
-            }
+            if (adminActive && videos.length > 0) sideNav.classList.add('visible');
+            else sideNav.classList.remove('visible');
         }
 
         function unloadAllFeedVideos() {
@@ -4237,23 +3439,16 @@
             const needsAuth = view === 'admin' || view === 'admin-panel';
             if (needsAuth && !isAdminAuthenticated()) {
                 pendingViewAfterAuth = view;
-                requestAdminView();
-                return;
+                return openPinModal();
             }
 
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
-
             document.getElementById(`view-${view}`).classList.add('active');
-            const cornerBtn = document.getElementById('btn-admin-panel');
-            if (cornerBtn) {
-                cornerBtn.classList.toggle('active', view === 'admin-panel');
-            }
-            if (view === 'chat' || view === 'rank-level') {
-                document.getElementById('btn-chat')?.classList.add('active');
-            } else if (view !== 'admin-panel') {
-                document.getElementById(`btn-${view}`)?.classList.add('active');
-            }
+            document.getElementById('btn-admin-panel')?.classList.toggle('active', view === 'admin-panel');
+
+            if (view === 'chat' || view === 'rank-level') document.getElementById('btn-chat')?.classList.add('active');
+            else if (view !== 'admin-panel') document.getElementById(`btn-${view}`)?.classList.add('active');
 
             syncUserPanelVisibility();
             renderAdminMenuSummary();
@@ -4276,64 +3471,47 @@
             const feed = document.getElementById('feed-container');
             const cards = Array.from(document.querySelectorAll('.video-card'));
             if (!feed || cards.length === 0) return 0;
-
             const feedRect = feed.getBoundingClientRect();
             let closestIdx = 0;
             let closestDistance = Infinity;
-
             cards.forEach((card, idx) => {
-                const rect = card.getBoundingClientRect();
-                const dist = Math.abs(rect.top - feedRect.top);
+                const dist = Math.abs(card.getBoundingClientRect().top - feedRect.top);
                 if (dist < closestDistance) {
                     closestDistance = dist;
                     closestIdx = idx;
                 }
             });
-
             return closestIdx;
         }
 
         function syncActiveVideoFrame(forcedIndex = null) {
             const adminActive = document.getElementById('view-admin').classList.contains('active');
             const cards = Array.from(document.querySelectorAll('.video-card'));
-
-            if (!adminActive || cards.length === 0) {
-                unloadAllFeedVideos();
-                return;
-            }
-
+            if (!adminActive || cards.length === 0) return unloadAllFeedVideos();
             const activeIndex = typeof forcedIndex === 'number' ? forcedIndex : getActiveFeedIndex();
 
             cards.forEach((card, idx) => {
                 const videoEl = card.querySelector('video');
                 if (!videoEl) return;
-
                 const targetSrc = videoEl.dataset.src;
                 if (idx === activeIndex && targetSrc) {
-                    const currentSrc = videoEl.getAttribute('src') || '';
-                    if (currentSrc !== targetSrc) {
+                    if ((videoEl.getAttribute('src') || '') !== targetSrc) {
                         videoEl.crossOrigin = 'anonymous';
                         videoEl.setAttribute('src', targetSrc);
                         videoEl.volume = volumeState.volume;
                         videoEl.muted = volumeState.muted;
-                        videoEl.play().then(() => {
-                            startAudioMeterForVideo(videoEl);
-                        }).catch(() => {});
+                        videoEl.play().then(() => startAudioMeterForVideo(videoEl)).catch(() => {});
                     } else {
                         videoEl.volume = volumeState.volume;
                         videoEl.muted = volumeState.muted;
                         if (videoEl.paused && videoEl.currentTime === 0) {
-                            videoEl.play().then(() => {
-                                startAudioMeterForVideo(videoEl);
-                            }).catch(() => {});
+                            videoEl.play().then(() => startAudioMeterForVideo(videoEl)).catch(() => {});
                         } else if (!videoEl.paused) {
                             startAudioMeterForVideo(videoEl);
                         }
                     }
                 } else {
-                    if (!videoEl.paused) {
-                        videoEl.pause();
-                    }
+                    if (!videoEl.paused) videoEl.pause();
                     if (videoEl.getAttribute('src')) {
                         videoEl.removeAttribute('src');
                         videoEl.load();
@@ -4347,16 +3525,12 @@
             const feed = document.getElementById('feed-container');
             if (!feed || feed.dataset.scrollBound === 'true') return;
             feed.dataset.scrollBound = 'true';
-
             feed.addEventListener('scroll', () => {
                 if (scrollSyncRaf) return;
                 scrollSyncRaf = requestAnimationFrame(() => {
                     scrollSyncRaf = null;
                     const idx = getActiveFeedIndex();
-                    if (idx !== lastTrackedFeedIndex) {
-                        lastTrackedFeedIndex = idx;
-                        playUiSound('nav');
-                    }
+                    lastTrackedFeedIndex = idx;
                     syncActiveVideoFrame(idx);
                 });
             }, { passive: true });
@@ -4367,65 +3541,39 @@
             const feed = document.getElementById('feed-container');
             if (!feed) return;
             const step = feed.clientHeight + 16;
-            const currentIdx = getActiveFeedIndex();
-            const targetIdx = Math.max(0, Math.min(videos.length - 1, currentIdx + direction));
-
-            if (targetIdx !== currentIdx) {
-                lastTrackedFeedIndex = targetIdx;
-                playUiSound('nav');
-            }
-
-            feed.scrollTo({
-                top: targetIdx * step,
-                behavior: 'smooth'
-            });
+            const targetIdx = Math.max(0, Math.min(videos.length - 1, getActiveFeedIndex() + direction));
+            lastTrackedFeedIndex = targetIdx;
+            feed.scrollTo({ top: targetIdx * step, behavior: 'smooth' });
             syncActiveVideoFrame(targetIdx);
         }
 
         function getCurrentFeedVideo() {
             const cards = Array.from(document.querySelectorAll('.video-card'));
             if (cards.length === 0) return null;
-            const idx = getActiveFeedIndex();
-            const videoId = cards[idx]?.dataset.videoId;
+            const videoId = cards[getActiveFeedIndex()]?.dataset.videoId;
             return videos.find(v => v.id === videoId) || null;
         }
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
-                const anyOpen =
-                    document.getElementById('admin-auth-modal').classList.contains('open') ||
-                    document.getElementById('leaderboard-manage-modal').classList.contains('open') ||
-                    document.getElementById('leaderboard-confirm-modal').classList.contains('open');
-                if (anyOpen) playUiSound('remove');
                 closeAdminAuthModal();
                 closeLeaderboardManageModal();
                 closeConfirmModal();
                 return;
             }
-
-            const authOpen = document.getElementById('admin-auth-modal').classList.contains('open');
-            const manageOpen = document.getElementById('leaderboard-manage-modal').classList.contains('open');
-            const confirmOpen = document.getElementById('leaderboard-confirm-modal').classList.contains('open');
-            if (authOpen || manageOpen || confirmOpen) return;
-
-            const adminActive = document.getElementById('view-admin').classList.contains('active');
-            if (!adminActive) return;
-
-            const activeTag = document.activeElement ? document.activeElement.tagName : '';
-            if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
-
-            if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                scrollVideo(1);
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                scrollVideo(-1);
-            } else if (e.key === 'Enter' || e.key === 'Delete') {
+            if (
+                document.getElementById('admin-auth-modal').classList.contains('open') ||
+                document.getElementById('leaderboard-manage-modal').classList.contains('open') ||
+                document.getElementById('leaderboard-confirm-modal').classList.contains('open')
+            ) return;
+            if (!document.getElementById('view-admin').classList.contains('active')) return;
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); scrollVideo(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); scrollVideo(-1); }
+            else if (e.key === 'Enter' || e.key === 'Delete') {
                 const current = getCurrentFeedVideo();
-                if (current) {
-                    e.preventDefault();
-                    markVideoSeen(current.id);
-                }
+                if (current) { e.preventDefault(); markVideoSeen(current.id); }
             }
         });
 
@@ -4441,55 +3589,33 @@
             return new Promise((resolve, reject) => {
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', `${API_BASE}/api/queue`);
-
                 setUploadProgressUI(true, 0, 'Subiendo video...');
-
                 xhr.upload.onprogress = (event) => {
                     if (event.lengthComputable && event.total > 0) {
                         const pct = Math.round((event.loaded / event.total) * 100);
-                        setUploadProgressUI(
-                            true,
-                            pct,
-                            pct >= 100 ? 'Procesando en el servidor...' : 'Subiendo video...'
-                        );
+                        setUploadProgressUI(true, pct, pct >= 100 ? 'Procesando en el servidor...' : 'Subiendo video...');
                     }
                 };
-
                 xhr.onload = () => {
                     let parsed = {};
-                    try {
-                        parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {};
-                    } catch {
-                        parsed = {};
-                    }
-                    resolve({
-                        ok: xhr.status >= 200 && xhr.status < 300,
-                        status: xhr.status,
-                        data: parsed
-                    });
+                    try { parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {}; } catch {}
+                    resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data: parsed });
                 };
-
-                xhr.onerror = () => {
-                    reject(new Error('Error de conexión al subir el video'));
-                };
-
+                xhr.onerror = () => reject(new Error('Error de conexión al subir el video'));
                 xhr.send(formData);
             });
         }
 
-        document.getElementById('video-form').addEventListener('submit', async function(e) {
+        document.getElementById('video-form').addEventListener('submit', async function (e) {
             e.preventDefault();
-
             const usernameInput = document.getElementById('username');
             const fileInput = document.getElementById('video-file');
             const status = document.getElementById('status-msg');
             const submitBtn = document.getElementById('btn-submit-video');
 
             await loadMaintenanceSettings();
-
             if (maintenanceConfig.enabled) {
                 applyMaintenanceUIState();
-                playUiSound('error');
                 status.classList.remove('error');
                 status.classList.add('warn');
                 status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
@@ -4498,21 +3624,17 @@
 
             const username = usernameInput ? usernameInput.value.trim() : '';
             const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-
             if (!username || !file) return;
 
             await loadCooldownSettings();
-
             const remainingLocalMs = getRemainingLocalCooldownMs(username);
             if (remainingLocalMs > 0) {
-                playUiSound('error');
                 status.classList.remove('warn');
                 status.classList.add('error');
                 status.textContent = `⏳ Cooldown activo: espera ${formatRemainingTime(remainingLocalMs)} para volver a enviar.`;
                 return;
             }
 
-            localStorage.setItem('denora_last_username', username);
             if (submitBtn) submitBtn.disabled = true;
             status.classList.remove('error', 'warn');
             status.textContent = '';
@@ -4522,23 +3644,17 @@
                 const formData = new FormData();
                 formData.append('user', username);
                 formData.append('file', file);
-                if (thumbDataUrl) {
-                    formData.append('thumb', thumbDataUrl);
-                }
+                if (thumbDataUrl) formData.append('thumb', thumbDataUrl);
 
                 const result = await uploadQueueFormWithProgress(formData);
-
                 if (result.ok) {
-                    playUiSound('success');
                     setUserLastUploadTime(username, Date.now());
                     registerSubmittedUserInLeaderboard(username);
                     setUploadProgressUI(true, 100, '¡Subida completada!');
                     const created = result.data || {};
                     const id = created.id || `vid_${Date.now()}`;
                     const resolvedThumb = created.thumb || thumbDataUrl || '';
-                    if (resolvedThumb) {
-                        videoThumbsById.set(id, resolvedThumb);
-                    }
+                    if (resolvedThumb) videoThumbsById.set(id, resolvedThumb);
                     recordMySubmission({
                         id,
                         user: username,
@@ -4547,18 +3663,14 @@
                     });
                     await refreshQueue();
                 } else if (result.status === 429) {
-                    playUiSound('error');
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     const serverMs = Number(result.data?.remainingMs);
-                    const waitMs = Number.isFinite(serverMs) && serverMs > 0
-                        ? serverMs
-                        : (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
+                    const waitMs = Number.isFinite(serverMs) && serverMs > 0 ? serverMs : (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
                     setRemainingCooldownMs(username, waitMs);
                     status.classList.add('error');
                     status.textContent = result.data?.message || `⏳ Cooldown activo: espera ${formatRemainingTime(waitMs)} para volver a enviar.`;
                     return;
                 } else if (result.status === 503 || result.data?.maintenance === true) {
-                    playUiSound('error');
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     maintenanceConfig = {
                         enabled: true,
@@ -4570,41 +3682,6 @@
                     status.classList.add('warn');
                     status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
                     return;
-                } else {
-                    playUiSound('success');
-                    setUserLastUploadTime(username, Date.now());
-                    registerSubmittedUserInLeaderboard(username);
-                    setUploadProgressUI(true, 100, 'Guardado en cola local');
-                    const createdAt = Date.now();
-                    const localId = `local_${createdAt}_${Math.random().toString(36).slice(2, 7)}`;
-                    const blobUrl = URL.createObjectURL(file);
-
-                    if (thumbDataUrl) {
-                        videoThumbsById.set(localId, thumbDataUrl);
-                    }
-
-                    videos.push({
-                        id: localId,
-                        user: username,
-                        fileName: file.name,
-                        thumb: thumbDataUrl || '',
-                        blobUrl,
-                        createdAt
-                    });
-                    videos.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-                    recordMySubmission({
-                        id: localId,
-                        user: username,
-                        fileName: file.name,
-                        createdAt
-                    });
-
-                    updateQueueCounterUI();
-                    renderFeedUsersPanel();
-                    if (document.getElementById('view-admin').classList.contains('active')) {
-                        renderFeed();
-                    }
                 }
 
                 fileInput.value = '';
@@ -4616,14 +3693,9 @@
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                 }, 2400);
             } catch {
-                playUiSound('error');
                 setUploadProgressUI(false, 0, 'Subiendo video...');
                 status.classList.add('error');
                 status.textContent = '❌ Error al preparar el video.';
-                setTimeout(() => {
-                    status.textContent = '';
-                    status.classList.remove('error');
-                }, 3500);
             } finally {
                 if (submitBtn) submitBtn.disabled = Boolean(maintenanceConfig.enabled);
             }
@@ -4633,65 +3705,43 @@
             const card = document.querySelector(`.video-card[data-video-id="${videoId}"]`);
             if (!card) return;
             const picked = selectedRatingByVideoId.get(videoId) || null;
-
             const pill = card.querySelector('.rating-selection-pill');
             if (pill) {
                 pill.textContent = picked ? `${picked}/10 elegidos` : 'Sin puntuación';
                 pill.classList.toggle('has-pick', Boolean(picked));
             }
-
             card.querySelectorAll('.btn-rate').forEach(btn => {
-                const val = Number(btn.dataset.rating);
-                btn.classList.toggle('selected', picked === val);
+                btn.classList.toggle('selected', picked === Number(btn.dataset.rating));
             });
-
             const seenBtn = card.querySelector('.btn-seen');
-            if (seenBtn) {
-                seenBtn.textContent = picked
-                    ? `✓ Visto (+${picked} pts)`
-                    : '✓ Visto';
-            }
+            if (seenBtn) seenBtn.textContent = picked ? `✓ Visto (+${picked} pts)` : '✓ Visto';
         }
 
         function selectVideoRating(videoId, rating) {
             if (!isAdminAuthenticated()) return;
             const parsed = Number(rating);
             if (!Number.isInteger(parsed) || parsed < 1 || parsed > 10) return;
-
-            const currentPick = selectedRatingByVideoId.get(videoId);
-            if (currentPick === parsed) {
-                selectedRatingByVideoId.delete(videoId);
-            } else {
-                selectedRatingByVideoId.set(videoId, parsed);
-            }
+            if (selectedRatingByVideoId.get(videoId) === parsed) selectedRatingByVideoId.delete(videoId);
+            else selectedRatingByVideoId.set(videoId, parsed);
             updateCardRatingSelectionUI(videoId);
         }
 
         async function markVideoSeen(id) {
             unlockAudioContext();
-            playSeenSound();
-
             const pickedRating = Number(selectedRatingByVideoId.get(id));
             const hasRating = Number.isInteger(pickedRating) && pickedRating >= 1 && pickedRating <= 10;
             selectedRatingByVideoId.delete(id);
 
             const target = videos.find(v => v.id === id);
             const targetUser = target?.user || 'Anónimo';
-            if (target?.blobUrl) {
-                URL.revokeObjectURL(target.blobUrl);
-            }
-
-            if (hasRating) {
-                applyScoreToLeaderboardLocal(targetUser, pickedRating);
-            }
+            if (target?.blobUrl) URL.revokeObjectURL(target.blobUrl);
+            if (hasRating) applyScoreToLeaderboardLocal(targetUser, pickedRating);
 
             videos = videos.filter(v => v.id !== id);
             updateQueueCounterUI();
             renderUserVideosPanel();
             renderFeedUsersPanel();
-            if (document.getElementById('view-admin').classList.contains('active')) {
-                renderFeed();
-            }
+            if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
 
             if (!String(id).startsWith('local_')) {
                 try {
@@ -4699,11 +3749,7 @@
                         const resp = await fetch(`${API_BASE}/api/queue/${encodeURIComponent(id)}/rate`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                rating: pickedRating,
-                                user: targetUser,
-                                removeAfterRate: true
-                            })
+                            body: JSON.stringify({ rating: pickedRating, user: targetUser, removeAfterRate: true })
                         });
                         if (resp.ok) {
                             const data = await resp.json();
@@ -4715,13 +3761,9 @@
                             renderLeaderboardPanel();
                         }
                     } else {
-                        await fetch(`${API_BASE}/api/queue/${encodeURIComponent(id)}`, {
-                            method: 'DELETE'
-                        });
+                        await fetch(`${API_BASE}/api/queue/${encodeURIComponent(id)}`, { method: 'DELETE' });
                     }
-                } catch {
-                    // Ignorar error de red al actualizar
-                }
+                } catch {}
             }
         }
 
@@ -4733,7 +3775,7 @@
             card.dataset.mediaKey = src;
 
             const ratingButtonsHtml = Array.from({ length: 10 }, (_, i) => i + 1)
-                .map(n => `<button type="button" class="btn-rate ${n >= 8 ? 'high-score' : ''}" data-rating="${n}" onclick="selectVideoRating('${v.id}', ${n})" title="Elegir ${n} pts para @${v.user}">${n}</button>`)
+                .map(n => `<button type="button" class="btn-rate ${n >= 8 ? 'high-score' : ''}" data-rating="${n}" onclick="selectVideoRating('${v.id}', ${n})">${n}</button>`)
                 .join('');
 
             card.innerHTML = `
@@ -4751,9 +3793,7 @@
                         <span>⭐ Puntuar a <strong>@${v.user}</strong></span>
                         <span class="rating-selection-pill">Sin puntuación</span>
                     </div>
-                    <div class="rating-buttons-grid">
-                        ${ratingButtonsHtml}
-                    </div>
+                    <div class="rating-buttons-grid">${ratingButtonsHtml}</div>
                 </div>
                 <div class="video-actions">
                     <button type="button" onclick="markVideoSeen('${v.id}')" class="btn-small btn-seen">✓ Visto</button>
@@ -4770,30 +3810,21 @@
                     saveVolumeState();
                     applyVolumeToAllVideos();
                 });
-                videoEl.addEventListener('play', () => {
-                    startAudioMeterForVideo(videoEl);
-                });
+                videoEl.addEventListener('play', () => startAudioMeterForVideo(videoEl));
             }
-
             return card;
         }
 
         function renderFeed() {
             const container = document.getElementById('feed-container');
             bindFeedScrollSync();
-
             if (videos.length === 0) {
                 unloadAllFeedVideos();
                 container.innerHTML = '<div class="empty-state">No hay videos descargados pendientes en la cola.</div>';
                 updateSideNavVisibility();
                 return;
             }
-
-            const emptyEl = container.querySelector('.empty-state');
-            if (emptyEl) {
-                emptyEl.remove();
-            }
-
+            container.querySelector('.empty-state')?.remove();
             const existingCards = Array.from(container.querySelectorAll('.video-card'));
             const existingById = new Map(existingCards.map(el => [el.dataset.videoId, el]));
             const nextIds = new Set(videos.map(v => v.id));
@@ -4801,34 +3832,23 @@
             existingCards.forEach(cardEl => {
                 if (!nextIds.has(cardEl.dataset.videoId)) {
                     const vidEl = cardEl.querySelector('video');
-                    if (vidEl) {
-                        vidEl.pause();
-                        vidEl.removeAttribute('src');
-                        vidEl.load();
-                    }
+                    if (vidEl) { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); }
                     cardEl.remove();
                 }
             });
 
             let structureChanged = existingCards.length !== videos.length;
-
             videos.forEach((v, index) => {
                 let cardEl = existingById.get(v.id);
                 const mediaKey = getVideoStreamSrc(v);
-
                 if (!cardEl || cardEl.dataset.mediaKey !== mediaKey) {
                     structureChanged = true;
                     const newCard = createVideoCardElement(v, index, videos.length);
-                    if (cardEl) {
-                        cardEl.replaceWith(newCard);
-                    } else {
-                        container.appendChild(newCard);
-                    }
+                    if (cardEl) cardEl.replaceWith(newCard);
+                    else container.appendChild(newCard);
                 } else {
                     const counterEl = cardEl.querySelector('.queue-counter');
-                    if (counterEl) {
-                        counterEl.textContent = `(${index + 1}/${videos.length})`;
-                    }
+                    if (counterEl) counterEl.textContent = `(${index + 1}/${videos.length})`;
                     if (container.children[index] !== cardEl) {
                         structureChanged = true;
                         container.insertBefore(cardEl, container.children[index] || null);
@@ -4839,9 +3859,7 @@
 
             updateSideNavVisibility();
             applyVolumeToAllVideos();
-            if (structureChanged) {
-                syncActiveVideoFrame();
-            }
+            if (structureChanged) syncActiveVideoFrame();
         }
 
         async function refreshQueue() {
@@ -4853,24 +3871,20 @@
                     ? data.items.map(item => {
                         if (!item || typeof item !== 'object') return item;
                         const resolvedThumb = item.thumb || getThumbForVideo(item) || '';
-                        if (item.id && resolvedThumb) {
-                            videoThumbsById.set(item.id, resolvedThumb);
-                        }
+                        if (item.id && resolvedThumb) videoThumbsById.set(item.id, resolvedThumb);
                         return { ...item, thumb: resolvedThumb };
                     })
-                    : (Array.isArray(data) ? data : []);
-                const localItems = videos.filter(v => String(v.id).startsWith('local_'));
+                    : [];
 
-                const nextVideos = [...remoteList, ...localItems].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                const nextVideos = remoteList.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                 const prevSignature = videos.map(v => `${v.id}:${v.user}`).join('|');
                 const nextSignature = nextVideos.map(v => `${v.id}:${v.user}`).join('|');
-
                 videos = nextVideos;
 
                 if (data?.maintenance && typeof data.maintenance.enabled === 'boolean') {
                     maintenanceConfig = {
                         enabled: data.maintenance.enabled,
-                        message: String(data.maintenance.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                        message: String(data?.maintenance.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
                     };
                     saveLocalMaintenanceConfig(maintenanceConfig);
                     applyMaintenanceUIState();
@@ -4889,21 +3903,24 @@
                 renderFeedUsersPanel();
 
                 if (document.getElementById('view-admin').classList.contains('active')) {
-                    if (prevSignature !== nextSignature) {
-                        renderFeed();
-                    }
+                    if (prevSignature !== nextSignature) renderFeed();
                 } else {
                     updateSideNavVisibility();
                 }
-            } catch {
-                // Mantener cola actual si el servicio no responde
-            }
+            } catch {}
+        }
+
+        // Arranque inicial: arranca en modo "register" primero, salvo que ya haya sesión iniciada
+        setAuthMode('register');
+        const savedSessionUser = localStorage.getItem(LOGGED_USER_KEY);
+        if (savedSessionUser) {
+            applyAuthenticatedUser(savedSessionUser);
         }
 
         loadCooldownSettings();
         loadMaintenanceSettings();
         refreshQueue();
-        pollTimer = setInterval(refreshQueue, 4000);
+        setInterval(refreshQueue, 4000);
     </script>
 </body>
 </html>

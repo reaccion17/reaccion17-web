@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -25,10 +26,30 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (!storedHash || typeof storedHash !== 'string' || !storedHash.includes(':')) {
+    return false;
+  }
+  const [salt, expectedHex] = storedHash.split(':');
+  const actualBuf = crypto.scryptSync(String(password), salt, 64);
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  if (actualBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(actualBuf, expectedBuf);
+}
+
 function sanitizeThumb(rawThumb) {
   if (typeof rawThumb !== 'string') return '';
   const trimmed = rawThumb.trim();
-  if (!trimmed.startsWith('data:image/jpeg;base64,') && !trimmed.startsWith('data:image/png;base64,') && !trimmed.startsWith('data:image/webp;base64,')) {
+  if (
+    !trimmed.startsWith('data:image/jpeg;base64,') &&
+    !trimmed.startsWith('data:image/png;base64,') &&
+    !trimmed.startsWith('data:image/webp;base64,')
+  ) {
     return '';
   }
   if (trimmed.length > 140000) return '';
@@ -95,6 +116,24 @@ function parseLastUploadFromRaw(raw) {
   return obj;
 }
 
+function parseUsersFromRaw(raw) {
+  const map = new Map();
+  const list = Array.isArray(raw?.users) ? raw.users : [];
+  list.forEach(u => {
+    if (!u || typeof u !== 'object') return;
+    const key = normalizeUser(u.key || u.username);
+    const username = String(u.username || '').trim().replace(/^@+/, '');
+    if (!key || !username || !u.passwordHash) return;
+    map.set(key, {
+      key,
+      username,
+      passwordHash: String(u.passwordHash),
+      createdAt: Number(u.createdAt) || Date.now()
+    });
+  });
+  return Array.from(map.values());
+}
+
 function sanitizeQueueItem(item) {
   if (!item || typeof item !== 'object') return null;
   return {
@@ -114,6 +153,7 @@ function createDefaultState() {
       enabled: false,
       message: DEFAULT_MAINTENANCE_MESSAGE
     },
+    users: [],
     leaderboard: [],
     ratingHistory: [],
     lastUploadByUser: {}
@@ -148,6 +188,7 @@ function loadState() {
         enabled: Boolean(raw?.maintenance?.enabled),
         message: String(raw?.maintenance?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
       },
+      users: parseUsersFromRaw(raw),
       leaderboard: parseLeaderboardFromRaw(raw),
       ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
       lastUploadByUser: parseLastUploadFromRaw(raw)
@@ -278,6 +319,62 @@ const upload = multer({
 
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
+
+// Registro de usuario
+app.post('/api/auth/register', (req, res) => {
+  const rawUsername = String(req.body?.username || '').trim().replace(/^@+/, '');
+  const password = String(req.body?.password || '');
+  const key = normalizeUser(rawUsername);
+
+  if (!rawUsername || rawUsername.length < 2 || rawUsername.length > 24) {
+    return res.status(400).json({ message: 'El nombre de usuario debe tener entre 2 y 24 caracteres.' });
+  }
+  if (password.length < 4) {
+    return res.status(400).json({ message: 'La contraseña debe tener al menos 4 caracteres.' });
+  }
+
+  const exists = state.users.some(u => u.key === key);
+  if (exists) {
+    return res.status(409).json({ message: 'Ese nombre de usuario ya está registrado. Inicia sesión.' });
+  }
+
+  const newUser = {
+    key,
+    username: rawUsername,
+    passwordHash: hashPassword(password),
+    createdAt: Date.now()
+  };
+
+  state.users.push(newUser);
+  saveState();
+
+  return res.status(201).json({
+    ok: true,
+    username: newUser.username,
+    message: 'Cuenta registrada. Ahora inicia sesión.'
+  });
+});
+
+// Inicio de sesión
+app.post('/api/auth/login', (req, res) => {
+  const rawUsername = String(req.body?.username || '').trim().replace(/^@+/, '');
+  const password = String(req.body?.password || '');
+  const key = normalizeUser(rawUsername);
+
+  if (!key || !password) {
+    return res.status(400).json({ message: 'Ingresa tu usuario y contraseña.' });
+  }
+
+  const found = state.users.find(u => u.key === key);
+  if (!found || !verifyPassword(password, found.passwordHash)) {
+    return res.status(401).json({ message: 'Usuario o contraseña incorrectos.' });
+  }
+
+  return res.json({
+    ok: true,
+    username: found.username
+  });
+});
 
 app.get('/api/settings/maintenance', (req, res) => {
   res.json(state.maintenance);
