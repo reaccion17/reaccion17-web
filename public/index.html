@@ -84,50 +84,22 @@
         .auth-gate-brand {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 14px;
+            gap: 12px;
+            margin-bottom: 20px;
         }
 
         .auth-gate-brand img {
-            width: 34px;
-            height: 34px;
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
             object-fit: cover;
             border: 1px solid rgba(145, 70, 255, 0.45);
         }
 
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 18px;
-            background: #111115;
-            padding: 4px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-
-        .auth-tab-btn {
-            padding: 8px 10px;
-            border-radius: 8px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.86rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background-color 0.16s var(--ease-smooth), color 0.16s var(--ease-smooth);
-        }
-
-        .auth-tab-btn.active {
-            background: var(--accent);
-            color: #ffffff;
-        }
-
         .auth-switch-hint {
-            margin-top: 14px;
+            margin-top: 16px;
             text-align: center;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
             color: var(--text-muted);
         }
 
@@ -138,7 +110,11 @@
             border: none;
             cursor: pointer;
             text-decoration: underline;
-            font-size: 0.82rem;
+            font-size: 0.84rem;
+        }
+
+        .auth-switch-link:hover {
+            color: #ffffff;
         }
 
         .session-user-chip {
@@ -525,12 +501,13 @@
 
         .card {
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
             margin: 0 auto;
             background: var(--bg-card);
             padding: 24px;
             border-radius: 16px;
             border: 1px solid var(--border);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
         }
 
         .card.maintenance-locked {
@@ -1292,9 +1269,12 @@
             border-color: var(--accent);
         }
 
-        input[readonly] {
-            opacity: 0.82;
-            cursor: not-allowed;
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #efeff1;
+            -webkit-box-shadow: 0 0 0px 1000px #0e0e10 inset;
+            transition: background-color 5000s ease-in-out 0s;
         }
 
         .file-input-hidden {
@@ -1305,29 +1285,119 @@
             pointer-events: none;
         }
 
-        .file-picker-box {
+        /* Nueva zona grande de subida con vista previa local */
+        .upload-drop-area {
+            border: 1.5px dashed rgba(145, 70, 255, 0.48);
+            border-radius: 14px;
+            background: radial-gradient(circle at 50% 0%, rgba(145, 70, 255, 0.10), rgba(14, 14, 16, 0.95) 65%);
+            padding: 18px;
             display: flex;
+            flex-direction: column;
             align-items: center;
+            justify-content: center;
             gap: 12px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px dashed rgba(145, 70, 255, 0.42);
-            background: #0e0e10;
+            transition: border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth);
         }
 
-        .file-picker-btn {
+        .upload-drop-area.has-file {
+            padding: 14px;
+            border-style: solid;
+            border-color: rgba(182, 128, 255, 0.55);
+            background: #101015;
+        }
+
+        .upload-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            width: 100%;
+            padding: 12px 6px;
+        }
+
+        .upload-icon-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(145, 70, 255, 0.16);
+            border: 1px solid rgba(182, 128, 255, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.65rem;
+        }
+
+        .file-picker-btn-lg {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 8px 14px;
-            border-radius: 8px;
+            gap: 8px;
+            width: 100%;
+            max-width: 280px;
+            padding: 13px 20px;
+            border-radius: 10px;
             background: linear-gradient(135deg, var(--accent) 0%, #6d28d9 100%);
             color: #ffffff;
-            font-size: 0.85rem;
-            font-weight: 600;
+            font-size: 0.96rem;
+            font-weight: 700;
             cursor: pointer;
             margin: 0;
-            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(145, 70, 255, 0.34);
+            transition: transform 0.14s var(--ease-smooth), filter 0.16s var(--ease-smooth);
+        }
+
+        .file-picker-btn-lg:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .upload-hint-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .local-preview-wrap {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .upload-drop-area.has-file .upload-empty-state {
+            display: none;
+        }
+
+        .upload-drop-area.has-file .local-preview-wrap {
+            display: flex;
+        }
+
+        .local-preview-frame-box {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #08080a;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .local-preview-frame-box img,
+        .local-preview-frame-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .local-preview-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
         .file-picker-info {
@@ -1339,16 +1409,12 @@
         }
 
         .file-picker-name {
-            font-size: 0.85rem;
-            font-weight: 500;
+            font-size: 0.86rem;
+            font-weight: 600;
             color: var(--text-main);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-        }
-
-        .file-picker-name.empty {
-            color: var(--text-muted);
         }
 
         .file-picker-size {
@@ -1357,14 +1423,28 @@
         }
 
         .file-clear-btn {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            border-radius: 7px;
-            padding: 5px 8px;
-            font-size: 0.75rem;
+            background: rgba(255, 107, 107, 0.14);
+            border: 1px solid rgba(255, 107, 107, 0.38);
+            color: #ffb0b0;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
             font-weight: 600;
             cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .file-change-link {
+            background: rgba(145, 70, 255, 0.16);
+            border: 1px solid rgba(182, 128, 255, 0.4);
+            color: #e6d4ff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 0;
+            flex-shrink: 0;
         }
 
         .upload-progress-wrap {
@@ -1407,13 +1487,13 @@
 
         .btn-submit {
             width: 100%;
-            padding: 12px;
+            padding: 13px;
             background: var(--accent);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 1rem;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
         }
 
@@ -1717,20 +1797,15 @@
         </div>
     </div>
 
-    <!-- Pantalla de Registro primero y luego Login -->
+    <!-- Pantalla de Login limpio (y enlace abajo para Crear cuenta) -->
     <div id="auth-gate-screen">
         <div class="auth-gate-card">
             <div class="auth-gate-brand">
                 <img src="/logo.png" alt="Logo Reaccion17">
                 <div>
-                    <h2 style="font-size: 1.15rem;">Reaccion17</h2>
-                    <p style="font-size: 0.8rem; color: var(--text-muted);">Regístrate primero y luego inicia sesión</p>
+                    <h2 style="font-size: 1.2rem;">Reaccion17</h2>
+                    <p id="auth-subtitle" style="font-size: 0.82rem; color: var(--text-muted);">Inicia sesión para enviar videos</p>
                 </div>
-            </div>
-
-            <div class="auth-tabs" role="tablist">
-                <button type="button" id="tab-register" class="auth-tab-btn active" onclick="setAuthMode('register')">1. Registrarse</button>
-                <button type="button" id="tab-login" class="auth-tab-btn" onclick="setAuthMode('login')">2. Iniciar sesión</button>
             </div>
 
             <form id="auth-gate-form">
@@ -1744,18 +1819,18 @@
                     <input type="password" id="auth-password" placeholder="Mínimo 4 caracteres" autocomplete="current-password" required>
                 </div>
 
-                <div class="form-group" id="auth-confirm-group">
+                <div class="form-group" id="auth-confirm-group" style="display: none;">
                     <label for="auth-password-confirm">Confirmar contraseña</label>
-                    <input type="password" id="auth-password-confirm" placeholder="Repite tu contraseña" autocomplete="new-password" required>
+                    <input type="password" id="auth-password-confirm" placeholder="Repite tu contraseña" autocomplete="new-password">
                 </div>
 
-                <button type="submit" id="auth-submit-btn" class="btn-submit">Crear cuenta</button>
+                <button type="submit" id="auth-submit-btn" class="btn-submit">Iniciar sesión</button>
                 <div id="auth-gate-msg" class="status-msg"></div>
             </form>
 
             <div id="auth-switch-hint" class="auth-switch-hint">
-                ¿Ya tienes cuenta?
-                <button type="button" class="auth-switch-link" onclick="setAuthMode('login')">Ir al inicio de sesión</button>
+                ¿No tienes cuenta?
+                <button type="button" class="auth-switch-link" onclick="setAuthMode('register')">Crear cuenta</button>
             </div>
         </div>
     </div>
@@ -1787,8 +1862,8 @@
     <div id="view-chat" class="view-section active">
         <div class="chat-center-wrap">
             <div id="chat-upload-card" class="card">
-                <h2 style="margin-bottom: 8px;">Enviar videos a la reaccion</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
+                <h2 style="margin-bottom: 6px;">Enviar videos a la reaccion</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">
                     ¡Súbelo aquí para que entre a las reacciones! Queda en la cola hasta que se vea.
                 </p>
 
@@ -1798,22 +1873,35 @@
                 </div>
 
                 <form id="video-form">
+                    <!-- Campo oculto para mantener compatibilidad con el JS -->
+                    <input type="hidden" id="username">
+
                     <div class="form-group">
-                        <label for="username">Nombre de usuario</label>
-                        <input type="text" id="username" readonly required>
-                    </div>
-                    <div class="form-group">
-                        <label for="video-file">Archivo de video (.mp4, .webm, .mov)</label>
                         <input type="file" id="video-file" class="file-input-hidden" accept="video/mp4,video/webm,video/quicktime,video/*" required>
-                        <div id="file-picker-box" class="file-picker-box">
-                            <label for="video-file" class="file-picker-btn">Seleccionar video</label>
-                            <div class="file-picker-info">
-                                <span id="file-picker-name" class="file-picker-name empty">Ningún archivo seleccionado</span>
-                                <span id="file-picker-size" class="file-picker-size">MP4, WEBM o MOV</span>
+
+                        <div id="upload-drop-area" class="upload-drop-area">
+                            <div class="upload-empty-state">
+                                <div class="upload-icon-circle" aria-hidden="true">🎬</div>
+                                <label for="video-file" class="file-picker-btn-lg">Seleccionar video</label>
+                                <span class="upload-hint-text">Formatos compatibles: MP4, WEBM o MOV</span>
                             </div>
-                            <button type="button" id="file-clear-btn" class="file-clear-btn" onclick="clearSelectedFile()" style="display: none;">Quitar</button>
+
+                            <div class="local-preview-wrap">
+                                <div class="local-preview-frame-box">
+                                    <video id="local-video-preview" muted playsinline controls preload="metadata"></video>
+                                </div>
+                                <div class="local-preview-meta-row">
+                                    <div class="file-picker-info">
+                                        <span id="file-picker-name" class="file-picker-name">Ningún archivo seleccionado</span>
+                                        <span id="file-picker-size" class="file-picker-size">MP4, WEBM o MOV</span>
+                                    </div>
+                                    <label for="video-file" class="file-change-link">Cambiar</label>
+                                    <button type="button" id="file-clear-btn" class="file-clear-btn" onclick="clearSelectedFile()">Quitar</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
                     <button type="submit" id="btn-submit-video" class="btn-submit">Enviar a la cola</button>
 
                     <div id="upload-progress-wrap" class="upload-progress-wrap" aria-live="polite">
@@ -1898,7 +1986,7 @@
         <div class="user-queue-header">
             <div>
                 <h3>📋 Tus videos</h3>
-                <p id="my-queue-subtitle" class="user-queue-sub">Escribe tu usuario para ver tu estado</p>
+                <p id="my-queue-subtitle" class="user-queue-sub">Inicia sesión para ver tu estado</p>
             </div>
             <div class="user-queue-badges">
                 <span id="my-pending-count" class="status-pill pending">0 en cola</span>
@@ -2106,8 +2194,9 @@
         const DEFAULT_MAINTENANCE_MESSAGE =
             'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
 
-        let authMode = 'register'; // 'register' primero, luego 'login'
+        let authMode = 'login'; // Arranca en login por defecto
         let pendingViewAfterAuth = 'admin';
+        let localPreviewObjectUrl = null; // Vista previa temporal en memoria (NO se guarda en almacenamiento)
 
         function normalizeUser(name) {
             return String(name || '').trim().replace(/^@+/, '').toLowerCase();
@@ -2119,9 +2208,8 @@
         }
 
         function setAuthMode(mode) {
-            authMode = mode === 'login' ? 'login' : 'register';
-            const tabReg = document.getElementById('tab-register');
-            const tabLogin = document.getElementById('tab-login');
+            authMode = mode === 'register' ? 'register' : 'login';
+            const subtitleEl = document.getElementById('auth-subtitle');
             const confirmGroup = document.getElementById('auth-confirm-group');
             const confirmInput = document.getElementById('auth-password-confirm');
             const submitBtn = document.getElementById('auth-submit-btn');
@@ -2134,17 +2222,15 @@
             }
 
             if (authMode === 'register') {
-                tabReg?.classList.add('active');
-                tabLogin?.classList.remove('active');
+                if (subtitleEl) subtitleEl.textContent = 'Crea tu cuenta para participar';
                 if (confirmGroup) confirmGroup.style.display = 'block';
                 if (confirmInput) confirmInput.required = true;
                 if (submitBtn) submitBtn.textContent = 'Crear cuenta';
                 if (hintEl) {
-                    hintEl.innerHTML = '¿Ya tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'login\')">Ir al inicio de sesión</button>';
+                    hintEl.innerHTML = '¿Ya tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'login\')">Iniciar sesión</button>';
                 }
             } else {
-                tabLogin?.classList.add('active');
-                tabReg?.classList.remove('active');
+                if (subtitleEl) subtitleEl.textContent = 'Inicia sesión para enviar videos';
                 if (confirmGroup) confirmGroup.style.display = 'none';
                 if (confirmInput) {
                     confirmInput.required = false;
@@ -2152,7 +2238,7 @@
                 }
                 if (submitBtn) submitBtn.textContent = 'Iniciar sesión';
                 if (hintEl) {
-                    hintEl.innerHTML = '¿Aún no tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'register\')">Regístrate primero</button>';
+                    hintEl.innerHTML = '¿No tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'register\')">Crear cuenta</button>';
                 }
             }
         }
@@ -2177,6 +2263,7 @@
         function logoutUserSession() {
             localStorage.removeItem(LOGGED_USER_KEY);
             sessionStorage.removeItem('denora_admin_unlocked');
+            clearSelectedFile();
             unloadAllFeedVideos();
             document.body.classList.add('auth-locked');
             const passInput = document.getElementById('auth-password');
@@ -2223,12 +2310,11 @@
                 }
 
                 if (authMode === 'register') {
-                    // Tras registrarse, pasa a la pantalla de inicio de sesión con el usuario listo
                     if (passwordInput) passwordInput.value = '';
                     if (confirmInput) confirmInput.value = '';
                     setAuthMode('login');
                     msgEl.classList.remove('error');
-                    msgEl.textContent = '✅ ¡Registro listo! Ahora inicia sesión con tu contraseña.';
+                    msgEl.textContent = '✅ ¡Cuenta creada! Ahora inicia sesión con tu contraseña.';
                     passwordInput?.focus();
                 } else {
                     applyAuthenticatedUser(data.username || username);
@@ -2917,26 +3003,49 @@
             return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
         }
 
+        function releaseLocalPreviewUrl() {
+            const previewVideo = document.getElementById('local-video-preview');
+            if (previewVideo) {
+                previewVideo.pause();
+                previewVideo.removeAttribute('src');
+                previewVideo.load();
+            }
+            if (localPreviewObjectUrl) {
+                URL.revokeObjectURL(localPreviewObjectUrl);
+                localPreviewObjectUrl = null;
+            }
+        }
+
         function updateFilePickerUI() {
             const fileInput = document.getElementById('video-file');
-            const boxEl = document.getElementById('file-picker-box');
+            const dropArea = document.getElementById('upload-drop-area');
             const nameEl = document.getElementById('file-picker-name');
             const sizeEl = document.getElementById('file-picker-size');
-            const clearBtn = document.getElementById('file-clear-btn');
+            const previewVideo = document.getElementById('local-video-preview');
             const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-            if (!boxEl || !nameEl || !sizeEl) return;
+            if (!dropArea || !nameEl || !sizeEl) return;
+
+            releaseLocalPreviewUrl();
+
             if (file) {
-                boxEl.classList.add('has-file');
+                dropArea.classList.add('has-file');
                 nameEl.textContent = file.name;
-                nameEl.classList.remove('empty');
                 sizeEl.textContent = formatFileSize(file.size) || 'Video listo para enviar';
-                if (clearBtn) clearBtn.style.display = 'inline-block';
+
+                if (previewVideo) {
+                    localPreviewObjectUrl = URL.createObjectURL(file);
+                    previewVideo.src = localPreviewObjectUrl;
+                    previewVideo.addEventListener('loadedmetadata', () => {
+                        const seekAt = previewVideo.duration && Number.isFinite(previewVideo.duration)
+                            ? Math.min(0.8, Math.max(0.05, previewVideo.duration * 0.12))
+                            : 0.1;
+                        try { previewVideo.currentTime = seekAt; } catch {}
+                    }, { once: true });
+                }
             } else {
-                boxEl.classList.remove('has-file');
+                dropArea.classList.remove('has-file');
                 nameEl.textContent = 'Ningún archivo seleccionado';
-                nameEl.classList.add('empty');
                 sizeEl.textContent = 'MP4, WEBM o MOV';
-                if (clearBtn) clearBtn.style.display = 'none';
             }
         }
 
@@ -3910,8 +4019,8 @@
             } catch {}
         }
 
-        // Arranque inicial: arranca en modo "register" primero, salvo que ya haya sesión iniciada
-        setAuthMode('register');
+        // Arranque inicial: arranca en modo "login", salvo que ya haya sesión iniciada
+        setAuthMode('login');
         const savedSessionUser = localStorage.getItem(LOGGED_USER_KEY);
         if (savedSessionUser) {
             applyAuthenticatedUser(savedSessionUser);
