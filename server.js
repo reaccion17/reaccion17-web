@@ -17,6 +17,24 @@ fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 const DEFAULT_MAINTENANCE_MESSAGE =
   'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
 
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
+const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'reaccion17-videos';
+const SUPABASE_USERS_PATH = 'state/users.json';
+
+function isSupabaseUsersEnabled() {
+  return Boolean(SUPABASE_URL && SUPABASE_KEY);
+}
+
+function getSupabaseObjectUrl(objectPath) {
+  const encodedPath = objectPath
+    .split('/')
+    .map(segment => encodeURIComponent(segment))
+    .join('/');
+  return `${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(SUPABASE_BUCKET)}/${encodedPath}`;
+}
+
 function normalizeUser(name) {
   return String(name || '').trim().replace(/^@+/, '').toLowerCase();
 }
@@ -132,6 +150,76 @@ function parseUsersFromRaw(raw) {
     });
   });
   return Array.from(map.values());
+}
+
+async function loadUsersFromSupabase() {
+  if (!isSupabaseUsersEnabled()) return null;
+
+  try {
+    const url = getSupabaseObjectUrl(SUPABASE_USERS_PATH);
+    const resp = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY
+      }
+    });
+
+    if (resp.status === 400 || resp.status === 404) {
+      return [];
+    }
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
+    const raw = await resp.json();
+    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.users) ? raw.users : [];
+    return parseUsersFromRaw({ users: list });
+  } catch (err) {
+    console.error('Error cargando usuarios desde Supabase:', err);
+    return null;
+  }
+}
+
+async function saveUsersToSupabase(usersList) {
+  if (!isSupabaseUsersEnabled()) return false;
+
+  try {
+    const url = getSupabaseObjectUrl(SUPABASE_USERS_PATH);
+    const body = JSON.stringify(Array.isArray(usersList) ? usersList : [], null, 2);
+
+    let resp = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'x-upsert': 'true'
+      },
+      body
+    });
+
+    if (!resp.ok) {
+      resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          apikey: SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'x-upsert': 'true'
+        },
+        body
+      });
+    }
+
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    return true;
+  } catch (err) {
+    console.error('Error guardando usuarios en Supabase:', err);
+    return false;
+  }
 }
 
 function sanitizeQueueItem(item) {
@@ -320,8 +408,7 @@ const upload = multer({
 app.use(express.json());
 app.use(express.static(PUBLIC_DIR));
 
-// Registro de usuario
-app.post('/api/auth/register', (req, res) => {
+app.post('/api/auth/register', async (req, res) => {
   const rawUsername = String(req.body?.username || '').trim().replace(/^@+/, '');
   const password = String(req.body?.password || '');
   const key = normalizeUser(rawUsername);
@@ -331,6 +418,11 @@ app.post('/api/auth/register', (req, res) => {
   }
   if (password.length < 4) {
     return res.status(400).json({ message: 'La contraseña debe tener al menos 4 caracteres.' });
+  }
+
+  const latestUsers = await loadUsersFromSupabase();
+  if (Array.isArray(latestUsers) && latestUsers.length > 0) {
+    state.users = latestUsers;
   }
 
   const exists = state.users.some(u => u.key === key);
@@ -347,6 +439,7 @@ app.post('/api/auth/register', (req, res) => {
 
   state.users.push(newUser);
   saveState();
+  await saveUsersToSupabase(state.users);
 
   return res.status(201).json({
     ok: true,
@@ -355,14 +448,19 @@ app.post('/api/auth/register', (req, res) => {
   });
 });
 
-// Inicio de sesión
-app.post('/api/auth/login', (req, res) => {
+app.post('/api/auth/login', async (req, res) => {
   const rawUsername = String(req.body?.username || '').trim().replace(/^@+/, '');
   const password = String(req.body?.password || '');
   const key = normalizeUser(rawUsername);
 
   if (!key || !password) {
     return res.status(400).json({ message: 'Ingresa tu usuario y contraseña.' });
+  }
+
+  const latestUsers = await loadUsersFromSupabase();
+  if (Array.isArray(latestUsers) && latestUsers.length > 0) {
+    state.users = latestUsers;
+    saveState();
   }
 
   const found = state.users.find(u => u.key === key);
@@ -589,6 +687,17 @@ app.post('/api/leaderboard/remove', (req, res) => {
   res.json({ leaderboard: state.leaderboard });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`Reaccion17 corriendo en http://localhost:${PORT}`);
+  if (isSupabaseUsersEnabled()) {
+    const cloudUsers = await loadUsersFromSupabase();
+    if (Array.isArray(cloudUsers)) {
+      if (cloudUsers.length > 0) {
+        state.users = cloudUsers;
+        saveState();
+      } else if (state.users.length > 0) {
+        await saveUsersToSupabase(state.users);
+      }
+    }
+  }
 });

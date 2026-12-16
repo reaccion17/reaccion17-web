@@ -1285,7 +1285,6 @@
             pointer-events: none;
         }
 
-        /* Nueva zona grande de subida con vista previa local */
         .upload-drop-area {
             border: 1.5px dashed rgba(145, 70, 255, 0.48);
             border-radius: 14px;
@@ -1797,7 +1796,6 @@
         </div>
     </div>
 
-    <!-- Pantalla de Login limpio (y enlace abajo para Crear cuenta) -->
     <div id="auth-gate-screen">
         <div class="auth-gate-card">
             <div class="auth-gate-brand">
@@ -1873,7 +1871,6 @@
                 </div>
 
                 <form id="video-form">
-                    <!-- Campo oculto para mantener compatibilidad con el JS -->
                     <input type="hidden" id="username">
 
                     <div class="form-group">
@@ -2194,9 +2191,9 @@
         const DEFAULT_MAINTENANCE_MESSAGE =
             'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
 
-        let authMode = 'login'; // Arranca en login por defecto
+        let authMode = 'login';
         let pendingViewAfterAuth = 'admin';
-        let localPreviewObjectUrl = null; // Vista previa temporal en memoria (NO se guarda en almacenamiento)
+        let localPreviewObjectUrl = null;
 
         function normalizeUser(name) {
             return String(name || '').trim().replace(/^@+/, '').toLowerCase();
@@ -4019,7 +4016,6 @@
             } catch {}
         }
 
-        // Arranque inicial: arranca en modo "login", salvo que ya haya sesión iniciada
         setAuthMode('login');
         const savedSessionUser = localStorage.getItem(LOGGED_USER_KEY);
         if (savedSessionUser) {
