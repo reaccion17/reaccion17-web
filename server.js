@@ -22,8 +22,9 @@ const SUPABASE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'reaccion17-videos';
 const SUPABASE_USERS_PATH = 'state/users.json';
+const SUPABASE_STATE_PATH = 'state/state.json';
 
-function isSupabaseUsersEnabled() {
+function isSupabaseEnabled() {
   return Boolean(SUPABASE_URL && SUPABASE_KEY);
 }
 
@@ -33,6 +34,74 @@ function getSupabaseObjectUrl(objectPath) {
     .map(segment => encodeURIComponent(segment))
     .join('/');
   return `${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(SUPABASE_BUCKET)}/${encodedPath}`;
+}
+
+async function fetchJsonFromSupabase(objectPath) {
+  if (!isSupabaseEnabled()) return null;
+
+  try {
+    const url = getSupabaseObjectUrl(objectPath);
+    const resp = await fetch(url, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY
+      }
+    });
+
+    if (resp.status === 400 || resp.status === 404) {
+      return null;
+    }
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+
+    return await resp.json();
+  } catch (err) {
+    console.error(`Error cargando ${objectPath} desde Supabase:`, err);
+    return null;
+  }
+}
+
+async function saveJsonToSupabase(objectPath, data) {
+  if (!isSupabaseEnabled()) return false;
+
+  try {
+    const url = getSupabaseObjectUrl(objectPath);
+    const body = JSON.stringify(data, null, 2);
+
+    let resp = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'x-upsert': 'true'
+      },
+      body
+    });
+
+    if (!resp.ok) {
+      resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          apikey: SUPABASE_KEY,
+          'Content-Type': 'application/json',
+          'x-upsert': 'true'
+        },
+        body
+      });
+    }
+
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}`);
+    }
+    return true;
+  } catch (err) {
+    console.error(`Error guardando ${objectPath} en Supabase:`, err);
+    return false;
+  }
 }
 
 function normalizeUser(name) {
@@ -136,7 +205,7 @@ function parseLastUploadFromRaw(raw) {
 
 function parseUsersFromRaw(raw) {
   const map = new Map();
-  const list = Array.isArray(raw?.users) ? raw.users : [];
+  const list = Array.isArray(raw) ? raw : Array.isArray(raw?.users) ? raw.users : [];
   list.forEach(u => {
     if (!u || typeof u !== 'object') return;
     const key = normalizeUser(u.key || u.username);
@@ -150,76 +219,6 @@ function parseUsersFromRaw(raw) {
     });
   });
   return Array.from(map.values());
-}
-
-async function loadUsersFromSupabase() {
-  if (!isSupabaseUsersEnabled()) return null;
-
-  try {
-    const url = getSupabaseObjectUrl(SUPABASE_USERS_PATH);
-    const resp = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        apikey: SUPABASE_KEY
-      }
-    });
-
-    if (resp.status === 400 || resp.status === 404) {
-      return [];
-    }
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}`);
-    }
-
-    const raw = await resp.json();
-    const list = Array.isArray(raw) ? raw : Array.isArray(raw?.users) ? raw.users : [];
-    return parseUsersFromRaw({ users: list });
-  } catch (err) {
-    console.error('Error cargando usuarios desde Supabase:', err);
-    return null;
-  }
-}
-
-async function saveUsersToSupabase(usersList) {
-  if (!isSupabaseUsersEnabled()) return false;
-
-  try {
-    const url = getSupabaseObjectUrl(SUPABASE_USERS_PATH);
-    const body = JSON.stringify(Array.isArray(usersList) ? usersList : [], null, 2);
-
-    let resp = await fetch(url, {
-      method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        apikey: SUPABASE_KEY,
-        'Content-Type': 'application/json',
-        'x-upsert': 'true'
-      },
-      body
-    });
-
-    if (!resp.ok) {
-      resp = await fetch(url, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          apikey: SUPABASE_KEY,
-          'Content-Type': 'application/json',
-          'x-upsert': 'true'
-        },
-        body
-      });
-    }
-
-    if (!resp.ok) {
-      throw new Error(`HTTP ${resp.status}`);
-    }
-    return true;
-  } catch (err) {
-    console.error('Error guardando usuarios en Supabase:', err);
-    return false;
-  }
 }
 
 function sanitizeQueueItem(item) {
@@ -248,6 +247,34 @@ function createDefaultState() {
   };
 }
 
+function normalizeStateObject(raw) {
+  const base = createDefaultState();
+  const rawQueue = Array.isArray(raw?.items)
+    ? raw.items
+    : Array.isArray(raw?.queueItems)
+    ? raw.queueItems
+    : [];
+  const queueList = rawQueue.map(sanitizeQueueItem).filter(Boolean);
+  const cdSource = raw?.cooldown || raw?.cooldownSettings || {};
+  const mins = Number(cdSource?.minutes);
+
+  return {
+    items: queueList,
+    cooldown: {
+      enabled: typeof cdSource?.enabled === 'boolean' ? cdSource.enabled : base.cooldown.enabled,
+      minutes: Number.isFinite(mins) && mins > 0 ? Math.round(mins) : base.cooldown.minutes
+    },
+    maintenance: {
+      enabled: Boolean(raw?.maintenance?.enabled),
+      message: String(raw?.maintenance?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+    },
+    users: parseUsersFromRaw(raw),
+    leaderboard: parseLeaderboardFromRaw(raw),
+    ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
+    lastUploadByUser: parseLastUploadFromRaw(raw)
+  };
+}
+
 function loadState() {
   try {
     if (!fs.existsSync(DATA_FILE)) {
@@ -256,31 +283,7 @@ function loadState() {
       return initial;
     }
     const raw = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-    const base = createDefaultState();
-    const rawQueue = Array.isArray(raw?.items)
-      ? raw.items
-      : Array.isArray(raw?.queueItems)
-      ? raw.queueItems
-      : [];
-    const queueList = rawQueue.map(sanitizeQueueItem).filter(Boolean);
-    const cdSource = raw?.cooldown || raw?.cooldownSettings || {};
-    const mins = Number(cdSource?.minutes);
-
-    return {
-      items: queueList,
-      cooldown: {
-        enabled: typeof cdSource?.enabled === 'boolean' ? cdSource.enabled : base.cooldown.enabled,
-        minutes: Number.isFinite(mins) && mins > 0 ? Math.round(mins) : base.cooldown.minutes
-      },
-      maintenance: {
-        enabled: Boolean(raw?.maintenance?.enabled),
-        message: String(raw?.maintenance?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
-      },
-      users: parseUsersFromRaw(raw),
-      leaderboard: parseLeaderboardFromRaw(raw),
-      ratingHistory: Array.isArray(raw?.ratingHistory) ? raw.ratingHistory : [],
-      lastUploadByUser: parseLastUploadFromRaw(raw)
-    };
+    return normalizeStateObject(raw);
   } catch {
     return createDefaultState();
   }
@@ -302,19 +305,79 @@ function sortLeaderboard() {
 
 sortLeaderboard();
 
-function saveState() {
+function buildStatePayload() {
+  const cleanItems = state.items.map(sanitizeQueueItem).filter(Boolean);
+  return {
+    items: cleanItems,
+    queueItems: cleanItems,
+    cooldown: state.cooldown,
+    cooldownSettings: state.cooldown,
+    maintenance: state.maintenance,
+    leaderboard: state.leaderboard,
+    leaderboardByUser: state.leaderboard.map(entry => [entry.key, entry]),
+    ratingHistory: state.ratingHistory,
+    lastUploadByUser: state.lastUploadByUser
+  };
+}
+
+function saveState(syncCloud = true) {
   try {
-    const cleanItems = state.items.map(sanitizeQueueItem).filter(Boolean);
     const payload = {
-      ...state,
-      items: cleanItems,
-      queueItems: cleanItems,
-      cooldownSettings: state.cooldown,
-      leaderboardByUser: state.leaderboard.map(entry => [entry.key, entry])
+      ...buildStatePayload(),
+      users: state.users
     };
     fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2));
+    if (syncCloud && isSupabaseEnabled()) {
+      saveJsonToSupabase(SUPABASE_STATE_PATH, buildStatePayload()).catch(() => {});
+    }
   } catch (err) {
     console.error('Error guardando estado:', err);
+  }
+}
+
+async function syncStateFromSupabase() {
+  if (!isSupabaseEnabled()) return;
+
+  const cloudState = await fetchJsonFromSupabase(SUPABASE_STATE_PATH);
+  if (cloudState && typeof cloudState === 'object') {
+    const parsed = normalizeStateObject(cloudState);
+    if (parsed.leaderboard.length > 0 || state.leaderboard.length === 0) {
+      state.leaderboard = parsed.leaderboard;
+    }
+    if (parsed.ratingHistory.length > 0 || state.ratingHistory.length === 0) {
+      state.ratingHistory = parsed.ratingHistory;
+    }
+    if (parsed.items.length > 0 || state.items.length === 0) {
+      state.items = parsed.items;
+    }
+    if (Object.keys(parsed.lastUploadByUser).length > 0) {
+      state.lastUploadByUser = { ...state.lastUploadByUser, ...parsed.lastUploadByUser };
+    }
+    if (cloudState.cooldown || cloudState.cooldownSettings) {
+      state.cooldown = parsed.cooldown;
+    }
+    if (cloudState.maintenance) {
+      state.maintenance = parsed.maintenance;
+    }
+    sortLeaderboard();
+    saveState(false);
+  } else if (
+    state.leaderboard.length > 0 ||
+    state.ratingHistory.length > 0 ||
+    state.items.length > 0
+  ) {
+    await saveJsonToSupabase(SUPABASE_STATE_PATH, buildStatePayload());
+  }
+
+  const cloudUsers = await fetchJsonFromSupabase(SUPABASE_USERS_PATH);
+  if (Array.isArray(cloudUsers) || Array.isArray(cloudUsers?.users)) {
+    const parsedUsers = parseUsersFromRaw(cloudUsers);
+    if (parsedUsers.length > 0) {
+      state.users = parsedUsers;
+      saveState(false);
+    } else if (state.users.length > 0) {
+      await saveJsonToSupabase(SUPABASE_USERS_PATH, state.users);
+    }
   }
 }
 
@@ -420,7 +483,8 @@ app.post('/api/auth/register', async (req, res) => {
     return res.status(400).json({ message: 'La contraseña debe tener al menos 4 caracteres.' });
   }
 
-  const latestUsers = await loadUsersFromSupabase();
+  const latestUsersRaw = await fetchJsonFromSupabase(SUPABASE_USERS_PATH);
+  const latestUsers = latestUsersRaw ? parseUsersFromRaw(latestUsersRaw) : null;
   if (Array.isArray(latestUsers) && latestUsers.length > 0) {
     state.users = latestUsers;
   }
@@ -438,8 +502,8 @@ app.post('/api/auth/register', async (req, res) => {
   };
 
   state.users.push(newUser);
-  saveState();
-  await saveUsersToSupabase(state.users);
+  saveState(false);
+  await saveJsonToSupabase(SUPABASE_USERS_PATH, state.users);
 
   return res.status(201).json({
     ok: true,
@@ -457,10 +521,11 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(400).json({ message: 'Ingresa tu usuario y contraseña.' });
   }
 
-  const latestUsers = await loadUsersFromSupabase();
+  const latestUsersRaw = await fetchJsonFromSupabase(SUPABASE_USERS_PATH);
+  const latestUsers = latestUsersRaw ? parseUsersFromRaw(latestUsersRaw) : null;
   if (Array.isArray(latestUsers) && latestUsers.length > 0) {
     state.users = latestUsers;
-    saveState();
+    saveState(false);
   }
 
   const found = state.users.find(u => u.key === key);
@@ -689,15 +754,5 @@ app.post('/api/leaderboard/remove', (req, res) => {
 
 app.listen(PORT, async () => {
   console.log(`Reaccion17 corriendo en http://localhost:${PORT}`);
-  if (isSupabaseUsersEnabled()) {
-    const cloudUsers = await loadUsersFromSupabase();
-    if (Array.isArray(cloudUsers)) {
-      if (cloudUsers.length > 0) {
-        state.users = cloudUsers;
-        saveState();
-      } else if (state.users.length > 0) {
-        await saveUsersToSupabase(state.users);
-      }
-    }
-  }
+  await syncStateFromSupabase();
 });
