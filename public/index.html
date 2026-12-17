@@ -2375,34 +2375,52 @@
         const ROMAN_TO_NUM = { I: '1', II: '2', III: '3' };
 
         function buildEmblemCandidates(rankInfo) {
-            const primary = rankInfo?.emblem || '/ranks/casualinI.png';
-            const rankSlug = String(rankInfo?.rankName || 'casualin')
-                .toLowerCase()
-                .replace(/\s+/g, '');
+            const rawName = String(rankInfo?.rankName || 'casualin').trim();
+            const isMaximo17 = rawName.toLowerCase() === 'maximo17' || rankInfo?.isExclusive;
+            const rankSlug = rawName.toLowerCase().replace(/\s+/g, '');
+            const capSlug = rawName.replace(/\s+/g, '');
             const divRoman = String(rankInfo?.division || '');
             const divLower = divRoman.toLowerCase();
             const divNum = ROMAN_TO_NUM[divRoman] || '';
+            const exts = ['.jpg', '.png', '.jpeg', '.webp'];
 
+            if (isMaximo17) {
+                const maxCandidates = [];
+                if (rankInfo?.emblem) maxCandidates.push(rankInfo.emblem);
+                exts.forEach(ext => {
+                    maxCandidates.push(`/ranks/Maximo17${ext}`);
+                    maxCandidates.push(`/ranks/maximo17${ext}`);
+                    maxCandidates.push(`/Maximo17${ext}`);
+                    maxCandidates.push(`/maximo17${ext}`);
+                });
+                return Array.from(new Set(maxCandidates));
+            }
+
+            const primary = rankInfo?.emblem || '/ranks/casualinI.png';
             const bases = divRoman
                 ? [
                     `${rankSlug}${divRoman}`,
                     `${rankSlug}${divLower}`,
+                    `${capSlug}${divRoman}`,
+                    `${capSlug}${divLower}`,
                     `${rankSlug}_${divRoman}`,
                     `${rankSlug}_${divLower}`,
                     `${rankSlug}-${divLower}`,
                     `${rankSlug}${divNum}`,
                     `${rankSlug}_${divNum}`,
-                    rankSlug
+                    rankSlug,
+                    capSlug
                 ]
-                : [rankSlug, rankSlug.toLowerCase()];
+                : [rankSlug, capSlug];
 
-            const exts = ['.png', '.jpg', '.jpeg', '.webp'];
             const list = [primary];
             bases.forEach(b => {
+                if (!b) return;
                 exts.forEach(ext => {
                     list.push(`/ranks/${b}${ext}`);
                 });
             });
+
             return Array.from(new Set(list));
         }
 
@@ -2410,23 +2428,20 @@
             if (!slotEl) return;
             const imgClass = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
             const candidates = buildEmblemCandidates(rankInfo);
-            const emblemSig = `${rankInfo?.label || ''}|${compact}`;
+            const emblemSig = `${rankInfo?.label || ''}|${rankInfo?.emblem || ''}|${compact}`;
             const fallbackCode = rankInfo?.division
                 ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
                 : String(rankInfo?.rankName || 'MAX').slice(0, 4).toUpperCase();
 
             const existingImg = slotEl.querySelector(`img.${imgClass}`);
-            if (existingImg && existingImg.complete && existingImg.naturalWidth > 0) {
-                const currentPath = new URL(existingImg.src, window.location.origin).pathname;
-                if (candidates.includes(currentPath) || slotEl.dataset.emblemSig === emblemSig) {
-                    slotEl.dataset.emblemSig = emblemSig;
-                    existingImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
-                    existingImg.title = rankInfo?.label || '';
-                    return;
-                }
-            }
-
-            if (slotEl.dataset.emblemSig === emblemSig && (existingImg || slotEl.querySelector('.rank-emblem-fallback'))) {
+            if (
+                existingImg &&
+                existingImg.complete &&
+                existingImg.naturalWidth > 0 &&
+                slotEl.dataset.emblemSig === emblemSig
+            ) {
+                existingImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                existingImg.title = rankInfo?.label || '';
                 return;
             }
 
@@ -2444,7 +2459,7 @@
                     slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
                     return;
                 }
-                img.src = candidates[idx++];
+                img.src = `${candidates[idx++]}?v=max17`;
             };
 
             img.onerror = tryNext;
