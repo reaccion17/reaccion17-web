@@ -1867,7 +1867,7 @@
 
         .rating-buttons-grid {
             display: grid;
-            grid-template-columns: repeat(11, minmax(0, 1fr));
+            grid-template-columns: repeat(10, minmax(0, 1fr));
             gap: 4px;
         }
 
@@ -1910,14 +1910,6 @@
             color: #ffffff;
             transform: translateY(-1px) scale(1.06);
             box-shadow: 0 0 12px rgba(255, 107, 107, 0.42);
-        }
-
-        .btn-rate.zero-score.selected {
-            background: #52525e;
-            border-color: #c8c8d4;
-            color: #ffffff;
-            transform: translateY(-1px) scale(1.06);
-            box-shadow: 0 0 12px rgba(200, 200, 212, 0.3);
         }
 
         .btn-rate.selected {
@@ -2179,7 +2171,7 @@
                 padding: 16px;
             }
             .rating-buttons-grid {
-                grid-template-columns: repeat(6, minmax(0, 1fr));
+                grid-template-columns: repeat(5, minmax(0, 1fr));
             }
         }
     </style>
@@ -2629,7 +2621,7 @@
         const ESTRELLATO_THRESHOLD = DIVISIONAL_RANKS.length * POINTS_PER_RANK;
         const EXCLUSIVE_MAX_USER = 'denora17';
 
-        const TEST_RATING_VALUES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+        const TEST_RATING_VALUES = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
         const MIN_TEST_RATING = -5;
         const MAX_TEST_RATING = 5;
 
@@ -2877,13 +2869,13 @@
                 playTone({ freq: 560, endFreq: 760, duration: 0.065, type: 'sine', gainPeak: 0.045 });
             } else if (kind === 'rate-neg') {
                 playTone({ freq: 360, endFreq: 250, duration: 0.075, type: 'triangle', gainPeak: 0.04 });
-            } else if (kind === 'rate-zero') {
-                playTone({ freq: 420, endFreq: 420, duration: 0.055, type: 'sine', gainPeak: 0.032 });
             } else if (kind === 'confirm') {
-                playTone({ freq: 523.25, endFreq: 523.25, duration: 0.07, type: 'triangle', gainPeak: 0.045, delay: 0 });
-                playTone({ freq: 659.25, endFreq: 783.99, duration: 0.095, type: 'triangle', gainPeak: 0.045, delay: 0.055 });
+                playTone({ freq: 523.25, endFreq: 523.25, duration: 0.065, type: 'sine', gainPeak: 0.042, delay: 0 });
+                playTone({ freq: 783.99, endFreq: 783.99, duration: 0.07, type: 'sine', gainPeak: 0.042, delay: 0.055 });
+                playTone({ freq: 1046.5, endFreq: 1046.5, duration: 0.11, type: 'sine', gainPeak: 0.046, delay: 0.11 });
             } else if (kind === 'danger') {
-                playTone({ freq: 310, endFreq: 195, duration: 0.09, type: 'sawtooth', gainPeak: 0.025 });
+                playTone({ freq: 329.63, endFreq: 261.63, duration: 0.065, type: 'sine', gainPeak: 0.036, delay: 0 });
+                playTone({ freq: 246.94, endFreq: 196.0, duration: 0.085, type: 'sine', gainPeak: 0.036, delay: 0.065 });
             } else {
                 playTone({ freq: 490, endFreq: 610, duration: 0.055, type: 'sine', gainPeak: 0.035 });
             }
@@ -2896,7 +2888,6 @@
                 const val = Number(btn.dataset.rating);
                 if (val > 0) playUiClickSound('rate-pos');
                 else if (val < 0) playUiClickSound('rate-neg');
-                else playUiClickSound('rate-zero');
             } else if (btn.classList.contains('btn-seen') || btn.classList.contains('btn-submit')) {
                 playUiClickSound('confirm');
             } else if (btn.classList.contains('btn-logout') || btn.classList.contains('btn-remove-my-video') || btn.classList.contains('btn-manage-del') || btn.classList.contains('btn-clear-seen')) {
@@ -3383,6 +3374,7 @@
             document.getElementById('confirm-modal-detail').textContent = detail || '';
             pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
             document.getElementById('btn-confirm-action').onclick = async () => {
+                playUiClickSound('confirm');
                 const cb = pendingConfirmCallback;
                 closeConfirmModal();
                 if (cb) await cb();
@@ -3391,6 +3383,7 @@
         }
 
         function closeConfirmModal() {
+            playUiClickSound('danger');
             document.getElementById('leaderboard-confirm-modal')?.classList.remove('open');
             pendingConfirmCallback = null;
         }
@@ -3402,6 +3395,7 @@
         }
 
         function closeLeaderboardManageModal() {
+            playUiClickSound('danger');
             document.getElementById('leaderboard-manage-modal')?.classList.remove('open');
         }
 
@@ -4213,6 +4207,7 @@
         }
 
         function closeAdminAuthModal() {
+            playUiClickSound('danger');
             document.getElementById('admin-auth-modal').classList.remove('open');
             document.getElementById('auth-error').textContent = '';
         }
@@ -4860,7 +4855,7 @@
         function selectVideoRating(videoId, rating) {
             if (!isAdminAuthenticated()) return;
             const parsed = Math.round(Number(rating));
-            if (!Number.isFinite(parsed) || parsed < MIN_TEST_RATING || parsed > MAX_TEST_RATING) return;
+            if (!Number.isFinite(parsed) || parsed === 0 || parsed < MIN_TEST_RATING || parsed > MAX_TEST_RATING) return;
             if (selectedRatingByVideoId.has(videoId) && selectedRatingByVideoId.get(videoId) === parsed) {
                 selectedRatingByVideoId.delete(videoId);
             } else {
@@ -4873,7 +4868,7 @@
             unlockAudioContext();
             const hasRating = selectedRatingByVideoId.has(id);
             const pickedRating = hasRating ? Math.round(Number(selectedRatingByVideoId.get(id))) : null;
-            const validRating = hasRating && Number.isFinite(pickedRating) && pickedRating >= MIN_TEST_RATING && pickedRating <= MAX_TEST_RATING;
+            const validRating = hasRating && Number.isFinite(pickedRating) && pickedRating !== 0 && pickedRating >= MIN_TEST_RATING && pickedRating <= MAX_TEST_RATING;
             selectedRatingByVideoId.delete(id);
 
             const target = videos.find(v => v.id === id);
@@ -4920,7 +4915,7 @@
 
             const ratingButtonsHtml = TEST_RATING_VALUES
                 .map(n => {
-                    const extraClass = n < 0 ? 'neg-score' : n === 0 ? 'zero-score' : n >= 4 ? 'high-score' : '';
+                    const extraClass = n < 0 ? 'neg-score' : n >= 4 ? 'high-score' : '';
                     const label = n > 0 ? `+${n}` : `${n}`;
                     return `<button type="button" class="btn-rate ${extraClass}" data-rating="${n}" onclick="selectVideoRating('${v.id}', ${n})">${label}</button>`;
                 })
@@ -4936,9 +4931,9 @@
                 <div class="player-container" onclick="unlockAudioContext()">
                     <video crossorigin="anonymous" data-src="${src}" controls playsinline preload="metadata"></video>
                 </div>
-                <div class="rating-bar-box" aria-label="Puntuar video del -5 al +5">
+                <div class="rating-bar-box" aria-label="Puntuar video del -5 al +5 sin cero">
                     <div class="rating-bar-top">
-                        <span>⚡ Calificar (-5 a +5) para <strong>@${v.user}</strong></span>
+                        <span>⚡ Calificar (-5 a +5, sin 0) para <strong>@${v.user}</strong></span>
                         <span class="rating-selection-pill">Sin puntuación</span>
                     </div>
                     <div class="rating-buttons-grid">${ratingButtonsHtml}</div>
