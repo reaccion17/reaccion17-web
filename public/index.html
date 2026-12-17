@@ -353,13 +353,14 @@
 
         .view-section {
             width: 100%;
-            max-width: 860px;
+            max-width: 660px;
             flex: 1;
             display: none;
-            overflow: hidden;
+            overflow-y: auto;
             position: relative;
             z-index: 5;
             min-height: 0;
+            padding-bottom: 12px;
         }
 
         .view-section.active {
@@ -373,8 +374,15 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        #view-admin.active {
+            max-width: 860px;
+            overflow: hidden;
+            padding-bottom: 0;
+        }
+
         #view-admin-panel.active,
         #view-rank-level.active {
+            max-width: 860px;
             overflow-y: auto;
             padding-bottom: 16px;
         }
@@ -392,6 +400,11 @@
             display: flex;
             flex-direction: column;
             gap: 18px;
+        }
+
+        .mobile-rank-back-row {
+            display: flex;
+            gap: 10px;
         }
 
         .admin-menu-wrap {
@@ -498,7 +511,7 @@
             max-width: 500px;
             margin: 0 auto;
             background: var(--bg-card);
-            padding: 24px;
+            padding: 22px;
             border-radius: 16px;
             border: 1px solid var(--border);
             box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
@@ -510,14 +523,14 @@
 
         .maintenance-banner {
             display: none;
-            margin-bottom: 16px;
-            padding: 12px 14px;
+            margin-bottom: 14px;
+            padding: 11px 14px;
             border-radius: 12px;
             background: rgba(255, 179, 71, 0.12);
             border: 1px solid rgba(255, 179, 71, 0.48);
             color: #ffd99b;
-            font-size: 0.85rem;
-            line-height: 1.4;
+            font-size: 0.84rem;
+            line-height: 1.38;
         }
 
         .maintenance-banner.active {
@@ -526,25 +539,25 @@
 
         .maintenance-banner strong {
             display: block;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #ffcf86;
-            margin-bottom: 3px;
+            margin-bottom: 2px;
         }
 
         .rank-hype-panel {
             position: fixed;
             left: 20px;
             top: 76px;
-            width: 356px;
+            width: 340px;
             background:
                 radial-gradient(circle at 85% 15%, rgba(145, 70, 255, 0.26), transparent 55%),
                 linear-gradient(155deg, rgba(24, 24, 29, 0.97) 0%, rgba(36, 20, 64, 0.95) 100%);
             border: 1px solid rgba(145, 70, 255, 0.42);
             border-radius: 20px;
-            padding: 22px 22px 20px;
+            padding: 20px;
             display: none;
             flex-direction: column;
-            gap: 16px;
+            gap: 14px;
             z-index: 15;
         }
 
@@ -582,10 +595,10 @@
             background: rgba(13, 13, 17, 0.76);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 16px;
-            padding: 18px 16px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
         }
 
         .rank-player-label {
@@ -594,11 +607,11 @@
             text-transform: uppercase;
             letter-spacing: 0.09em;
             color: var(--text-muted);
-            margin-bottom: 4px;
+            margin-bottom: 3px;
         }
 
         .rank-player-name {
-            font-size: 1.48rem;
+            font-size: 1.42rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: #ffffff;
@@ -622,7 +635,7 @@
             width: 68px;
             height: 68px;
             border-radius: 16px;
-            background: #0c0c10;
+            background: linear-gradient(145deg, rgba(145, 70, 255, 0.18), #0c0c10);
             border: 1px solid rgba(182, 128, 255, 0.45);
             display: flex;
             align-items: center;
@@ -637,6 +650,21 @@
             height: 100%;
             object-fit: contain;
             display: block;
+        }
+
+        .rank-emblem-fallback {
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(145, 70, 255, 0.22);
+            color: #f3e8ff;
+            font-weight: 800;
+            line-height: 1.05;
+            text-align: center;
         }
 
         .rank-status-meta {
@@ -703,7 +731,7 @@
             width: 330px;
             height: calc((100vh - 48px) * 0.36);
             background: rgba(24, 24, 27, 0.96);
-            border: 1px solid rgba(145, 70, 255, 0.30);
+            border: 1px solid rgba(145, 70, 255, 0.34);
             border-radius: 16px;
             padding: 12px 14px;
             display: none;
@@ -711,6 +739,7 @@
             gap: 8px;
             overflow-y: auto;
             z-index: 15;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
         }
 
         .user-queue-panel.visible-in-chat {
@@ -881,6 +910,7 @@
             gap: 8px;
             overflow-y: auto;
             z-index: 15;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
         }
 
         .leaderboard-panel.visible-in-feed {
@@ -952,15 +982,25 @@
             flex-shrink: 0;
         }
 
-        .leaderboard-emblem-thumb {
+        .leaderboard-emblem-slot {
             width: 34px;
             height: 34px;
             border-radius: 8px;
             background: #0b0b0e;
             border: 1px solid rgba(182, 128, 255, 0.28);
-            object-fit: contain;
-            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        .leaderboard-emblem-thumb {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
         }
 
         .leaderboard-user-wrap {
@@ -1286,7 +1326,7 @@
         }
 
         .form-group {
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         label {
@@ -1331,12 +1371,12 @@
             border: 1.5px dashed rgba(145, 70, 255, 0.48);
             border-radius: 14px;
             background: radial-gradient(circle at 50% 0%, rgba(145, 70, 255, 0.10), rgba(14, 14, 16, 0.95) 65%);
-            padding: 18px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             transition: border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth);
         }
 
@@ -1354,19 +1394,19 @@
             text-align: center;
             gap: 10px;
             width: 100%;
-            padding: 12px 6px;
+            padding: 8px 6px;
         }
 
         .upload-icon-circle {
-            width: 56px;
-            height: 56px;
+            width: 52px;
+            height: 52px;
             border-radius: 16px;
             background: rgba(145, 70, 255, 0.16);
             border: 1px solid rgba(182, 128, 255, 0.35);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.65rem;
+            font-size: 1.55rem;
         }
 
         .file-picker-btn-lg {
@@ -1376,7 +1416,7 @@
             gap: 8px;
             width: 100%;
             max-width: 280px;
-            padding: 13px 20px;
+            padding: 12px 20px;
             border-radius: 10px;
             background: linear-gradient(135deg, var(--accent) 0%, #6d28d9 100%);
             color: #ffffff;
@@ -1416,7 +1456,7 @@
         .local-preview-frame-box {
             position: relative;
             width: 100%;
-            height: 220px;
+            height: 200px;
             border-radius: 10px;
             overflow: hidden;
             background: #08080a;
@@ -1528,12 +1568,12 @@
 
         .btn-submit {
             width: 100%;
-            padding: 13px;
+            padding: 12px;
             background: var(--accent);
             color: white;
             border: none;
             border-radius: 10px;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 700;
             cursor: pointer;
         }
@@ -1548,9 +1588,9 @@
         }
 
         .status-msg {
-            margin-top: 12px;
+            margin-top: 10px;
             text-align: center;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             color: #00f593;
         }
 
@@ -1800,7 +1840,27 @@
             font-size: 0.86rem;
         }
 
-        @media (max-width: 1250px) {
+        @media (max-width: 1420px) {
+            .rank-hype-panel.visible-in-chat {
+                width: 280px;
+                left: 14px;
+                padding: 16px;
+            }
+            .user-queue-panel.visible-in-chat,
+            .leaderboard-panel.visible-in-chat,
+            .leaderboard-panel.visible-in-feed,
+            .feed-cooldown-panel.visible-in-feed,
+            .feed-volume-panel.visible-in-feed,
+            .feed-users-panel.visible-in-feed {
+                width: 285px;
+                right: 14px;
+            }
+            .view-section {
+                max-width: 520px;
+            }
+        }
+
+        @media (max-width: 1120px) {
             .rank-hype-panel.visible-in-chat { display: none; }
             .mobile-rank-trigger-wrap.show-on-mobile { display: block; }
             .user-queue-panel.visible-in-chat,
@@ -1830,7 +1890,7 @@
                 min-height: 100vh;
                 overflow-y: auto;
             }
-            .view-section.active { overflow: visible; }
+            .view-section.active { overflow: visible; max-width: 660px; }
         }
     </style>
 </head>
@@ -1909,7 +1969,7 @@
         <div class="chat-center-wrap">
             <div id="chat-upload-card" class="card">
                 <h2 style="margin-bottom: 6px;">Enviar videos a la reaccion</h2>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px;">
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
                     ¡Súbelo aquí para que entre a las reacciones! Queda en la cola hasta que se vea.
                 </p>
 
@@ -1980,7 +2040,7 @@
                 <div class="rank-divider"></div>
 
                 <div class="rank-status-row">
-                    <div class="rank-emblem-slot">
+                    <div id="mobile-rank-emblem-slot" class="rank-emblem-slot">
                         <img id="mobile-rank-emblem-img" src="/ranks/casualinI.png" alt="Emblema de rango" class="rank-emblem-img">
                     </div>
                     <div class="rank-status-meta">
@@ -1992,7 +2052,7 @@
                 <div class="rank-progress-wrap">
                     <div class="rank-progress-labels">
                         <span id="mobile-rank-progress-label">0 / 100 PTS</span>
-                        <span id="mobile-rank-next-label">Sig.: Div. II</span>
+                        <span id="mobile-rank-next-label">Sig.: Casualin II</span>
                     </div>
                     <div class="rank-progress-track">
                         <div id="mobile-rank-progress-fill" class="rank-progress-fill"></div>
@@ -2011,7 +2071,7 @@
         </div>
     </div>
 
-    <aside id="rank-hype-panel" class="rank-hype-panel visible-in-chat" aria-label="Sistema de rangos">
+    <aside id="rank-hype-panel" class="rank-hype-panel" aria-label="Sistema de rangos">
         <div class="rank-hype-top">
             <span class="rank-hype-eyebrow">RANK LEVELS</span>
             <span id="rank-points-pill" class="rank-points-pill">0 PTS</span>
@@ -2026,7 +2086,7 @@
             <div class="rank-divider"></div>
 
             <div class="rank-status-row">
-                <div class="rank-emblem-slot">
+                <div id="rank-emblem-slot" class="rank-emblem-slot">
                     <img id="rank-emblem-img" src="/ranks/casualinI.png" alt="Emblema de rango" class="rank-emblem-img">
                 </div>
                 <div class="rank-status-meta">
@@ -2038,7 +2098,7 @@
             <div class="rank-progress-wrap">
                 <div class="rank-progress-labels">
                     <span id="rank-progress-label">0 / 100 PTS</span>
-                    <span id="rank-next-label">Sig.: Div. II</span>
+                    <span id="rank-next-label">Sig.: Casualin II</span>
                 </div>
                 <div class="rank-progress-track">
                     <div id="rank-progress-fill" class="rank-progress-fill"></div>
@@ -2051,7 +2111,7 @@
         </p>
     </aside>
 
-    <aside id="user-queue-panel" class="user-queue-panel visible-in-chat" aria-label="Tus videos enviados">
+    <aside id="user-queue-panel" class="user-queue-panel" aria-label="Tus videos enviados">
         <div class="user-queue-header">
             <div>
                 <h3>📋 Tus videos</h3>
@@ -2109,7 +2169,7 @@
         </div>
     </aside>
 
-    <aside id="leaderboard-panel" class="leaderboard-panel visible-in-chat" aria-label="Leaderboard de participantes">
+    <aside id="leaderboard-panel" class="leaderboard-panel" aria-label="Leaderboard de participantes">
         <div class="leaderboard-header">
             <h3>🏆 Leaderboard</h3>
             <span id="leaderboard-count-badge" class="status-pill pending">0 usuarios</span>
@@ -2312,6 +2372,68 @@
             maximo17: '/ranks/Maximo17.jpg'
         };
 
+        const ROMAN_TO_NUM = { I: '1', II: '2', III: '3' };
+
+        function buildEmblemCandidates(rankInfo) {
+            const primary = rankInfo?.emblem || '/ranks/casualinI.png';
+            const rankSlug = String(rankInfo?.rankName || 'casualin')
+                .toLowerCase()
+                .replace(/\s+/g, '');
+            const divRoman = String(rankInfo?.division || '');
+            const divLower = divRoman.toLowerCase();
+            const divNum = ROMAN_TO_NUM[divRoman] || '';
+
+            const bases = divRoman
+                ? [
+                    `${rankSlug}${divRoman}`,
+                    `${rankSlug}${divLower}`,
+                    `${rankSlug}_${divRoman}`,
+                    `${rankSlug}_${divLower}`,
+                    `${rankSlug}-${divLower}`,
+                    `${rankSlug}${divNum}`,
+                    `${rankSlug}_${divNum}`,
+                    rankSlug
+                ]
+                : [rankSlug, rankSlug.toLowerCase()];
+
+            const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+            const list = [primary];
+            bases.forEach(b => {
+                exts.forEach(ext => {
+                    list.push(`/ranks/${b}${ext}`);
+                });
+            });
+            return Array.from(new Set(list));
+        }
+
+        function renderEmblemIntoSlot(slotEl, rankInfo, compact = false) {
+            if (!slotEl) return;
+            const candidates = buildEmblemCandidates(rankInfo);
+            const fallbackCode = rankInfo?.division
+                ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
+                : String(rankInfo?.rankName || 'MAX').slice(0, 4).toUpperCase();
+
+            slotEl.innerHTML = '';
+            const img = document.createElement('img');
+            img.className = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
+            img.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+            img.title = rankInfo?.label || '';
+
+            let idx = 0;
+            const tryNext = () => {
+                if (idx >= candidates.length) {
+                    slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
+                    return;
+                }
+                const nextSrc = candidates[idx++];
+                img.src = nextSrc;
+            };
+
+            img.onerror = tryNext;
+            slotEl.appendChild(img);
+            tryNext();
+        }
+
         let authMode = 'login';
         let pendingViewAfterAuth = 'admin';
         let localPreviewObjectUrl = null;
@@ -2466,6 +2588,7 @@
             document.body.classList.remove('auth-locked');
             updateRankPreviewCard();
             renderUserVideosPanel();
+            renderLeaderboardPanel();
             syncUserPanelVisibility();
         }
 
@@ -2589,7 +2712,7 @@
 
             const nameEl = document.getElementById('rank-preview-username');
             const ptsPill = document.getElementById('rank-points-pill');
-            const imgEl = document.getElementById('rank-emblem-img');
+            const slotEl = document.getElementById('rank-emblem-slot');
             const titleEl = document.getElementById('rank-title-text');
             const divEl = document.getElementById('rank-division-text');
             const progLabel = document.getElementById('rank-progress-label');
@@ -2599,10 +2722,7 @@
 
             if (nameEl) nameEl.textContent = formatted;
             if (ptsPill) ptsPill.textContent = `${points} PTS`;
-            if (imgEl) {
-                imgEl.src = rankInfo.emblem;
-                imgEl.alt = `Emblema ${rankInfo.label}`;
-            }
+            if (slotEl) renderEmblemIntoSlot(slotEl, rankInfo, false);
             if (titleEl) titleEl.textContent = rankInfo.label;
             if (divEl) divEl.textContent = rankInfo.sublabel;
             if (progLabel) progLabel.textContent = rankInfo.progressText;
@@ -2616,7 +2736,7 @@
 
             const mNameEl = document.getElementById('mobile-rank-preview-username');
             const mPtsPill = document.getElementById('mobile-rank-points-pill');
-            const mImgEl = document.getElementById('mobile-rank-emblem-img');
+            const mSlotEl = document.getElementById('mobile-rank-emblem-slot');
             const mTitleEl = document.getElementById('mobile-rank-title-text');
             const mDivEl = document.getElementById('mobile-rank-division-text');
             const mProgLabel = document.getElementById('mobile-rank-progress-label');
@@ -2626,10 +2746,7 @@
 
             if (mNameEl) mNameEl.textContent = formatted;
             if (mPtsPill) mPtsPill.textContent = `${points} PTS`;
-            if (mImgEl) {
-                mImgEl.src = rankInfo.emblem;
-                mImgEl.alt = `Emblema ${rankInfo.label}`;
-            }
+            if (mSlotEl) renderEmblemIntoSlot(mSlotEl, rankInfo, false);
             if (mTitleEl) mTitleEl.textContent = rankInfo.label;
             if (mDivEl) mDivEl.textContent = rankInfo.sublabel;
             if (mProgLabel) mProgLabel.textContent = rankInfo.progressText;
@@ -3088,7 +3205,7 @@
                     <div class="leaderboard-row ${topClass}">
                         <div class="leaderboard-left">
                             <span class="leaderboard-rank">${rankIcon}</span>
-                            <img src="${rankInfo.emblem}" alt="${rankInfo.label}" class="leaderboard-emblem-thumb" title="${rankInfo.label}">
+                            <div class="leaderboard-emblem-slot" data-board-emblem="${entry.key}"></div>
                             <div class="leaderboard-user-wrap">
                                 <span class="leaderboard-name" title="${entry.displayName}">${entry.displayName} · ${rankInfo.label}</span>
                                 <div class="leaderboard-metrics">
@@ -3104,6 +3221,13 @@
                     </div>
                 `;
             }).join('');
+
+            sorted.forEach(entry => {
+                const score = clampPoints(entry.totalScore);
+                const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
+                const slot = listEl.querySelector(`[data-board-emblem="${entry.key}"]`);
+                renderEmblemIntoSlot(slot, rankInfo, true);
+            });
         }
 
         leaderboard = sortLeaderboardItems(loadLocalLeaderboard());
@@ -3783,13 +3907,17 @@
         function syncUserPanelVisibility() {
             const panel = document.getElementById('user-queue-panel');
             const rankPanel = document.getElementById('rank-hype-panel');
+            const boardPanel = document.getElementById('leaderboard-panel');
             const mobileRankWrap = document.getElementById('mobile-rank-trigger-wrap');
             const mobileRankBtn = document.getElementById('btn-mobile-rank-level');
             const chatActive = document.getElementById('view-chat').classList.contains('active');
+            const adminActive = document.getElementById('view-admin').classList.contains('active');
             const rankViewActive = document.getElementById('view-rank-level').classList.contains('active');
 
             panel?.classList.toggle('visible-in-chat', Boolean(chatActive));
             rankPanel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            boardPanel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            boardPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
             mobileRankWrap?.classList.toggle('show-on-mobile', Boolean(chatActive || rankViewActive));
             mobileRankBtn?.classList.toggle('active', Boolean(rankViewActive));
             updateRankPreviewCard();
@@ -3842,6 +3970,7 @@
             } else {
                 applyMaintenanceUIState();
                 renderUserVideosPanel();
+                renderLeaderboardPanel();
                 updateSideNavVisibility();
                 unloadAllFeedVideos();
             }
