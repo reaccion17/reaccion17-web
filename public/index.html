@@ -221,6 +221,7 @@
             width: 100%;
             max-width: 660px;
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             background: linear-gradient(135deg, rgba(24, 24, 27, 0.94) 0%, rgba(43, 22, 77, 0.88) 100%);
@@ -1863,6 +1864,8 @@
         @media (max-width: 1120px) {
             .rank-hype-panel.visible-in-chat { display: none; }
             .mobile-rank-trigger-wrap.show-on-mobile { display: block; }
+            body.rank-view-open .mobile-rank-trigger-wrap { display: none !important; }
+
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-feed,
             .leaderboard-panel.visible-in-chat,
@@ -1889,8 +1892,50 @@
                 height: auto;
                 min-height: 100vh;
                 overflow-y: auto;
+                overflow-x: clip;
+                padding: 10px 12px 24px 12px;
             }
-            .view-section.active { overflow: visible; max-width: 660px; }
+            .view-section.active {
+                overflow: visible;
+                max-width: 480px;
+            }
+            .navbar {
+                flex-wrap: wrap;
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .brand-group {
+                flex: 1 1 auto;
+                gap: 8px;
+            }
+            .navbar h1 {
+                font-size: 0.98rem;
+            }
+            .queue-pill {
+                font-size: 0.72rem;
+                padding: 2px 8px;
+            }
+            .nav-buttons {
+                width: 100%;
+                justify-content: space-between;
+                gap: 6px;
+                flex-wrap: nowrap;
+            }
+            .session-user-chip {
+                max-width: 105px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                padding: 5px 8px;
+                font-size: 0.74rem;
+            }
+            .nav-buttons button {
+                padding: 6px 9px;
+                font-size: 0.78rem;
+                white-space: nowrap;
+            }
+            .card {
+                padding: 16px;
+            }
         }
     </style>
 </head>
@@ -4059,6 +4104,7 @@
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
             document.getElementById(`view-${view}`).classList.add('active');
+            document.body.classList.toggle('rank-view-open', view === 'rank-level');
             document.getElementById('btn-admin-panel')?.classList.toggle('active', view === 'admin-panel');
 
             if (view === 'chat' || view === 'rank-level') document.getElementById('btn-chat')?.classList.add('active');
