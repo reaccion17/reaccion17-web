@@ -2428,9 +2428,9 @@
             veteranoI: '/ranks/veteranoI.png',
             veteranoII: '/ranks/veteranoII.png',
             veteranoIII: '/ranks/veteranoIII.png',
-            clipmasterI: '/ranks/clipmasterI.png',
-            clipmasterII: '/ranks/clipmasterII.png',
-            clipmasterIII: '/ranks/clipmasterIII.png',
+            clipmaestroI: '/ranks/clipmaestroI.png',
+            clipmaestroII: '/ranks/clipmaestroII.png',
+            clipmaestroIII: '/ranks/clipmaestroIII.png',
             estrellato: '/ranks/estrellato.png',
             maximo17: '/ranks/Maximo17.png'
         };
@@ -2459,13 +2459,19 @@
                 return Array.from(new Set(maxCandidates));
             }
 
-            if (rankSlug === 'clipmaster' && divRoman) {
-                return Array.from(new Set([
-                    `/ranks/clipmaster${divRoman}.png`,
-                    `/ranks/clipmaster${divRoman}.jpg`,
-                    `/ranks/clipmaster${divLower}.png`,
-                    `/ranks/clipmaster${divLower}.jpg`
-                ]));
+            if ((rankSlug === 'clipmaestro' || rankSlug === 'clipmaster') && divRoman) {
+                const list = [];
+                if (rankInfo?.emblem) list.push(rankInfo.emblem);
+                const prefixes = ['clipmaestro', 'clipmaster'];
+                const suffixes = [divRoman, divLower, `_${divRoman}`, `_${divLower}`, `-${divLower}`, divNum].filter(Boolean);
+                prefixes.forEach(prefix => {
+                    suffixes.forEach(suf => {
+                        ['.png', '.jpg'].forEach(ext => {
+                            list.push(`/ranks/${prefix}${suf}${ext}`);
+                        });
+                    });
+                });
+                return Array.from(new Set(list));
             }
 
             if (rankSlug === 'estrellato') {
