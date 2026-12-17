@@ -2408,14 +2408,33 @@
 
         function renderEmblemIntoSlot(slotEl, rankInfo, compact = false) {
             if (!slotEl) return;
+            const imgClass = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
             const candidates = buildEmblemCandidates(rankInfo);
             const fallbackCode = rankInfo?.division
                 ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
                 : String(rankInfo?.rankName || 'MAX').slice(0, 4).toUpperCase();
 
+            const existingImg = slotEl.querySelector(`img.${imgClass}`);
+            if (
+                existingImg &&
+                existingImg.complete &&
+                existingImg.naturalWidth > 0 &&
+                candidates.includes(new URL(existingImg.src, window.location.origin).pathname)
+            ) {
+                existingImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                existingImg.title = rankInfo?.label || '';
+                return;
+            }
+
+            if (slotEl.dataset.emblemKey === `${rankInfo?.label || ''}|${compact}` && existingImg) {
+                return;
+            }
+
+            slotEl.dataset.emblemKey = `${rankInfo?.label || ''}|${compact}`;
             slotEl.innerHTML = '';
+
             const img = document.createElement('img');
-            img.className = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
+            img.className = imgClass;
             img.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
             img.title = rankInfo?.label || '';
 
@@ -2425,8 +2444,7 @@
                     slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
                     return;
                 }
-                const nextSrc = candidates[idx++];
-                img.src = nextSrc;
+                img.src = candidates[idx++];
             };
 
             img.onerror = tryNext;
@@ -4421,6 +4439,7 @@
                     applyMaintenanceUIState();
                 }
 
+                const prevBoardSig = JSON.stringify(leaderboard.map(x => [x.key, x.totalScore, x.submissionsCount, x.ratingsCount]));
                 if (Array.isArray(data?.leaderboard)) {
                     hasServerLeaderboardSync = true;
                     leaderboard = sortLeaderboardItems(data.leaderboard, true);
@@ -4428,9 +4447,13 @@
                 } else {
                     leaderboard = sortLeaderboardItems(leaderboard, hasServerLeaderboardSync);
                 }
+                const nextBoardSig = JSON.stringify(leaderboard.map(x => [x.key, x.totalScore, x.submissionsCount, x.ratingsCount]));
 
                 updateQueueCounterUI();
-                renderUserVideosPanel();
+                if (prevSignature !== nextSignature || prevBoardSig !== nextBoardSig) {
+                    renderUserVideosPanel();
+                    renderLeaderboardPanel();
+                }
                 renderFeedUsersPanel();
 
                 if (document.getElementById('view-admin').classList.contains('active')) {
