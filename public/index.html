@@ -2404,17 +2404,17 @@
             platinoI: '/ranks/platinoI.png',
             platinoII: '/ranks/platinoII.png',
             platinoIII: '/ranks/platinoIII.png',
-            diamanteI: '/ranks/diamanteI.jpg',
-            diamanteII: '/ranks/diamanteII.jpg',
-            diamanteIII: '/ranks/diamanteIII.jpg',
+            diamanteI: '/ranks/diamanteI.png',
+            diamanteII: '/ranks/diamanteII.png',
+            diamanteIII: '/ranks/diamanteIII.png',
             veteranoI: '/ranks/veteranoI.png',
             veteranoII: '/ranks/veteranoII.png',
             veteranoIII: '/ranks/veteranoIII.png',
             clipmasterI: '/ranks/clipmasterI.png',
-            clipmasterII: '/ranks/clipmasterII.jpg',
-            clipmasterIII: '/ranks/clipmasterIII.jpg',
-            estrellato: '/ranks/estrellato.jpg',
-            maximo17: '/ranks/Maximo17.jpg'
+            clipmasterII: '/ranks/clipmasterII.png',
+            clipmasterIII: '/ranks/clipmasterIII.png',
+            estrellato: '/ranks/estrellato.png',
+            maximo17: '/ranks/Maximo17.png'
         };
 
         const ROMAN_TO_NUM = { I: '1', II: '2', III: '3' };
@@ -2427,7 +2427,7 @@
             const divRoman = String(rankInfo?.division || '');
             const divLower = divRoman.toLowerCase();
             const divNum = ROMAN_TO_NUM[divRoman] || '';
-            const exts = ['.jpg', '.png', '.jpeg', '.webp'];
+            const exts = ['.png', '.jpg', '.jpeg', '.webp'];
 
             if (isMaximo17) {
                 const maxCandidates = [];
@@ -2439,6 +2439,24 @@
                     maxCandidates.push(`/maximo17${ext}`);
                 });
                 return Array.from(new Set(maxCandidates));
+            }
+
+            if (rankSlug === 'clipmaster' && divRoman) {
+                return Array.from(new Set([
+                    `/ranks/clipmaster${divRoman}.png`,
+                    `/ranks/clipmaster${divRoman}.jpg`,
+                    `/ranks/clipmaster${divLower}.png`,
+                    `/ranks/clipmaster${divLower}.jpg`
+                ]));
+            }
+
+            if (rankSlug === 'estrellato') {
+                return Array.from(new Set([
+                    '/ranks/estrellato.png',
+                    '/ranks/estrellato.jpg',
+                    '/ranks/Estrellato.png',
+                    '/ranks/Estrellato.jpg'
+                ]));
             }
 
             const primary = rankInfo?.emblem || '/ranks/casualinI.png';
@@ -2504,7 +2522,7 @@
                     slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
                     return;
                 }
-                img.src = `${candidates[idx++]}?v=max17`;
+                img.src = `${candidates[idx++]}?v=png_fix_2`;
             };
 
             img.onerror = tryNext;
