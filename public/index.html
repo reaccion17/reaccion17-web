@@ -2051,7 +2051,7 @@
 
                 <div class="rank-progress-wrap">
                     <div class="rank-progress-labels">
-                        <span id="mobile-rank-progress-label">0 / 100 PTS</span>
+                        <span id="mobile-rank-progress-label">0 / 50 PTS</span>
                         <span id="mobile-rank-next-label">Sig.: Casualin II</span>
                     </div>
                     <div class="rank-progress-track">
@@ -2061,7 +2061,7 @@
             </div>
 
             <p id="mobile-rank-footer-text" class="rank-hype-footer">
-                Cada 100 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.
+                Cada 50 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.
             </p>
 
             <div class="mobile-rank-back-row">
@@ -2097,7 +2097,7 @@
 
             <div class="rank-progress-wrap">
                 <div class="rank-progress-labels">
-                    <span id="rank-progress-label">0 / 100 PTS</span>
+                    <span id="rank-progress-label">0 / 50 PTS</span>
                     <span id="rank-next-label">Sig.: Casualin II</span>
                 </div>
                 <div class="rank-progress-track">
@@ -2107,7 +2107,7 @@
         </div>
 
         <p id="rank-footer-text" class="rank-hype-footer">
-            Cada 100 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.
+            Cada 50 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.
         </p>
     </aside>
 
@@ -2334,7 +2334,7 @@
             'Clip Maestro'
         ];
         const ROMAN_DIVISIONS = ['I', 'II', 'III'];
-        const POINTS_PER_DIVISION = 100;
+        const POINTS_PER_DIVISION = 50;
         const POINTS_PER_RANK = POINTS_PER_DIVISION * ROMAN_DIVISIONS.length;
         const ESTRELLATO_THRESHOLD = DIVISIONAL_RANKS.length * POINTS_PER_RANK;
         const EXCLUSIVE_MAX_USER = 'denora17';
@@ -2548,6 +2548,11 @@
                 nextLabel = 'Sig.: Estrellato';
             }
 
+            const progressPct = Math.max(
+                0,
+                Math.min(100, (pointsInsideDiv / POINTS_PER_DIVISION) * 100)
+            );
+
             return {
                 key,
                 rankName,
@@ -2558,7 +2563,7 @@
                 isExclusive: false,
                 isMaxRank: false,
                 points,
-                progressPct: Math.max(0, Math.min(100, pointsInsideDiv)),
+                progressPct,
                 progressText: `${pointsInsideDiv} / ${POINTS_PER_DIVISION} PTS`,
                 nextLabel
             };
@@ -2773,7 +2778,7 @@
             if (footerEl) {
                 footerEl.textContent = rankInfo.isExclusive
                     ? 'Emblema exclusivo de Denora17. No se obtiene por puntos.'
-                    : 'Cada 100 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.';
+                    : 'Cada 50 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.';
             }
 
             const mNameEl = document.getElementById('mobile-rank-preview-username');
@@ -2797,7 +2802,7 @@
             if (mFooterEl) {
                 mFooterEl.textContent = rankInfo.isExclusive
                     ? 'Emblema exclusivo de Denora17. No se obtiene por puntos.'
-                    : 'Cada 100 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.';
+                    : 'Cada 50 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.';
             }
         }
 

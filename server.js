@@ -35,7 +35,7 @@ const DIVISIONAL_RANKS = [
   'Clip Maestro'
 ];
 const ROMAN_DIVISIONS = ['I', 'II', 'III'];
-const POINTS_PER_DIVISION = 100;
+const POINTS_PER_DIVISION = 50;
 const POINTS_PER_RANK = POINTS_PER_DIVISION * ROMAN_DIVISIONS.length;
 const ESTRELLATO_THRESHOLD = DIVISIONAL_RANKS.length * POINTS_PER_RANK;
 const EXCLUSIVE_MAX_USER = 'denora17';
@@ -440,15 +440,26 @@ function buildStatePayload() {
   };
 }
 
-function saveState(syncCloud = true) {
+function writeLocalStateAtomic() {
+  const payload = {
+    ...buildStatePayload(),
+    users: state.users
+  };
+  const tempFile = `${DATA_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tempFile, JSON.stringify(payload, null, 2));
+  fs.renameSync(tempFile, DATA_FILE);
+}
+
+async function saveState(syncCloud = true) {
   try {
-    const payload = {
-      ...buildStatePayload(),
-      users: state.users
-    };
-    fs.writeFileSync(DATA_FILE, JSON.stringify(payload, null, 2));
+    sortLeaderboard();
+    writeLocalStateAtomic();
+
     if (syncCloud && isSupabaseEnabled()) {
-      saveJsonToSupabase(SUPABASE_STATE_PATH, buildStatePayload()).catch(() => {});
+      const ok = await saveJsonToSupabase(SUPABASE_STATE_PATH, buildStatePayload());
+      if (!ok) {
+        console.warn('[saveState] No se pudo sincronizar state.json con Supabase; se conservó en disco local.');
+      }
     }
   } catch (err) {
     console.error('Error guardando estado:', err);
@@ -461,10 +472,10 @@ async function syncStateFromSupabase() {
   const cloudState = await fetchJsonFromSupabase(SUPABASE_STATE_PATH);
   if (cloudState && typeof cloudState === 'object') {
     const parsed = normalizeStateObject(cloudState);
-    if (parsed.leaderboard.length > 0 || state.leaderboard.length === 0) {
+    if (parsed.leaderboard.length > 0) {
       state.leaderboard = parsed.leaderboard;
     }
-    if (parsed.ratingHistory.length > 0 || state.ratingHistory.length === 0) {
+    if (parsed.ratingHistory.length > 0) {
       state.ratingHistory = parsed.ratingHistory;
     }
     if (parsed.items.length > 0 || state.items.length === 0) {
@@ -480,7 +491,10 @@ async function syncStateFromSupabase() {
       state.maintenance = parsed.maintenance;
     }
     sortLeaderboard();
-    saveState(false);
+    await saveState(false);
+    if (parsed.leaderboard.length === 0 && state.leaderboard.length > 0) {
+      await saveJsonToSupabase(SUPABASE_STATE_PATH, buildStatePayload());
+    }
   } else if (
     state.leaderboard.length > 0 ||
     state.ratingHistory.length > 0 ||
@@ -494,7 +508,7 @@ async function syncStateFromSupabase() {
     const parsedUsers = parseUsersFromRaw(cloudUsers);
     if (parsedUsers.length > 0) {
       state.users = parsedUsers;
-      saveState(false);
+      await saveState(false);
     } else if (state.users.length > 0) {
       await saveJsonToSupabase(SUPABASE_USERS_PATH, state.users);
     }
@@ -626,7 +640,7 @@ app.post('/api/auth/register', async (req, res) => {
   };
 
   state.users.push(newUser);
-  saveState(false);
+  await saveState(false);
   await saveJsonToSupabase(SUPABASE_USERS_PATH, state.users);
 
   return res.status(201).json({
@@ -649,7 +663,7 @@ app.post('/api/auth/login', async (req, res) => {
   const latestUsers = latestUsersRaw ? parseUsersFromRaw(latestUsersRaw) : null;
   if (Array.isArray(latestUsers) && latestUsers.length > 0) {
     state.users = latestUsers;
-    saveState(false);
+    await saveState(false);
   }
 
   const found = state.users.find(u => u.key === key);
@@ -667,14 +681,14 @@ app.get('/api/settings/maintenance', (req, res) => {
   res.json(state.maintenance);
 });
 
-app.put('/api/settings/maintenance', (req, res) => {
+app.put('/api/settings/maintenance', async (req, res) => {
   const enabled = Boolean(req.body?.enabled);
   const customMsg = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
   state.maintenance = {
     enabled,
     message: customMsg || DEFAULT_MAINTENANCE_MESSAGE
   };
-  saveState();
+  await saveState();
   res.json(state.maintenance);
 });
 
@@ -682,14 +696,14 @@ app.get('/api/settings/cooldown', (req, res) => {
   res.json(state.cooldown);
 });
 
-app.put('/api/settings/cooldown', (req, res) => {
+app.put('/api/settings/cooldown', async (req, res) => {
   const enabled = Boolean(req.body?.enabled);
   const mins = Number(req.body?.minutes);
   state.cooldown = {
     enabled,
     minutes: Number.isFinite(mins) && mins > 0 ? Math.min(10080, Math.round(mins)) : 120
   };
-  saveState();
+  await saveState();
   res.json(state.cooldown);
 });
 
@@ -705,7 +719,7 @@ app.get('/api/queue', (req, res) => {
   });
 });
 
-app.post('/api/queue', upload.single('file'), (req, res) => {
+app.post('/api/queue', upload.single('file'), async (req, res) => {
   if (state.maintenance.enabled) {
     if (req.file?.path && fs.existsSync(req.file.path)) {
       fs.unlink(req.file.path, () => {});
@@ -760,7 +774,7 @@ app.post('/api/queue', upload.single('file'), (req, res) => {
     state.lastUploadByUser[userKey] = Date.now();
   }
   upsertLeaderboardSubmission(user);
-  saveState();
+  await saveState();
 
   res.status(201).json({
     ...newItem,
@@ -780,7 +794,7 @@ app.get('/api/queue/:id/stream', (req, res) => {
   res.sendFile(filePath);
 });
 
-app.post('/api/queue/:id/rate', (req, res) => {
+app.post('/api/queue/:id/rate', async (req, res) => {
   const rating = Number(req.body?.rating);
   const idx = state.items.findIndex(v => v.id === req.params.id);
   const itemUser = idx !== -1 ? state.items[idx].user : req.body?.user;
@@ -814,11 +828,11 @@ app.post('/api/queue/:id/rate', (req, res) => {
     }
   }
 
-  saveState();
+  await saveState();
   res.json({ leaderboard: state.leaderboard });
 });
 
-app.delete('/api/queue/:id', (req, res) => {
+app.delete('/api/queue/:id', async (req, res) => {
   const idx = state.items.findIndex(v => v.id === req.params.id);
   if (idx === -1) {
     return res.json({ ok: true, leaderboard: state.leaderboard });
@@ -844,11 +858,11 @@ app.delete('/api/queue/:id', (req, res) => {
     decrementLeaderboardSubmission(removed.user);
   }
 
-  saveState();
+  await saveState();
   res.json({ ok: true, leaderboard: state.leaderboard });
 });
 
-app.post('/api/leaderboard/videos/remove', (req, res) => {
+app.post('/api/leaderboard/videos/remove', async (req, res) => {
   const key = normalizeUser(req.body?.key || req.body?.user);
   const amount = Math.max(1, Number(req.body?.amount) || 1);
   if (key) {
@@ -865,19 +879,19 @@ app.post('/api/leaderboard/videos/remove', (req, res) => {
         return subs > 0 || score > 0 || count > 0;
       });
     sortLeaderboard();
-    saveState();
+    await saveState();
   }
   res.json({ leaderboard: state.leaderboard });
 });
 
-app.post('/api/leaderboard/remove', (req, res) => {
+app.post('/api/leaderboard/remove', async (req, res) => {
   const key = normalizeUser(req.body?.key || req.body?.user);
   if (key) {
     state.leaderboard = state.leaderboard.filter(
       entry => normalizeUser(entry.key || entry.displayName) !== key
     );
     delete state.lastUploadByUser[key];
-    saveState();
+    await saveState();
   }
   res.json({ leaderboard: state.leaderboard });
 });
