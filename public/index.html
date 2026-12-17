@@ -2511,10 +2511,13 @@
             return Array.from(new Set(list));
         }
 
+        const failedEmblemUrls = new Set();
+        const loadedEmblemUrls = new Map();
+
         function renderEmblemIntoSlot(slotEl, rankInfo, compact = false) {
             if (!slotEl) return;
             const imgClass = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
-            const candidates = buildEmblemCandidates(rankInfo);
+            const candidates = buildEmblemCandidates(rankInfo).filter(url => !failedEmblemUrls.has(url));
             const emblemSig = `${rankInfo?.label || ''}|${rankInfo?.emblem || ''}|${compact}`;
             const fallbackCode = rankInfo?.division
                 ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
@@ -2534,16 +2537,9 @@
 
             slotEl.dataset.emblemSig = emblemSig;
 
-            const probeImg = new Image();
-            let idx = 0;
-
-            const showFallback = () => {
-                if (slotEl.dataset.emblemSig !== emblemSig) return;
-                slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
-            };
-
             const commitLoadedImage = (loadedSrc) => {
                 if (slotEl.dataset.emblemSig !== emblemSig) return;
+                loadedEmblemUrls.set(emblemSig, loadedSrc);
                 let targetImg = slotEl.querySelector(`img.${imgClass}`);
                 if (!targetImg) {
                     targetImg = document.createElement('img');
@@ -2553,34 +2549,61 @@
                 }
                 targetImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
                 targetImg.title = rankInfo?.label || '';
-                if (targetImg.src !== loadedSrc) {
-                    targetImg.src = loadedSrc;
+                if (targetImg.getAttribute('src') !== loadedSrc) {
+                    targetImg.setAttribute('src', loadedSrc);
                 }
             };
 
-            probeImg.onload = () => {
+            const showFallback = () => {
                 if (slotEl.dataset.emblemSig !== emblemSig) return;
-                if (probeImg.naturalWidth > 0) {
-                    commitLoadedImage(probeImg.src);
-                } else {
-                    tryNext();
-                }
+                slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
             };
 
-            probeImg.onerror = () => {
-                if (slotEl.dataset.emblemSig !== emblemSig) return;
-                tryNext();
-            };
+            const cachedSrc = loadedEmblemUrls.get(emblemSig);
+            if (cachedSrc && !failedEmblemUrls.has(cachedSrc)) {
+                commitLoadedImage(cachedSrc);
+                return;
+            }
+
+            let idx = 0;
+            const probeImg = new Image();
 
             const tryNext = () => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                while (idx < candidates.length && failedEmblemUrls.has(candidates[idx])) {
+                    idx++;
+                }
                 if (idx >= candidates.length) {
                     showFallback();
                     return;
                 }
-                probeImg.src = `${candidates[idx++]}?v=png_fix_2`;
+                const nextUrl = candidates[idx++];
+                probeImg.onload = () => {
+                    if (probeImg.naturalWidth > 0) {
+                        commitLoadedImage(nextUrl);
+                    } else {
+                        failedEmblemUrls.add(nextUrl);
+                        tryNext();
+                    }
+                };
+                probeImg.onerror = () => {
+                    failedEmblemUrls.add(nextUrl);
+                    tryNext();
+                };
+                probeImg.src = nextUrl;
             };
 
             tryNext();
+        }
+
+        function precacheRankEmblems() {
+            const urls = new Set(Object.values(RANK_EMBLEMS).filter(Boolean));
+            urls.forEach(url => {
+                if (failedEmblemUrls.has(url)) return;
+                const img = new Image();
+                img.src = url;
+                img.onerror = () => failedEmblemUrls.add(url);
+            });
         }
 
         let authMode = 'login';
@@ -4743,6 +4766,7 @@
             applyAuthenticatedUser(savedSessionUser);
         }
 
+        precacheRankEmblems();
         loadCooldownSettings();
         loadMaintenanceSettings();
         refreshQueue();
