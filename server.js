@@ -24,6 +24,54 @@ const SUPABASE_BUCKET = process.env.SUPABASE_BUCKET || 'reaccion17-videos';
 const SUPABASE_USERS_PATH = 'state/users.json';
 const SUPABASE_STATE_PATH = 'state/state.json';
 
+const DIVISIONAL_RANKS = [
+  'Casualin',
+  'Bronce',
+  'Plata',
+  'Oro',
+  'Platino',
+  'Diamante',
+  'Veterano',
+  'Clip Maestro'
+];
+const ROMAN_DIVISIONS = ['I', 'II', 'III'];
+const POINTS_PER_DIVISION = 100;
+const POINTS_PER_RANK = POINTS_PER_DIVISION * ROMAN_DIVISIONS.length;
+const ESTRELLATO_THRESHOLD = DIVISIONAL_RANKS.length * POINTS_PER_RANK;
+const EXCLUSIVE_MAX_USER = 'denora17';
+
+const MIN_TEST_RATING = -100;
+const MAX_TEST_RATING = 300;
+
+const RANK_EMBLEMS = {
+  casualinI: '/ranks/casualinI.png',
+  casualinII: '/ranks/casualinII.png',
+  casualinIII: '/ranks/casualinIII.png',
+  bronceI: '/ranks/bronceI.png',
+  bronceII: '/ranks/bronceII.png',
+  bronceIII: '/ranks/bronceIII.png',
+  plataI: '/ranks/plataI.png',
+  plataII: '/ranks/plataII.png',
+  plataIII: '/ranks/plataIII.png',
+  oroI: '/ranks/oroI.png',
+  oroII: '/ranks/oroII.png',
+  oroIII: '/ranks/oroIII.png',
+  platinoI: '/ranks/platinoI.png',
+  platinoII: '/ranks/platinoII.png',
+  platinoIII: '/ranks/platinoIII.png',
+  diamanteI: '/ranks/diamanteI.jpg',
+  diamanteII: '/ranks/diamanteII.jpg',
+  diamanteIII: '/ranks/diamanteIII.jpg',
+  veteranoI: '/ranks/veteranoI.png',
+  veteranoII: '/ranks/veteranoII.png',
+  veteranoIII: '/ranks/veteranoIII.png',
+  clipmasterI: '/ranks/clipmasterI.png',
+  clipmasterII: '/ranks/clipmasterII.jpg',
+  clipmasterIII: '/ranks/clipmasterIII.jpg',
+  estrellato: '/ranks/estrellato.jpg',
+  maximo17: '/ranks/Maximo17.jpg'
+};
+
 function isSupabaseEnabled() {
   return Boolean(SUPABASE_URL && SUPABASE_KEY);
 }
@@ -113,6 +161,71 @@ function formatDisplayUser(name) {
   return clean ? `@${clean}` : '@Anónimo';
 }
 
+function clampPoints(rawScore) {
+  const num = Number(rawScore);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.round(num);
+}
+
+function computeRankInfo(rawUser, rawScore) {
+  const key = normalizeUser(rawUser);
+  const points = clampPoints(rawScore);
+
+  if (key === EXCLUSIVE_MAX_USER) {
+    return {
+      key,
+      rankName: 'Maximo17',
+      division: null,
+      label: 'Maximo17',
+      sublabel: 'RANGO EXCLUSIVO · DENORA17',
+      emblem: RANK_EMBLEMS.maximo17,
+      isExclusive: true,
+      isMaxRank: true,
+      points
+    };
+  }
+
+  if (points >= ESTRELLATO_THRESHOLD) {
+    return {
+      key,
+      rankName: 'Estrellato',
+      division: null,
+      label: 'Estrellato',
+      sublabel: 'RANGO MÁXIMO · SIN DIVISIONES',
+      emblem: RANK_EMBLEMS.estrellato,
+      isExclusive: false,
+      isMaxRank: true,
+      points
+    };
+  }
+
+  const rankIndex = Math.min(
+    DIVISIONAL_RANKS.length - 1,
+    Math.floor(points / POINTS_PER_RANK)
+  );
+  const pointsInsideRank = points - rankIndex * POINTS_PER_RANK;
+  const divIndex = Math.min(
+    ROMAN_DIVISIONS.length - 1,
+    Math.floor(pointsInsideRank / POINTS_PER_DIVISION)
+  );
+  const rankName = DIVISIONAL_RANKS[rankIndex];
+  const division = ROMAN_DIVISIONS[divIndex];
+  const slugBase = rankName.toLowerCase().replace(/\s+/g, '');
+  const emblemKey = `${slugBase}${division}`;
+
+  return {
+    key,
+    rankName,
+    division,
+    label: `${rankName} ${division}`,
+    sublabel: `${rankName.toUpperCase()} · DIVISIÓN ${division}`,
+    emblem: RANK_EMBLEMS[emblemKey] || RANK_EMBLEMS.casualinI,
+    isExclusive: false,
+    isMaxRank: false,
+    points
+  };
+}
+
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
   const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
   return `${salt}:${derived}`;
@@ -143,40 +256,38 @@ function sanitizeThumb(rawThumb) {
   return trimmed;
 }
 
+function sanitizeLeaderboardEntry(k, entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  const key = normalizeUser(entry.key || k || entry.displayName);
+  if (!key) return null;
+  const totalScore = clampPoints(entry.totalScore);
+  const rankInfo = computeRankInfo(key, totalScore);
+  return {
+    key,
+    displayName: formatDisplayUser(entry.displayName || key),
+    totalScore,
+    ratingsCount: Number(entry.ratingsCount) || 0,
+    submissionsCount: Number(entry.submissionsCount) || 0,
+    lastRating: Number.isFinite(Number(entry.lastRating)) ? Number(entry.lastRating) : null,
+    updatedAt: Number(entry.updatedAt) || 0,
+    rank: rankInfo
+  };
+}
+
 function parseLeaderboardFromRaw(raw) {
   const map = new Map();
 
   if (Array.isArray(raw?.leaderboardByUser)) {
     raw.leaderboardByUser.forEach(([k, entry]) => {
-      if (!entry || typeof entry !== 'object') return;
-      const key = normalizeUser(entry.key || k || entry.displayName);
-      if (!key) return;
-      map.set(key, {
-        key,
-        displayName: formatDisplayUser(entry.displayName || key),
-        totalScore: Number(entry.totalScore) || 0,
-        ratingsCount: Number(entry.ratingsCount) || 0,
-        submissionsCount: Number(entry.submissionsCount) || 0,
-        lastRating: Number.isFinite(Number(entry.lastRating)) ? Number(entry.lastRating) : null,
-        updatedAt: Number(entry.updatedAt) || 0
-      });
+      const clean = sanitizeLeaderboardEntry(k, entry);
+      if (clean) map.set(clean.key, clean);
     });
   }
 
   if (Array.isArray(raw?.leaderboard)) {
     raw.leaderboard.forEach(entry => {
-      if (!entry || typeof entry !== 'object') return;
-      const key = normalizeUser(entry.key || entry.displayName);
-      if (!key) return;
-      map.set(key, {
-        key,
-        displayName: formatDisplayUser(entry.displayName || key),
-        totalScore: Number(entry.totalScore) || 0,
-        ratingsCount: Number(entry.ratingsCount) || 0,
-        submissionsCount: Number(entry.submissionsCount) || 0,
-        lastRating: Number.isFinite(Number(entry.lastRating)) ? Number(entry.lastRating) : null,
-        updatedAt: Number(entry.updatedAt) || 0
-      });
+      const clean = sanitizeLeaderboardEntry(entry?.key, entry);
+      if (clean) map.set(clean.key, clean);
     });
   }
 
@@ -292,6 +403,15 @@ function loadState() {
 let state = loadState();
 
 function sortLeaderboard() {
+  state.leaderboard = state.leaderboard.map(entry => {
+    const cleanScore = clampPoints(entry.totalScore);
+    return {
+      ...entry,
+      totalScore: cleanScore,
+      rank: computeRankInfo(entry.key || entry.displayName, cleanScore)
+    };
+  });
+
   state.leaderboard.sort((a, b) => {
     const scoreDiff = (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0);
     if (scoreDiff !== 0) return scoreDiff;
@@ -394,7 +514,8 @@ function upsertLeaderboardSubmission(rawUser) {
       ratingsCount: 0,
       submissionsCount: 0,
       lastRating: null,
-      updatedAt: Date.now()
+      updatedAt: Date.now(),
+      rank: computeRankInfo(key, 0)
     };
     state.leaderboard.push(entry);
   }
@@ -417,7 +538,7 @@ function decrementLeaderboardSubmission(rawUser) {
     })
     .filter(entry => {
       const subs = Number(entry.submissionsCount) || 0;
-      const score = Number(entry.totalScore) || 0;
+      const score = clampPoints(entry.totalScore);
       const count = Number(entry.ratingsCount) || 0;
       return subs > 0 || score > 0 || count > 0;
     });
@@ -438,16 +559,19 @@ function upsertLeaderboardRating(rawUser, rating) {
       ratingsCount: 0,
       submissionsCount: 1,
       lastRating: null,
-      updatedAt: Date.now()
+      updatedAt: Date.now(),
+      rank: computeRankInfo(key, 0)
     };
     state.leaderboard.push(entry);
   }
 
+  const nextScore = clampPoints((Number(entry.totalScore) || 0) + rating);
   entry.displayName = displayName;
-  entry.totalScore = (Number(entry.totalScore) || 0) + rating;
+  entry.totalScore = nextScore;
   entry.ratingsCount = (Number(entry.ratingsCount) || 0) + 1;
   entry.lastRating = rating;
   entry.updatedAt = Date.now();
+  entry.rank = computeRankInfo(key, nextScore);
   sortLeaderboard();
 }
 
@@ -661,13 +785,19 @@ app.post('/api/queue/:id/rate', (req, res) => {
   const idx = state.items.findIndex(v => v.id === req.params.id);
   const itemUser = idx !== -1 ? state.items[idx].user : req.body?.user;
 
-  if (Number.isInteger(rating) && rating >= 1 && rating <= 10 && itemUser) {
-    upsertLeaderboardRating(itemUser, rating);
+  if (
+    Number.isFinite(rating) &&
+    rating >= MIN_TEST_RATING &&
+    rating <= MAX_TEST_RATING &&
+    itemUser
+  ) {
+    const cleanRating = Math.round(rating);
+    upsertLeaderboardRating(itemUser, cleanRating);
     state.ratingHistory.push({
       eventId: `evt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       key: normalizeUser(itemUser),
       displayName: formatDisplayUser(itemUser),
-      rating,
+      rating: cleanRating,
       videoId: req.params.id,
       fileName: idx !== -1 ? state.items[idx].fileName : '',
       createdAt: Date.now()
@@ -730,7 +860,7 @@ app.post('/api/leaderboard/videos/remove', (req, res) => {
       })
       .filter(entry => {
         const subs = Number(entry.submissionsCount) || 0;
-        const score = Number(entry.totalScore) || 0;
+        const score = clampPoints(entry.totalScore);
         const count = Number(entry.ratingsCount) || 0;
         return subs > 0 || score > 0 || count > 0;
       });
