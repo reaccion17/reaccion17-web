@@ -209,12 +209,8 @@
         }
 
         @keyframes splashSlide {
-            0% {
-                transform: translateX(-110%);
-            }
-            100% {
-                transform: translateX(240%);
-            }
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(240%); }
         }
 
         .navbar {
@@ -1381,6 +1377,11 @@
             transition: border-color 0.2s var(--ease-smooth), background-color 0.2s var(--ease-smooth);
         }
 
+        .upload-drop-area.drag-over {
+            border-color: #c79bff;
+            background: rgba(145, 70, 255, 0.16);
+        }
+
         .upload-drop-area.has-file {
             padding: 14px;
             border-style: solid;
@@ -1467,7 +1468,6 @@
             justify-content: center;
         }
 
-        .local-preview-frame-box img,
         .local-preview-frame-box video {
             width: 100%;
             height: 100%;
@@ -1942,7 +1942,7 @@
 <body class="auth-locked">
 
     <div id="splash-screen" role="status" aria-live="polite" aria-label="Cargando Reaccion17">
-        <img src="/logo.png" alt="Logo Reaccion17" class="splash-logo">
+        <img src="/logo.png" alt="Logo Reaccion17" class="splash-logo" onerror="this.style.display='none'">
         <div class="splash-brand">Reaccion17</div>
         <div class="splash-loader-track">
             <div class="splash-loader-bar"></div>
@@ -1952,7 +1952,7 @@
     <div id="auth-gate-screen">
         <div class="auth-gate-card">
             <div class="auth-gate-brand">
-                <img src="/logo.png" alt="Logo Reaccion17">
+                <img src="/logo.png" alt="Logo Reaccion17" onerror="this.style.display='none'">
                 <div>
                     <h2 style="font-size: 1.2rem;">Reaccion17</h2>
                     <p id="auth-subtitle" style="font-size: 0.82rem; color: var(--text-muted);">Inicia sesión para enviar videos</p>
@@ -1962,17 +1962,17 @@
             <form id="auth-gate-form">
                 <div class="form-group">
                     <label for="auth-username">Nombre de usuario</label>
-                    <input type="text" id="auth-username" placeholder="" autocomplete="username" required>
+                    <input type="text" id="auth-username" placeholder="Tu usuario de chat" autocomplete="username" required>
                 </div>
 
                 <div class="form-group">
                     <label for="auth-password">Contraseña</label>
-                    <input type="password" id="auth-password" placeholder="Mínimo 4 caracteres" autocomplete="current-password" required>
+                    <input type="password" id="auth-password" placeholder="Mínimo 4 caracteres" minlength="4" autocomplete="current-password" required>
                 </div>
 
                 <div class="form-group" id="auth-confirm-group" style="display: none;">
                     <label for="auth-password-confirm">Confirmar contraseña</label>
-                    <input type="password" id="auth-password-confirm" placeholder="Repite tu contraseña" autocomplete="new-password">
+                    <input type="password" id="auth-password-confirm" placeholder="Repite tu contraseña" minlength="4" autocomplete="new-password">
                 </div>
 
                 <button type="submit" id="auth-submit-btn" class="btn-submit">Iniciar sesión</button>
@@ -1988,7 +1988,7 @@
 
     <div class="navbar">
         <div class="brand-group">
-            <img src="/logo.png" alt="Logo Reaccion17" class="brand-logo">
+            <img src="/logo.png" alt="Logo Reaccion17" class="brand-logo" onerror="this.style.display='none'">
             <h1>Reaccion17</h1>
             <span id="queue-counter-pill" class="queue-pill">Cola: 0 video/s</span>
         </div>
@@ -2033,7 +2033,7 @@
                             <div class="upload-empty-state">
                                 <div class="upload-icon-circle" aria-hidden="true">🎬</div>
                                 <label for="video-file" class="file-picker-btn-lg">Seleccionar video</label>
-                                <span class="upload-hint-text">Formatos compatibles: MP4, WEBM o MOV</span>
+                                <span class="upload-hint-text">Formatos compatibles: MP4, WEBM o MOV (o arrastra aquí)</span>
                             </div>
 
                             <div class="local-preview-wrap">
@@ -2281,8 +2281,8 @@
     </div>
 
     <div id="side-nav" class="side-nav" aria-label="Navegar entre videos">
-        <button onclick="scrollVideo(-1)" class="side-btn" title="Video anterior (Flecha Arriba)">↑</button>
-        <button onclick="scrollVideo(1)" class="side-btn" title="Siguiente video (Flecha Abajo)">↓</button>
+        <button type="button" onclick="scrollVideo(-1)" class="side-btn" title="Video anterior (Flecha Arriba)">↑</button>
+        <button type="button" onclick="scrollVideo(1)" class="side-btn" title="Siguiente video (Flecha Abajo)">↓</button>
     </div>
 
     <div class="creator-credit">by RaFah</div>
@@ -2346,9 +2346,9 @@
                 splash.classList.add('splash-hide');
                 setTimeout(() => splash.classList.add('splash-gone'), 1050);
             };
-            window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplash, 900));
-            window.addEventListener('load', () => setTimeout(hideSplash, 650));
-            setTimeout(hideSplash, 2600);
+            window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplash, 850));
+            window.addEventListener('load', () => setTimeout(hideSplash, 600));
+            setTimeout(hideSplash, 2400);
         })();
     </script>
 
@@ -2385,7 +2385,7 @@
         const EXCLUSIVE_MAX_USER = 'denora17';
 
         const TEST_RATING_VALUES = [0, 25, 50, 100, 250];
-        const MIN_TEST_RATING = -100;
+        const MIN_TEST_RATING = 0;
         const MAX_TEST_RATING = 300;
 
         const RANK_EMBLEMS = {
@@ -2686,6 +2686,16 @@
             setAuthMode('login');
         }
 
+        ['auth-username', 'auth-password', 'auth-password-confirm'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', () => {
+                const msgEl = document.getElementById('auth-gate-msg');
+                if (msgEl && msgEl.classList.contains('error')) {
+                    msgEl.classList.remove('error');
+                    msgEl.textContent = '';
+                }
+            });
+        });
+
         document.getElementById('auth-gate-form').addEventListener('submit', async function (e) {
             e.preventDefault();
             const usernameInput = document.getElementById('auth-username');
@@ -2700,6 +2710,18 @@
 
             msgEl.classList.remove('error');
             msgEl.textContent = '';
+
+            if (!username) {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'Ingresa un nombre de usuario válido.';
+                return;
+            }
+
+            if (password.length < 4) {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'La contraseña debe tener al menos 4 caracteres.';
+                return;
+            }
 
             if (authMode === 'register' && password !== confirmPass) {
                 msgEl.classList.add('error');
@@ -2986,6 +3008,17 @@
         function closeLeaderboardManageModal() {
             document.getElementById('leaderboard-manage-modal')?.classList.remove('open');
         }
+
+        ['admin-auth-modal', 'leaderboard-manage-modal', 'leaderboard-confirm-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            el?.addEventListener('click', (e) => {
+                if (e.target === el) {
+                    if (id === 'admin-auth-modal') closeAdminAuthModal();
+                    if (id === 'leaderboard-manage-modal') closeLeaderboardManageModal();
+                    if (id === 'leaderboard-confirm-modal') closeConfirmModal();
+                }
+            });
+        });
 
         function renderLeaderboardManageModal() {
             const listEl = document.getElementById('manage-board-list');
@@ -3592,7 +3625,39 @@
             updateFilePickerUI();
         }
 
-        document.getElementById('video-file').addEventListener('change', updateFilePickerUI);
+        const fileInputEl = document.getElementById('video-file');
+        const dropAreaEl = document.getElementById('upload-drop-area');
+        fileInputEl.addEventListener('change', updateFilePickerUI);
+
+        if (dropAreaEl && fileInputEl) {
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropAreaEl.addEventListener(evtName, (e) => {
+                    if (maintenanceConfig.enabled) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaEl.classList.add('drag-over');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropAreaEl.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaEl.classList.remove('drag-over');
+                });
+            });
+            dropAreaEl.addEventListener('drop', (e) => {
+                if (maintenanceConfig.enabled) return;
+                const droppedFiles = e.dataTransfer?.files;
+                if (!droppedFiles || droppedFiles.length === 0) return;
+                const videoFile = Array.from(droppedFiles).find(f => String(f.type || '').startsWith('video/')) || droppedFiles[0];
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(videoFile);
+                    fileInputEl.files = dt.files;
+                    updateFilePickerUI();
+                } catch {}
+            });
+        }
 
         function renderAdminMenuSummary() {
             const qEl = document.getElementById('admin-menu-queue-summary');
@@ -4103,7 +4168,7 @@
 
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
-            document.getElementById(`view-${view}`).classList.add('active');
+            document.getElementById(`view-${view}`)?.classList.add('active');
             document.body.classList.toggle('rank-view-open', view === 'rank-level');
             document.getElementById('btn-admin-panel')?.classList.toggle('active', view === 'admin-panel');
 
@@ -4323,6 +4388,14 @@
                         createdAt: created.createdAt || Date.now()
                     });
                     await refreshQueue();
+                    fileInput.value = '';
+                    updateFilePickerUI();
+                    status.classList.remove('error', 'warn');
+                    status.textContent = '✅ ¡Video agregado a la cola!';
+                    setTimeout(() => {
+                        status.textContent = '';
+                        setUploadProgressUI(false, 0, 'Subiendo video...');
+                    }, 2400);
                 } else if (result.status === 429) {
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     const serverMs = Number(result.data?.remainingMs);
@@ -4330,7 +4403,6 @@
                     setRemainingCooldownMs(username, waitMs);
                     status.classList.add('error');
                     status.textContent = result.data?.message || `⏳ Cooldown activo: espera ${formatRemainingTime(waitMs)} para volver a enviar.`;
-                    return;
                 } else if (result.status === 503 || result.data?.maintenance === true) {
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     maintenanceConfig = {
@@ -4342,21 +4414,15 @@
                     status.classList.remove('error');
                     status.classList.add('warn');
                     status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
-                    return;
-                }
-
-                fileInput.value = '';
-                updateFilePickerUI();
-                status.classList.remove('error', 'warn');
-                status.textContent = '✅ ¡Video agregado a la cola!';
-                setTimeout(() => {
-                    status.textContent = '';
+                } else {
                     setUploadProgressUI(false, 0, 'Subiendo video...');
-                }, 2400);
+                    status.classList.add('error');
+                    status.textContent = result.data?.message || '❌ No se pudo subir el video.';
+                }
             } catch {
                 setUploadProgressUI(false, 0, 'Subiendo video...');
                 status.classList.add('error');
-                status.textContent = '❌ Error al preparar el video.';
+                status.textContent = '❌ Error al subir el video.';
             } finally {
                 if (submitBtn) submitBtn.disabled = Boolean(maintenanceConfig.enabled);
             }
@@ -4375,7 +4441,7 @@
             const picked = hasPick ? Math.round(Number(selectedRatingByVideoId.get(videoId))) : null;
             const pill = card.querySelector('.rating-selection-pill');
             if (pill) {
-                pill.classList.remove('has-pick', 'neg-pick');
+                pill.classList.remove('has-pick');
                 if (!hasPick) {
                     pill.textContent = 'Sin puntuación';
                 } else {
