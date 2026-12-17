@@ -65,9 +65,9 @@ const RANK_EMBLEMS = {
   veteranoI: '/ranks/veteranoI.png',
   veteranoII: '/ranks/veteranoII.png',
   veteranoIII: '/ranks/veteranoIII.png',
-  clipmasterI: '/ranks/clipmasterI.png',
-  clipmasterII: '/ranks/clipmasterII.jpg',
-  clipmasterIII: '/ranks/clipmasterIII.jpg',
+  clipmaestroI: '/ranks/clipmasterI.png',
+  clipmaestroII: '/ranks/clipmasterII.jpg',
+  clipmaestroIII: '/ranks/clipmasterIII.jpg',
   estrellato: '/ranks/estrellato.jpg',
   maximo17: '/ranks/Maximo17.jpg'
 };
