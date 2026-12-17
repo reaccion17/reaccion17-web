@@ -1698,13 +1698,13 @@
         .rating-selection-pill.has-pick {
             color: #63f5b9;
             background: rgba(0, 245, 147, 0.14);
-            border-color: rgba(0, 245, 147, 0.45);
+            border: 1px solid rgba(0, 245, 147, 0.45);
         }
 
         .rating-selection-pill.has-neg {
             color: #ff9e9e;
             background: rgba(255, 107, 107, 0.16);
-            border-color: rgba(255, 107, 107, 0.45);
+            border: 1px solid rgba(255, 107, 107, 0.45);
         }
 
         .rating-buttons-grid {
@@ -2520,37 +2520,66 @@
                 ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
                 : String(rankInfo?.rankName || 'MAX').slice(0, 4).toUpperCase();
 
-            const existingImg = slotEl.querySelector(`img.${imgClass}`);
+            const currentImg = slotEl.querySelector(`img.${imgClass}`);
             if (
-                existingImg &&
-                existingImg.complete &&
-                existingImg.naturalWidth > 0 &&
-                slotEl.dataset.emblemSig === emblemSig
+                slotEl.dataset.emblemSig === emblemSig &&
+                currentImg &&
+                currentImg.complete &&
+                currentImg.naturalWidth > 0
             ) {
-                existingImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
-                existingImg.title = rankInfo?.label || '';
+                currentImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                currentImg.title = rankInfo?.label || '';
                 return;
             }
 
             slotEl.dataset.emblemSig = emblemSig;
-            slotEl.innerHTML = '';
 
-            const img = document.createElement('img');
-            img.className = imgClass;
-            img.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
-            img.title = rankInfo?.label || '';
-
+            const probeImg = new Image();
             let idx = 0;
-            const tryNext = () => {
-                if (idx >= candidates.length) {
-                    slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
-                    return;
-                }
-                img.src = `${candidates[idx++]}?v=png_fix_2`;
+
+            const showFallback = () => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
             };
 
-            img.onerror = tryNext;
-            slotEl.appendChild(img);
+            const commitLoadedImage = (loadedSrc) => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                let targetImg = slotEl.querySelector(`img.${imgClass}`);
+                if (!targetImg) {
+                    targetImg = document.createElement('img');
+                    targetImg.className = imgClass;
+                    slotEl.innerHTML = '';
+                    slotEl.appendChild(targetImg);
+                }
+                targetImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                targetImg.title = rankInfo?.label || '';
+                if (targetImg.src !== loadedSrc) {
+                    targetImg.src = loadedSrc;
+                }
+            };
+
+            probeImg.onload = () => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                if (probeImg.naturalWidth > 0) {
+                    commitLoadedImage(probeImg.src);
+                } else {
+                    tryNext();
+                }
+            };
+
+            probeImg.onerror = () => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                tryNext();
+            };
+
+            const tryNext = () => {
+                if (idx >= candidates.length) {
+                    showFallback();
+                    return;
+                }
+                probeImg.src = `${candidates[idx++]}?v=png_fix_2`;
+            };
+
             tryNext();
         }
 
