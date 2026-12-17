@@ -2410,27 +2410,27 @@
             if (!slotEl) return;
             const imgClass = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
             const candidates = buildEmblemCandidates(rankInfo);
+            const emblemSig = `${rankInfo?.label || ''}|${compact}`;
             const fallbackCode = rankInfo?.division
                 ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
                 : String(rankInfo?.rankName || 'MAX').slice(0, 4).toUpperCase();
 
             const existingImg = slotEl.querySelector(`img.${imgClass}`);
-            if (
-                existingImg &&
-                existingImg.complete &&
-                existingImg.naturalWidth > 0 &&
-                candidates.includes(new URL(existingImg.src, window.location.origin).pathname)
-            ) {
-                existingImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
-                existingImg.title = rankInfo?.label || '';
+            if (existingImg && existingImg.complete && existingImg.naturalWidth > 0) {
+                const currentPath = new URL(existingImg.src, window.location.origin).pathname;
+                if (candidates.includes(currentPath) || slotEl.dataset.emblemSig === emblemSig) {
+                    slotEl.dataset.emblemSig = emblemSig;
+                    existingImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                    existingImg.title = rankInfo?.label || '';
+                    return;
+                }
+            }
+
+            if (slotEl.dataset.emblemSig === emblemSig && (existingImg || slotEl.querySelector('.rank-emblem-fallback'))) {
                 return;
             }
 
-            if (slotEl.dataset.emblemKey === `${rankInfo?.label || ''}|${compact}` && existingImg) {
-                return;
-            }
-
-            slotEl.dataset.emblemKey = `${rankInfo?.label || ''}|${compact}`;
+            slotEl.dataset.emblemSig = emblemSig;
             slotEl.innerHTML = '';
 
             const img = document.createElement('img');
@@ -2606,7 +2606,7 @@
             document.body.classList.remove('auth-locked');
             updateRankPreviewCard();
             renderUserVideosPanel();
-            renderLeaderboardPanel();
+            renderLeaderboardPanel(true);
             syncUserPanelVisibility();
         }
 
@@ -2706,6 +2706,8 @@
         let maintenanceConfig = loadLocalMaintenanceConfig();
         let leaderboard = [];
         let hasServerLeaderboardSync = false;
+        let lastRenderedBoardSig = '';
+        let lastRenderedFeedUsersSig = '';
         const selectedRatingByVideoId = new Map();
         const removingQueueVideoIds = new Set();
         const videoThumbsById = new Map();
@@ -2720,6 +2722,13 @@
         let meterRafId = null;
         let scrollSyncRaf = null;
         let lastTrackedFeedIndex = 0;
+
+        function getLeaderboardSignature(sortedList) {
+            const adminActive = document.getElementById('view-admin')?.classList.contains('active') ? '1' : '0';
+            return `${adminActive}|` + (Array.isArray(sortedList) ? sortedList : [])
+                .map((x, idx) => `${idx}:${x.key}:${x.displayName}:${x.totalScore}:${x.submissionsCount}:${x.ratingsCount}:${x.rank?.label || ''}`)
+                .join(';');
+        }
 
         function updateRankPreviewCard() {
             const rawUser = document.getElementById('username')?.value.trim() || '';
@@ -3051,7 +3060,7 @@
             map.set(key, existing);
             leaderboard = sortLeaderboardItems(Array.from(map.values()));
             saveLocalLeaderboard(leaderboard);
-            renderLeaderboardPanel();
+            renderLeaderboardPanel(true);
         }
 
         function decrementLocalLeaderboardSubmission(rawUsername) {
@@ -3073,7 +3082,7 @@
             }
             leaderboard = sortLeaderboardItems(Array.from(map.values()));
             saveLocalLeaderboard(leaderboard);
-            renderLeaderboardPanel();
+            renderLeaderboardPanel(true);
         }
 
         function applyScoreToLeaderboardLocal(rawUsername, rating) {
@@ -3101,7 +3110,7 @@
             currentMap.set(key, existing);
             leaderboard = sortLeaderboardItems(Array.from(currentMap.values()));
             saveLocalLeaderboard(leaderboard);
-            renderLeaderboardPanel();
+            renderLeaderboardPanel(true);
         }
 
         function promptRemoveVideoCount(userKey, displayName, currentSubs) {
@@ -3138,7 +3147,7 @@
                         leaderboard = sortLeaderboardItems(data.leaderboard, true);
                         saveLocalLeaderboard(leaderboard);
                     }
-                    renderLeaderboardPanel();
+                    renderLeaderboardPanel(true);
                     renderLeaderboardManageModal();
                 }
             } catch {}
@@ -3165,7 +3174,7 @@
             purgeUserLocalTraces(normKey);
             leaderboard = leaderboard.filter(item => normalizeUser(item.key || item.displayName) !== normKey);
             saveLocalLeaderboard(leaderboard);
-            renderLeaderboardPanel();
+            renderLeaderboardPanel(true);
             renderLeaderboardManageModal();
             renderUserVideosPanel();
             try {
@@ -3181,13 +3190,73 @@
                         leaderboard = sortLeaderboardItems(data.leaderboard, true);
                         saveLocalLeaderboard(leaderboard);
                     }
-                    renderLeaderboardPanel();
+                    renderLeaderboardPanel(true);
                     renderLeaderboardManageModal();
                 }
             } catch {}
         }
 
-        function renderLeaderboardPanel() {
+        function createLeaderboardRowElement(entry, idx, medals) {
+            const row = document.createElement('div');
+            row.className = `leaderboard-row ${idx === 0 ? 'top-1' : ''}`;
+            row.dataset.lbKey = entry.key;
+            row.innerHTML = `
+                <div class="leaderboard-left">
+                    <span class="leaderboard-rank">${medals[idx] || `#${idx + 1}`}</span>
+                    <div class="leaderboard-emblem-slot" data-board-emblem="${entry.key}"></div>
+                    <div class="leaderboard-user-wrap">
+                        <span class="leaderboard-name"></span>
+                        <div class="leaderboard-metrics">
+                            <span class="leaderboard-chip avg-chip"></span>
+                            <span class="leaderboard-chip"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaderboard-right">
+                    <span class="leaderboard-points-caption">Puntaje</span>
+                    <span class="leaderboard-points"></span>
+                </div>
+            `;
+            return row;
+        }
+
+        function updateLeaderboardRowElement(row, entry, idx, medals) {
+            const score = clampPoints(entry.totalScore);
+            const count = Number(entry.ratingsCount) || 0;
+            const subs = Math.max(0, Number(entry.submissionsCount) || 0);
+            const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
+            const avgText = count > 0 ? `Prom. ${(score / count).toFixed(1)}` : 'Prom. —';
+            const histText = `${subs} ${subs === 1 ? 'video' : 'videos'}`;
+            const fullTitle = `${entry.displayName} · ${rankInfo.label}`;
+
+            row.className = `leaderboard-row ${idx === 0 ? 'top-1' : ''}`;
+            const rankEl = row.querySelector('.leaderboard-rank');
+            if (rankEl) rankEl.textContent = medals[idx] || `#${idx + 1}`;
+
+            const nameEl = row.querySelector('.leaderboard-name');
+            if (nameEl && nameEl.textContent !== fullTitle) {
+                nameEl.textContent = fullTitle;
+                nameEl.title = fullTitle;
+            }
+
+            const avgEl = row.querySelector('.leaderboard-chip.avg-chip');
+            if (avgEl && avgEl.textContent !== avgText) avgEl.textContent = avgText;
+
+            const histEl = row.querySelector('.leaderboard-chip:not(.avg-chip)');
+            if (histEl) {
+                const nextHistHtml = `Histórico: <strong>${histText}</strong>`;
+                if (histEl.innerHTML !== nextHistHtml) histEl.innerHTML = nextHistHtml;
+            }
+
+            const ptsEl = row.querySelector('.leaderboard-points');
+            const ptsText = `${score} pts`;
+            if (ptsEl && ptsEl.textContent !== ptsText) ptsEl.textContent = ptsText;
+
+            const slot = row.querySelector(`[data-board-emblem="${entry.key}"]`);
+            renderEmblemIntoSlot(slot, rankInfo, true);
+        }
+
+        function renderLeaderboardPanel(force = false) {
             const panel = document.getElementById('leaderboard-panel');
             const listEl = document.getElementById('leaderboard-list');
             const badgeEl = document.getElementById('leaderboard-count-badge');
@@ -3201,6 +3270,12 @@
             if (!listEl || !badgeEl) return;
 
             const sorted = sortLeaderboardItems(leaderboard);
+            const sig = getLeaderboardSignature(sorted);
+            if (!force && sig === lastRenderedBoardSig) {
+                return;
+            }
+            lastRenderedBoardSig = sig;
+
             badgeEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'usuario' : 'usuarios'}`;
             renderAdminMenuSummary();
 
@@ -3209,42 +3284,26 @@
                 return;
             }
 
+            listEl.querySelector('.empty-state')?.remove();
             const medals = ['🥇', '🥈', '🥉'];
-            listEl.innerHTML = sorted.map((entry, idx) => {
-                const rankIcon = medals[idx] || `#${idx + 1}`;
-                const topClass = idx === 0 ? 'top-1' : '';
-                const score = clampPoints(entry.totalScore);
-                const count = Number(entry.ratingsCount) || 0;
-                const subs = Math.max(0, Number(entry.submissionsCount) || 0);
-                const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
-                const avgText = count > 0 ? `Prom. ${(score / count).toFixed(1)}` : 'Prom. —';
-                const histText = `${subs} ${subs === 1 ? 'video' : 'videos'}`;
-                return `
-                    <div class="leaderboard-row ${topClass}">
-                        <div class="leaderboard-left">
-                            <span class="leaderboard-rank">${rankIcon}</span>
-                            <div class="leaderboard-emblem-slot" data-board-emblem="${entry.key}"></div>
-                            <div class="leaderboard-user-wrap">
-                                <span class="leaderboard-name" title="${entry.displayName}">${entry.displayName} · ${rankInfo.label}</span>
-                                <div class="leaderboard-metrics">
-                                    <span class="leaderboard-chip avg-chip">${avgText}</span>
-                                    <span class="leaderboard-chip">Histórico: <strong>${histText}</strong></span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="leaderboard-right">
-                            <span class="leaderboard-points-caption">Puntaje</span>
-                            <span class="leaderboard-points">${score} pts</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
+            const existingRows = Array.from(listEl.querySelectorAll('.leaderboard-row'));
+            const existingByKey = new Map(existingRows.map(el => [el.dataset.lbKey, el]));
+            const nextKeys = new Set(sorted.map(e => e.key));
 
-            sorted.forEach(entry => {
-                const score = clampPoints(entry.totalScore);
-                const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
-                const slot = listEl.querySelector(`[data-board-emblem="${entry.key}"]`);
-                renderEmblemIntoSlot(slot, rankInfo, true);
+            existingRows.forEach(rowEl => {
+                if (!nextKeys.has(rowEl.dataset.lbKey)) rowEl.remove();
+            });
+
+            sorted.forEach((entry, idx) => {
+                let rowEl = existingByKey.get(entry.key);
+                if (!rowEl) {
+                    rowEl = createLeaderboardRowElement(entry, idx, medals);
+                    listEl.appendChild(rowEl);
+                }
+                if (listEl.children[idx] !== rowEl) {
+                    listEl.insertBefore(rowEl, listEl.children[idx] || null);
+                }
+                updateLeaderboardRowElement(rowEl, entry, idx, medals);
             });
         }
 
@@ -3749,7 +3808,7 @@
                 decrementLocalLeaderboardSubmission(ownerUser);
                 updateQueueCounterUI();
                 renderUserVideosPanel();
-                renderFeedUsersPanel();
+                renderFeedUsersPanel(true);
                 if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
                 if (!String(videoId).startsWith('local_')) {
                     const resp = await fetch(
@@ -3762,7 +3821,7 @@
                             hasServerLeaderboardSync = true;
                             leaderboard = sortLeaderboardItems(data.leaderboard, true);
                             saveLocalLeaderboard(leaderboard);
-                            renderLeaderboardPanel();
+                            renderLeaderboardPanel(true);
                         }
                     }
                 }
@@ -3873,7 +3932,7 @@
             }).join('');
         }
 
-        function renderFeedUsersPanel() {
+        function renderFeedUsersPanel(forceBoard = false) {
             const cdPanel = document.getElementById('feed-cooldown-panel');
             const volPanel = document.getElementById('feed-volume-panel');
             const panel = document.getElementById('feed-users-panel');
@@ -3883,11 +3942,14 @@
 
             cdPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
             volPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
-            renderLeaderboardPanel();
+            renderLeaderboardPanel(forceBoard);
             if (!panel || !listEl || !totalBadge) return;
 
             panel.classList.toggle('visible-in-feed', Boolean(adminActive));
-            if (!adminActive) return;
+            if (!adminActive) {
+                lastRenderedFeedUsersSig = 'hidden';
+                return;
+            }
 
             const grouped = new Map();
             videos.forEach((v, idx) => {
@@ -3899,6 +3961,12 @@
             });
 
             const rows = Array.from(grouped.values()).sort((a, b) => b.count - a.count || a.firstIndex - b.firstIndex);
+            const feedUsersSig = rows.map(r => `${r.displayName}:${r.count}:${r.firstIndex}`).join(';');
+            if (!forceBoard && feedUsersSig === lastRenderedFeedUsersSig) {
+                return;
+            }
+            lastRenderedFeedUsersSig = feedUsersSig;
+
             totalBadge.textContent = `${rows.length} ${rows.length === 1 ? 'usuario' : 'usuarios'}`;
             if (rows.length === 0) {
                 listEl.innerHTML = '<div class="empty-state">No hay usuarios con videos en cola.</div>';
@@ -3939,7 +4007,7 @@
             mobileRankWrap?.classList.toggle('show-on-mobile', Boolean(chatActive || rankViewActive));
             mobileRankBtn?.classList.toggle('active', Boolean(rankViewActive));
             updateRankPreviewCard();
-            renderFeedUsersPanel();
+            renderFeedUsersPanel(true);
         }
 
         function updateSideNavVisibility() {
@@ -3983,12 +4051,12 @@
                 renderCooldownControls();
                 applyMaintenanceUIState();
                 renderVolumePanelUI();
-                renderFeedUsersPanel();
+                renderFeedUsersPanel(true);
                 renderFeed();
             } else {
                 applyMaintenanceUIState();
                 renderUserVideosPanel();
-                renderLeaderboardPanel();
+                renderLeaderboardPanel(true);
                 updateSideNavVisibility();
                 unloadAllFeedVideos();
             }
@@ -4285,7 +4353,7 @@
             videos = videos.filter(v => v.id !== id);
             updateQueueCounterUI();
             renderUserVideosPanel();
-            renderFeedUsersPanel();
+            renderFeedUsersPanel(true);
             if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
 
             if (!String(id).startsWith('local_')) {
@@ -4303,7 +4371,7 @@
                                 leaderboard = sortLeaderboardItems(data.leaderboard, true);
                                 saveLocalLeaderboard(leaderboard);
                             }
-                            renderLeaderboardPanel();
+                            renderLeaderboardPanel(true);
                         }
                     } else {
                         await fetch(`${API_BASE}/api/queue/${encodeURIComponent(id)}`, { method: 'DELETE' });
@@ -4439,7 +4507,7 @@
                     applyMaintenanceUIState();
                 }
 
-                const prevBoardSig = JSON.stringify(leaderboard.map(x => [x.key, x.totalScore, x.submissionsCount, x.ratingsCount]));
+                const prevBoardSig = getLeaderboardSignature(sortLeaderboardItems(leaderboard, hasServerLeaderboardSync));
                 if (Array.isArray(data?.leaderboard)) {
                     hasServerLeaderboardSync = true;
                     leaderboard = sortLeaderboardItems(data.leaderboard, true);
@@ -4447,11 +4515,13 @@
                 } else {
                     leaderboard = sortLeaderboardItems(leaderboard, hasServerLeaderboardSync);
                 }
-                const nextBoardSig = JSON.stringify(leaderboard.map(x => [x.key, x.totalScore, x.submissionsCount, x.ratingsCount]));
+                const nextBoardSig = getLeaderboardSignature(leaderboard);
 
                 updateQueueCounterUI();
-                if (prevSignature !== nextSignature || prevBoardSig !== nextBoardSig) {
+                if (prevSignature !== nextSignature) {
                     renderUserVideosPanel();
+                }
+                if (prevBoardSig !== nextBoardSig) {
                     renderLeaderboardPanel();
                 }
                 renderFeedUsersPanel();
