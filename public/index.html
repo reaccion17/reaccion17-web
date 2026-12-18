@@ -341,7 +341,6 @@
             transition: transform 0.22s var(--ease-spring), background-color 0.2s var(--ease-smooth);
         }
 
-        /* Icono / píldora compacta de cooldown en navbar */
         .nav-cooldown-badge {
             display: none;
             align-items: center;
@@ -368,7 +367,6 @@
             color: #7df7c6;
         }
 
-        /* Ventanita de cooldown dentro de la tarjeta de envío */
         .cooldown-status-widget {
             display: none;
             align-items: center;
@@ -3269,6 +3267,9 @@
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('button');
             if (!btn || btn.disabled) return;
+            // El sonido de confirmación del envío de video se dispara solo cuando la subida es aceptada.
+            if (btn.id === 'btn-submit-video') return;
+
             if (btn.classList.contains('btn-rate')) {
                 const val = Number(btn.dataset.rating);
                 if (val > 0) playUiClickSound('rate-pos');
@@ -5258,6 +5259,7 @@
 
                 const result = await uploadQueueFormWithProgress(formData);
                 if (result.ok) {
+                    playUiClickSound('confirm');
                     setUserLastUploadTime(username, Date.now());
                     registerSubmittedUserInLeaderboard(username);
                     setUploadProgressUI(true, 100, '¡Subida completada!');
@@ -5423,7 +5425,7 @@
                 </div>
                 <div class="rating-bar-box" aria-label="Puntuar video del -5 al +5 sin cero">
                     <div class="rating-bar-top">
-                        <span>⚡ Calificar para <strong>@${v.user}</strong></span>
+                        <span>⚡ Calificar (-5 a +5, sin 0) para <strong>@${v.user}</strong></span>
                         <span class="rating-selection-pill">Sin puntuación</span>
                     </div>
                     <div class="rating-buttons-grid">${ratingButtonsHtml}</div>
