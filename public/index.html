@@ -2573,26 +2573,26 @@
             .nav-buttons {
                 width: 100%;
                 justify-content: space-between;
-                gap: 6px;
+                gap: 5px;
                 flex-wrap: nowrap;
             }
-            .mobile-roulette-quick-btn .roulette-coming-tag {
+            .btn-roulette-soon .roulette-coming-tag {
                 display: none;
             }
-            .mobile-roulette-quick-btn {
-                padding: 9px 11px;
-                font-size: 0.76rem;
+            .btn-roulette-soon {
+                padding: 6px 8px !important;
+                font-size: 0.76rem !important;
             }
             .session-user-chip {
-                max-width: 110px;
+                max-width: 92px;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                padding: 5px 8px;
-                font-size: 0.74rem;
+                padding: 5px 7px;
+                font-size: 0.72rem;
             }
             .nav-buttons button {
-                padding: 6px 10px;
-                font-size: 0.78rem;
+                padding: 6px 8px;
+                font-size: 0.76rem;
                 white-space: nowrap;
             }
             .card {
@@ -2667,6 +2667,11 @@
         <div class="nav-buttons">
             <span id="active-session-badge" class="session-user-chip">@Usuario</span>
             <button id="btn-chat" class="active" onclick="switchView('chat')">Vista Chat</button>
+            <button id="btn-roulette-soon" type="button" class="btn-roulette-soon" onclick="openRouletteComingSoonModal()" title="Ruleta giratoria - Próximamente">
+                <span class="roulette-spin-icon" aria-hidden="true">🎡</span>
+                <span>Ruleta</span>
+                <span class="roulette-coming-tag">Coming Soon</span>
+            </button>
             <button type="button" class="btn-logout" onclick="logoutUserSession()">Salir</button>
         </div>
     </div>
@@ -2675,10 +2680,9 @@
         <button id="btn-mobile-rank-level" type="button" class="mobile-rank-trigger-btn" onclick="switchView('rank-level')">
             ✦ RANK LEVEL
         </button>
-        <button id="btn-mobile-roulette-soon" type="button" class="mobile-roulette-quick-btn" onclick="openRouletteComingSoonModal()" title="Ruleta giratoria - Próximamente">
+        <button id="btn-mobile-roulette-soon" type="button" class="mobile-roulette-quick-btn" onclick="openRouletteComingSoonModal()">
             <span class="roulette-spin-icon" aria-hidden="true">🎡</span>
-            <span>Ruleta</span>
-            <span class="roulette-coming-tag">Soon</span>
+            <span>Ruleta · Soon</span>
         </button>
     </div>
 
@@ -3395,7 +3399,7 @@
                 playUiClickSound('confirm');
             } else if (btn.classList.contains('btn-logout') || btn.classList.contains('btn-remove-my-video') || btn.classList.contains('btn-manage-del') || btn.classList.contains('btn-clear-seen')) {
                 playUiClickSound('danger');
-            } else if (btn.closest('.nav-buttons') || btn.classList.contains('btn-feed-hero') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level' || btn.id === 'btn-mobile-roulette-soon') {
+            } else if (btn.closest('.nav-buttons') || btn.classList.contains('btn-feed-hero') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level' || btn.id === 'btn-roulette-soon' || btn.id === 'btn-mobile-roulette-soon') {
                 playUiClickSound('nav');
             } else {
                 playUiClickSound('tap');
