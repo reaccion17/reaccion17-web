@@ -54,6 +54,7 @@
         }
 
         body.auth-locked .navbar,
+        body.auth-locked #brand-left-header,
         body.auth-locked #mobile-rank-trigger-wrap,
         body.auth-locked .view-section,
         body.auth-locked #rank-hype-panel,
@@ -227,9 +228,42 @@
             100% { transform: translateX(240%); }
         }
 
+        .brand-left-header {
+            position: fixed;
+            left: 20px;
+            top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 16;
+            padding: 6px 12px 6px 8px;
+            border-radius: 14px;
+            background: rgba(24, 24, 29, 0.88);
+            border: 1px solid rgba(145, 70, 255, 0.34);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(6px);
+        }
+
+        .brand-left-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid rgba(182, 128, 255, 0.42);
+        }
+
+        .brand-left-title {
+            font-size: 1.04rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
         .navbar {
             width: 100%;
-            max-width: 660px;
+            max-width: 680px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -252,19 +286,46 @@
             min-width: 0;
         }
 
-        .brand-logo {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            object-fit: cover;
-            flex-shrink: 0;
-            border: 1px solid rgba(145, 70, 255, 0.35);
+        .btn-feed-hero {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 9px 20px;
+            border-radius: 11px;
+            border: 1px solid rgba(214, 178, 255, 0.65);
+            background: linear-gradient(135deg, #9b52ff 0%, #6d22e0 100%);
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 6px 20px rgba(145, 70, 255, 0.44);
         }
 
-        .navbar h1 {
-            font-size: 1.05rem;
-            font-weight: 700;
-            white-space: nowrap;
+        .btn-feed-hero:hover {
+            transform: translateY(-1.5px);
+            filter: brightness(1.08);
+            box-shadow: 0 8px 24px rgba(145, 70, 255, 0.58);
+        }
+
+        .btn-feed-hero:active {
+            transform: scale(0.95);
+        }
+
+        .btn-feed-hero.active {
+            background: linear-gradient(135deg, #b378ff 0%, #7c32ed 100%);
+            border-color: #ffffff;
+            box-shadow: 0 0 20px rgba(169, 112, 255, 0.72);
+        }
+
+        .btn-feed-hero .play-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            line-height: 1;
         }
 
         .queue-pill {
@@ -696,7 +757,7 @@
         .rank-hype-panel {
             position: fixed;
             left: 20px;
-            top: 76px;
+            top: 66px;
             bottom: 78px;
             width: 340px;
             background:
@@ -2203,6 +2264,10 @@
                 left: 14px;
                 padding: 14px;
             }
+            .brand-left-header {
+                left: 14px;
+                top: 14px;
+            }
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-chat,
             .leaderboard-panel.visible-in-feed,
@@ -2219,6 +2284,18 @@
 
         @media (max-width: 1120px) {
             .rank-hype-panel.visible-in-chat { display: none; }
+
+            .brand-left-header {
+                position: static;
+                width: 100%;
+                max-width: 480px;
+                margin: 0 auto 8px auto;
+                padding: 8px 12px;
+                border-radius: 12px;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+
             .mobile-rank-trigger-wrap.show-on-mobile { display: block; }
             body.rank-view-open .mobile-rank-trigger-wrap { display: none !important; }
 
@@ -2280,15 +2357,17 @@
                 gap: 8px;
             }
             .brand-group {
-                flex: 1 1 auto;
+                width: 100%;
+                justify-content: space-between;
                 gap: 8px;
             }
-            .navbar h1 {
-                font-size: 0.98rem;
+            .btn-feed-hero {
+                padding: 8px 16px;
+                font-size: 0.92rem;
             }
             .queue-pill {
                 font-size: 0.72rem;
-                padding: 2px 8px;
+                padding: 3px 8px;
             }
             .nav-buttons {
                 width: 100%;
@@ -2364,16 +2443,22 @@
         </div>
     </div>
 
+    <div id="brand-left-header" class="brand-left-header">
+        <img src="/logo.png" alt="Logo Reaccion17" class="brand-left-logo" onerror="this.style.display='none'">
+        <span class="brand-left-title">Reaccion17</span>
+    </div>
+
     <div class="navbar">
         <div class="brand-group">
-            <img src="/logo.png" alt="Logo Reaccion17" class="brand-logo" onerror="this.style.display='none'">
-            <h1>Reaccion17</h1>
+            <button id="btn-feed-hero" type="button" class="btn-feed-hero" onclick="requestAdminView()">
+                <span>Feed</span>
+                <span class="play-icon" aria-hidden="true">▶</span>
+            </button>
             <span id="queue-counter-pill" class="queue-pill">Cola: 0 video/s</span>
         </div>
         <div class="nav-buttons">
             <span id="active-session-badge" class="session-user-chip">@Usuario</span>
             <button id="btn-chat" class="active" onclick="switchView('chat')">Vista Chat</button>
-            <button id="btn-admin" onclick="requestAdminView()">Feed</button>
             <button type="button" class="btn-logout" onclick="logoutUserSession()">Salir</button>
         </div>
     </div>
@@ -2499,7 +2584,7 @@
 
             <div class="mobile-rank-back-row">
                 <button type="button" class="btn-small btn-seen" onclick="switchView('chat')">← Volver a Vista Chat</button>
-                <button type="button" class="btn-small" onclick="requestAdminView()">Ir al Feed</button>
+                <button type="button" class="btn-small" onclick="requestAdminView()">Ir al Feed ▶</button>
             </div>
         </div>
     </div>
@@ -3057,7 +3142,7 @@
                 playUiClickSound('confirm');
             } else if (btn.classList.contains('btn-logout') || btn.classList.contains('btn-remove-my-video') || btn.classList.contains('btn-manage-del') || btn.classList.contains('btn-clear-seen')) {
                 playUiClickSound('danger');
-            } else if (btn.closest('.nav-buttons') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level') {
+            } else if (btn.closest('.nav-buttons') || btn.classList.contains('btn-feed-hero') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level') {
                 playUiClickSound('nav');
             } else {
                 playUiClickSound('tap');
@@ -4781,12 +4866,13 @@
 
             document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
+            document.getElementById('btn-feed-hero')?.classList.toggle('active', view === 'admin');
             document.getElementById(`view-${view}`)?.classList.add('active');
             document.body.classList.toggle('rank-view-open', view === 'rank-level');
             document.getElementById('btn-admin-panel')?.classList.toggle('active', view === 'admin-panel');
 
             if (view === 'chat' || view === 'rank-level') document.getElementById('btn-chat')?.classList.add('active');
-            else if (view !== 'admin-panel') document.getElementById(`btn-${view}`)?.classList.add('active');
+            else if (view !== 'admin' && view !== 'admin-panel') document.getElementById(`btn-${view}`)?.classList.add('active');
 
             syncUserPanelVisibility();
             renderAdminMenuSummary();
