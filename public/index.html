@@ -424,15 +424,135 @@
                 linear-gradient(155deg, rgba(24, 24, 29, 0.98) 0%, rgba(36, 20, 64, 0.96) 100%);
             border: 1px solid rgba(145, 70, 255, 0.45);
             border-radius: 20px;
-            padding: 22px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
         }
 
         .mobile-rank-back-row {
             display: flex;
             gap: 10px;
+        }
+
+        .rank-users-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
+            min-height: 0;
+        }
+
+        .rank-users-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .rank-users-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #e6d4ff;
+        }
+
+        .rank-users-count {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #d8bfff;
+            background: rgba(145, 70, 255, 0.18);
+            border: 1px solid rgba(145, 70, 255, 0.38);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .rank-users-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: 195px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .mobile-rank-view-card .rank-users-list {
+            max-height: none;
+            overflow-y: visible;
+            padding-right: 0;
+        }
+
+        .rank-user-item {
+            background: rgba(13, 13, 17, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .rank-user-item.top-rank {
+            border-color: rgba(255, 215, 64, 0.45);
+            background: rgba(255, 215, 64, 0.06);
+        }
+
+        .rank-user-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .rank-user-pos {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #d8bfff;
+            min-width: 22px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .rank-user-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .rank-user-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rank-user-rank-label {
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: #c8b8eb;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .rank-user-pts {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: #63f5b9;
+            background: rgba(0, 245, 147, 0.12);
+            border: 1px solid rgba(0, 245, 147, 0.32);
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .admin-menu-wrap {
@@ -577,16 +697,18 @@
             position: fixed;
             left: 20px;
             top: 76px;
+            bottom: 78px;
             width: 340px;
             background:
                 radial-gradient(circle at 85% 15%, rgba(145, 70, 255, 0.26), transparent 55%),
                 linear-gradient(155deg, rgba(24, 24, 29, 0.97) 0%, rgba(36, 20, 64, 0.95) 100%);
             border: 1px solid rgba(145, 70, 255, 0.42);
             border-radius: 20px;
-            padding: 20px;
+            padding: 18px;
             display: none;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
+            overflow-y: auto;
             z-index: 15;
         }
 
@@ -626,10 +748,10 @@
             background: rgba(13, 13, 17, 0.76);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 16px;
-            padding: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
 
         .rank-player-label {
@@ -642,7 +764,7 @@
         }
 
         .rank-player-name {
-            font-size: 1.42rem;
+            font-size: 1.32rem;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: #ffffff;
@@ -659,12 +781,12 @@
         .rank-status-row {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
         .rank-emblem-slot {
-            width: 68px;
-            height: 68px;
+            width: 60px;
+            height: 60px;
             border-radius: 16px;
             background: linear-gradient(145deg, rgba(145, 70, 255, 0.18), #0c0c10);
             border: 1px solid rgba(182, 128, 255, 0.45);
@@ -708,19 +830,19 @@
         .rank-status-meta {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
             min-width: 0;
         }
 
         .rank-title-text {
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 800;
             color: #f4ecff;
             transition: color 0.2s var(--ease-smooth);
         }
 
         .rank-division-text {
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             letter-spacing: 0.06em;
             text-transform: uppercase;
@@ -758,9 +880,9 @@
         }
 
         .rank-hype-footer {
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             color: var(--text-muted);
-            line-height: 1.45;
+            line-height: 1.38;
         }
 
         .user-queue-panel {
@@ -2071,15 +2193,15 @@
         .empty-state {
             text-align: center;
             color: var(--text-muted);
-            padding: 18px 0;
-            font-size: 0.86rem;
+            padding: 14px 4px;
+            font-size: 0.82rem;
         }
 
         @media (max-width: 1420px) {
             .rank-hype-panel.visible-in-chat {
                 width: 280px;
                 left: 14px;
-                padding: 16px;
+                padding: 14px;
             }
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-chat,
@@ -2132,6 +2254,25 @@
             .view-section.active {
                 overflow: visible;
                 max-width: 480px;
+            }
+            .mobile-rank-view-card {
+                padding: 16px;
+                gap: 14px;
+                border-radius: 16px;
+            }
+            .rank-user-item {
+                padding: 8px;
+                gap: 6px;
+            }
+            .rank-user-name {
+                font-size: 0.8rem;
+            }
+            .rank-user-rank-label {
+                font-size: 0.7rem;
+            }
+            .rank-user-pts {
+                font-size: 0.7rem;
+                padding: 2px 7px;
             }
             .navbar {
                 flex-wrap: wrap;
@@ -2346,6 +2487,16 @@
                 Cada 50 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.
             </p>
 
+            <div class="rank-users-section">
+                <div class="rank-users-header">
+                    <span class="rank-users-title">Rangos de usuarios (mayor a mejor)</span>
+                    <span id="mobile-rank-users-count" class="rank-users-count">0 usuarios</span>
+                </div>
+                <div id="mobile-rank-users-list" class="rank-users-list">
+                    <div class="empty-state">Aún no hay usuarios con rango registrado.</div>
+                </div>
+            </div>
+
             <div class="mobile-rank-back-row">
                 <button type="button" class="btn-small btn-seen" onclick="switchView('chat')">← Volver a Vista Chat</button>
                 <button type="button" class="btn-small" onclick="requestAdminView()">Ir al Feed</button>
@@ -2391,6 +2542,16 @@
         <p id="rank-footer-text" class="rank-hype-footer">
             Cada 50 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.
         </p>
+
+        <div class="rank-users-section">
+            <div class="rank-users-header">
+                <span class="rank-users-title">Rangos de usuarios (mayor a mejor)</span>
+                <span id="desktop-rank-users-count" class="rank-users-count">0 usuarios</span>
+            </div>
+            <div id="desktop-rank-users-list" class="rank-users-list">
+                <div class="empty-state">Aún no hay usuarios con rango registrado.</div>
+            </div>
+        </div>
     </aside>
 
     <aside id="user-queue-panel" class="user-queue-panel" aria-label="Tus videos enviados">
@@ -2869,6 +3030,8 @@
                 playTone({ freq: 560, endFreq: 760, duration: 0.065, type: 'sine', gainPeak: 0.045 });
             } else if (kind === 'rate-neg') {
                 playTone({ freq: 360, endFreq: 250, duration: 0.075, type: 'triangle', gainPeak: 0.04 });
+            } else if (kind === 'seen') {
+                playTone({ freq: 620, endFreq: 780, duration: 0.045, type: 'sine', gainPeak: 0.022, delay: 0 });
             } else if (kind === 'confirm') {
                 playTone({ freq: 523.25, endFreq: 523.25, duration: 0.065, type: 'sine', gainPeak: 0.042, delay: 0 });
                 playTone({ freq: 783.99, endFreq: 783.99, duration: 0.07, type: 'sine', gainPeak: 0.042, delay: 0.055 });
@@ -2888,7 +3051,9 @@
                 const val = Number(btn.dataset.rating);
                 if (val > 0) playUiClickSound('rate-pos');
                 else if (val < 0) playUiClickSound('rate-neg');
-            } else if (btn.classList.contains('btn-seen') || btn.classList.contains('btn-submit')) {
+            } else if (btn.classList.contains('btn-seen')) {
+                playUiClickSound('seen');
+            } else if (btn.classList.contains('btn-submit')) {
                 playUiClickSound('confirm');
             } else if (btn.classList.contains('btn-logout') || btn.classList.contains('btn-remove-my-video') || btn.classList.contains('btn-manage-del') || btn.classList.contains('btn-clear-seen')) {
                 playUiClickSound('danger');
@@ -3204,6 +3369,58 @@
                 .join(';');
         }
 
+        function renderRankUsersDirectory() {
+            const sorted = sortLeaderboardItems(leaderboard, hasServerLeaderboardSync);
+            const countText = `${sorted.length} ${sorted.length === 1 ? 'usuario' : 'usuarios'}`;
+            const lists = [
+                {
+                    listEl: document.getElementById('desktop-rank-users-list'),
+                    countEl: document.getElementById('desktop-rank-users-count')
+                },
+                {
+                    listEl: document.getElementById('mobile-rank-users-list'),
+                    countEl: document.getElementById('mobile-rank-users-count')
+                }
+            ];
+
+            lists.forEach(({ listEl, countEl }) => {
+                if (countEl) countEl.textContent = countText;
+                if (!listEl) return;
+
+                if (sorted.length === 0) {
+                    listEl.innerHTML = '<div class="empty-state">Aún no hay usuarios con rango registrado.</div>';
+                    return;
+                }
+
+                listEl.innerHTML = sorted.map((entry, idx) => {
+                    const score = clampPoints(entry.totalScore);
+                    const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
+                    const posLabel = idx === 0 ? '👑' : `#${idx + 1}`;
+                    return `
+                        <div class="rank-user-item ${idx === 0 ? 'top-rank' : ''}" data-rank-user-key="${entry.key}">
+                            <div class="rank-user-left">
+                                <span class="rank-user-pos">${posLabel}</span>
+                                <div class="leaderboard-emblem-slot" data-rank-dir-emblem="${entry.key}"></div>
+                                <div class="rank-user-meta">
+                                    <span class="rank-user-name" title="${entry.displayName}">${entry.displayName}</span>
+                                    <span class="rank-user-rank-label">${rankInfo.label}</span>
+                                </div>
+                            </div>
+                            <span class="rank-user-pts">${score} PTS</span>
+                        </div>
+                    `;
+                }).join('');
+
+                listEl.querySelectorAll('.rank-user-item').forEach((rowEl, idx) => {
+                    const entry = sorted[idx];
+                    if (!entry) return;
+                    const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, entry.totalScore);
+                    const slot = rowEl.querySelector('[data-rank-dir-emblem]');
+                    renderEmblemIntoSlot(slot, rankInfo, true);
+                });
+            });
+        }
+
         function updateRankPreviewCard() {
             const rawUser = document.getElementById('username')?.value.trim() || '';
             const clean = rawUser.replace(/^@+/, '');
@@ -3258,6 +3475,8 @@
                     ? 'Emblema exclusivo de Denora17. No se obtiene por puntos.'
                     : 'Cada 50 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.';
             }
+
+            renderRankUsersDirectory();
         }
 
         function generateVideoThumbnailDataUrl(file) {
@@ -4693,7 +4912,7 @@
             else if (e.key === 'ArrowUp') { e.preventDefault(); playUiClickSound('tap'); scrollVideo(-1); }
             else if (e.key === 'Enter' || e.key === 'Delete') {
                 const current = getCurrentFeedVideo();
-                if (current) { e.preventDefault(); playUiClickSound('confirm'); markVideoSeen(current.id); }
+                if (current) { e.preventDefault(); playUiClickSound('seen'); markVideoSeen(current.id); }
             }
         });
 
@@ -5049,6 +5268,8 @@
                 }
                 if (prevBoardSig !== nextBoardSig) {
                     renderLeaderboardPanel();
+                } else {
+                    renderRankUsersDirectory();
                 }
                 renderFeedUsersPanel();
 
