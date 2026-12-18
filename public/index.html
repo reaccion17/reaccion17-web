@@ -1053,12 +1053,6 @@
             height: 100%;
             object-fit: contain;
             display: block;
-            animation: emblemPop 0.32s var(--ease-spring);
-        }
-
-        @keyframes emblemPop {
-            from { opacity: 0.35; transform: scale(0.84); }
-            to { opacity: 1; transform: scale(1); }
         }
 
         .rank-emblem-fallback {
@@ -1432,7 +1426,6 @@
             height: 100%;
             object-fit: contain;
             display: block;
-            animation: emblemPop 0.28s var(--ease-spring);
         }
 
         .leaderboard-user-wrap {
@@ -3743,30 +3736,62 @@
                     return;
                 }
 
-                listEl.innerHTML = sorted.map((entry, idx) => {
+                listEl.querySelector('.empty-state')?.remove();
+                const existingRows = Array.from(listEl.querySelectorAll('.rank-user-item'));
+                const existingByKey = new Map(existingRows.map(el => [el.dataset.rankUserKey, el]));
+                const nextKeys = new Set(sorted.map(e => e.key));
+
+                existingRows.forEach(rowEl => {
+                    if (!nextKeys.has(rowEl.dataset.rankUserKey)) rowEl.remove();
+                });
+
+                sorted.forEach((entry, idx) => {
                     const score = clampPoints(entry.totalScore);
                     const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
                     const posLabel = idx === 0 ? '👑' : `#${idx + 1}`;
-                    return `
-                        <div class="rank-user-item ${idx === 0 ? 'top-rank' : ''}" data-rank-user-key="${entry.key}">
+                    const ptsText = `${score} PTS`;
+
+                    let rowEl = existingByKey.get(entry.key);
+                    if (!rowEl) {
+                        rowEl = document.createElement('div');
+                        rowEl.dataset.rankUserKey = entry.key;
+                        rowEl.innerHTML = `
                             <div class="rank-user-left">
-                                <span class="rank-user-pos">${posLabel}</span>
+                                <span class="rank-user-pos"></span>
                                 <div class="leaderboard-emblem-slot" data-rank-dir-emblem="${entry.key}"></div>
                                 <div class="rank-user-meta">
-                                    <span class="rank-user-name" title="${entry.displayName}">${entry.displayName}</span>
-                                    <span class="rank-user-rank-label">${rankInfo.label}</span>
+                                    <span class="rank-user-name"></span>
+                                    <span class="rank-user-rank-label"></span>
                                 </div>
                             </div>
-                            <span class="rank-user-pts">${score} PTS</span>
-                        </div>
-                    `;
-                }).join('');
+                            <span class="rank-user-pts"></span>
+                        `;
+                        listEl.appendChild(rowEl);
+                    }
 
-                listEl.querySelectorAll('.rank-user-item').forEach((rowEl, idx) => {
-                    const entry = sorted[idx];
-                    if (!entry) return;
-                    const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, entry.totalScore);
-                    const slot = rowEl.querySelector('[data-rank-dir-emblem]');
+                    if (listEl.children[idx] !== rowEl) {
+                        listEl.insertBefore(rowEl, listEl.children[idx] || null);
+                    }
+
+                    rowEl.className = `rank-user-item ${idx === 0 ? 'top-rank' : ''}`;
+                    const posEl = rowEl.querySelector('.rank-user-pos');
+                    if (posEl && posEl.textContent !== posLabel) posEl.textContent = posLabel;
+
+                    const nameEl = rowEl.querySelector('.rank-user-name');
+                    if (nameEl && nameEl.textContent !== entry.displayName) {
+                        nameEl.textContent = entry.displayName;
+                        nameEl.title = entry.displayName;
+                    }
+
+                    const rankLabelEl = rowEl.querySelector('.rank-user-rank-label');
+                    if (rankLabelEl && rankLabelEl.textContent !== rankInfo.label) {
+                        rankLabelEl.textContent = rankInfo.label;
+                    }
+
+                    const ptsEl = rowEl.querySelector('.rank-user-pts');
+                    if (ptsEl && ptsEl.textContent !== ptsText) ptsEl.textContent = ptsText;
+
+                    const slot = rowEl.querySelector(`[data-rank-dir-emblem="${entry.key}"]`);
                     renderEmblemIntoSlot(slot, rankInfo, true);
                 });
             });
