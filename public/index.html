@@ -244,36 +244,6 @@
             to { transform: rotate(-360deg); }
         }
 
-        .roulette-perks-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 12px;
-        }
-
-        .roulette-perk-item {
-            background: rgba(13, 13, 17, 0.82);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 11px;
-            padding: 9px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-            text-align: left;
-        }
-
-        .roulette-perk-title {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #f3e8ff;
-        }
-
-        .roulette-perk-desc {
-            font-size: 0.71rem;
-            color: var(--text-muted);
-            line-height: 1.3;
-        }
-
         #splash-screen {
             position: fixed;
             inset: 0;
@@ -464,32 +434,6 @@
             border-radius: 999px;
             white-space: nowrap;
             transition: transform 0.22s var(--ease-spring), background-color 0.2s var(--ease-smooth);
-        }
-
-        .nav-cooldown-badge {
-            display: none;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            padding: 3px 9px;
-            border-radius: 999px;
-            background: rgba(145, 70, 255, 0.16);
-            border: 1px solid rgba(199, 155, 255, 0.45);
-            color: #e9d8ff;
-            white-space: nowrap;
-            font-variant-numeric: tabular-nums;
-        }
-
-        .nav-cooldown-badge.active {
-            display: inline-flex;
-            animation: viewFadeIn 0.22s var(--ease-smooth);
-        }
-
-        .nav-cooldown-badge.ready {
-            background: rgba(0, 245, 147, 0.13);
-            border-color: rgba(0, 245, 147, 0.38);
-            color: #7df7c6;
         }
 
         .cooldown-status-widget {
@@ -2610,8 +2554,7 @@
                 padding: 8px 14px;
                 font-size: 0.9rem;
             }
-            .queue-pill,
-            .nav-cooldown-badge {
+            .queue-pill {
                 font-size: 0.7rem;
                 padding: 3px 8px;
             }
@@ -2664,9 +2607,6 @@
             }
             .rating-buttons-grid {
                 grid-template-columns: repeat(5, minmax(0, 1fr));
-            }
-            .roulette-perks-grid {
-                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -2730,10 +2670,6 @@
                 <span class="play-icon" aria-hidden="true">▶</span>
             </button>
             <span id="queue-counter-pill" class="queue-pill">Cola: 0 video/s</span>
-            <span id="nav-cooldown-badge" class="nav-cooldown-badge" title="Tiempo restante de cooldown">
-                <span aria-hidden="true">⏳</span>
-                <span id="nav-cooldown-time">00:00</span>
-            </span>
         </div>
         <div class="nav-buttons">
             <span id="active-session-badge" class="session-user-chip">@Usuario</span>
@@ -3078,7 +3014,7 @@
             <span class="roulette-coming-tag" style="display:inline-block; margin-bottom:8px;">COMING SOON</span>
             <h3 id="roulette-modal-title" style="margin-bottom: 8px; font-size: 1.14rem;">Ruleta de Recompensas</h3>
             <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-top: 4px;">
-                Pronto podrás girar la ruleta para conseguir objetos y ventajas especiales en Reaccion17, como saltar tiempos de espera, asignar puntuaciones iniciales a tus videos o desbloquear mejoras exclusivas. Tiren Feedback
+                Pronto podrás girar la ruleta para conseguir objetos y ventajas especiales en Reaccion17, como saltar tiempos de espera, asignar puntuaciones iniciales a tus videos o desbloquear mejoras exclusivas para tus envíos y rangos.
             </p>
 
             <div class="modal-actions" style="margin-top: 18px;">
@@ -4593,23 +4529,10 @@
             return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
         }
 
-        function formatCompactClock(ms) {
-            const totalSec = Math.max(0, Math.ceil(ms / 1000));
-            const hrs = Math.floor(totalSec / 3600);
-            const mins = Math.floor((totalSec % 3600) / 60);
-            const secs = totalSec % 60;
-            if (hrs > 0) {
-                return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            }
-            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-        }
-
         function updateCooldownWidgetUI() {
             const widgetEl = document.getElementById('cooldown-status-widget');
             const timerChipEl = document.getElementById('cooldown-timer-chip');
             const subEl = document.getElementById('cooldown-widget-sub');
-            const navBadgeEl = document.getElementById('nav-cooldown-badge');
-            const navTimeEl = document.getElementById('nav-cooldown-time');
 
             const currentUser = document.getElementById('username')?.value.trim() || '';
             const remainingMs = getRemainingLocalCooldownMs(currentUser);
@@ -4623,14 +4546,6 @@
             }
             if (subEl && isCooling) {
                 subEl.textContent = `Tiempo restante para enviar otro video: ${formatRemainingTime(remainingMs)}`;
-            }
-
-            if (navBadgeEl) {
-                navBadgeEl.classList.toggle('active', isCooling);
-                navBadgeEl.classList.remove('ready');
-            }
-            if (navTimeEl && isCooling) {
-                navTimeEl.textContent = formatCompactClock(remainingMs);
             }
         }
 
