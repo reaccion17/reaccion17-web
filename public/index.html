@@ -149,6 +149,131 @@
             box-shadow: 0 4px 14px rgba(255, 107, 107, 0.22);
         }
 
+        /* Botón Ruleta Coming Soon */
+        .btn-roulette-soon {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px !important;
+            border-radius: 8px !important;
+            border: 1px solid rgba(255, 209, 77, 0.42) !important;
+            background: linear-gradient(135deg, rgba(145, 70, 255, 0.18) 0%, rgba(255, 209, 77, 0.10) 100%) !important;
+            color: #f6e7ff !important;
+            font-size: 0.82rem !important;
+            font-weight: 700 !important;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-roulette-soon:hover {
+            transform: translateY(-1.5px);
+            border-color: rgba(255, 217, 102, 0.78) !important;
+            box-shadow: 0 4px 16px rgba(145, 70, 255, 0.28);
+            color: #ffffff !important;
+        }
+
+        .roulette-spin-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.92rem;
+            animation: rouletteSlowSpin 7s linear infinite;
+        }
+
+        .roulette-coming-tag {
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(255, 209, 77, 0.18);
+            border: 1px solid rgba(255, 209, 77, 0.48);
+            color: #ffe082;
+            line-height: 1.1;
+        }
+
+        @keyframes rouletteSlowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal Ruleta Coming Soon */
+        .roulette-modal-box {
+            max-width: 410px;
+            background:
+                radial-gradient(circle at 50% -10%, rgba(145, 70, 255, 0.26), transparent 60%),
+                var(--bg-card);
+            border: 1px solid rgba(182, 128, 255, 0.45);
+        }
+
+        .roulette-preview-wheel {
+            width: 86px;
+            height: 86px;
+            margin: 6px auto 12px auto;
+            border-radius: 50%;
+            background: conic-gradient(
+                #9146ff 0deg 90deg,
+                #00c875 90deg 180deg,
+                #ffb347 180deg 270deg,
+                #ff5c8a 270deg 360deg
+            );
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 26px rgba(145, 70, 255, 0.42);
+            animation: rouletteSlowSpin 9s linear infinite;
+        }
+
+        .roulette-preview-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #14141a;
+            border: 2px solid rgba(255, 255, 255, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            animation: rouletteCounterSpin 9s linear infinite;
+        }
+
+        @keyframes rouletteCounterSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(-360deg); }
+        }
+
+        .roulette-perks-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .roulette-perk-item {
+            background: rgba(13, 13, 17, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 11px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+        }
+
+        .roulette-perk-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #f3e8ff;
+        }
+
+        .roulette-perk-desc {
+            font-size: 0.71rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
         #splash-screen {
             position: fixed;
             inset: 0;
@@ -263,7 +388,7 @@
 
         .navbar {
             width: 100%;
-            max-width: 680px;
+            max-width: 740px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -483,24 +608,26 @@
             margin: 0 auto 10px auto;
             flex-shrink: 0;
             z-index: 9;
+            gap: 8px;
         }
 
         .mobile-rank-trigger-btn {
-            width: 100%;
-            padding: 9px 14px;
+            flex: 1;
+            padding: 9px 12px;
             border-radius: 11px;
             border: 1px solid rgba(182, 128, 255, 0.48);
             background: linear-gradient(135deg, rgba(145, 70, 255, 0.22) 0%, rgba(43, 22, 77, 0.90) 100%);
             color: #f3e8ff;
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            gap: 6px;
+            white-space: nowrap;
         }
 
         .mobile-rank-trigger-btn:hover {
@@ -513,6 +640,23 @@
             border-color: #e2cbff;
             color: #ffffff;
             box-shadow: 0 0 16px rgba(145, 70, 255, 0.45);
+        }
+
+        .mobile-roulette-quick-btn {
+            padding: 9px 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 209, 77, 0.48);
+            background: linear-gradient(135deg, rgba(145, 70, 255, 0.22) 0%, rgba(255, 209, 77, 0.12) 100%);
+            color: #fff3cc;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .admin-corner-btn {
@@ -2396,7 +2540,7 @@
                 flex-shrink: 0;
             }
 
-            .mobile-rank-trigger-wrap.show-on-mobile { display: block; }
+            .mobile-rank-trigger-wrap.show-on-mobile { display: flex; }
             body.rank-view-open .mobile-rank-trigger-wrap { display: none !important; }
 
             .user-queue-panel.visible-in-chat,
@@ -2455,6 +2599,7 @@
                 flex-wrap: wrap;
                 padding: 10px 12px;
                 gap: 8px;
+                max-width: 480px;
             }
             .brand-group {
                 width: 100%;
@@ -2462,8 +2607,8 @@
                 gap: 8px;
             }
             .btn-feed-hero {
-                padding: 8px 16px;
-                font-size: 0.92rem;
+                padding: 8px 14px;
+                font-size: 0.9rem;
             }
             .queue-pill,
             .nav-cooldown-badge {
@@ -2492,19 +2637,26 @@
             .nav-buttons {
                 width: 100%;
                 justify-content: space-between;
-                gap: 6px;
+                gap: 5px;
                 flex-wrap: nowrap;
             }
+            .btn-roulette-soon .roulette-coming-tag {
+                display: none;
+            }
+            .btn-roulette-soon {
+                padding: 6px 8px !important;
+                font-size: 0.76rem !important;
+            }
             .session-user-chip {
-                max-width: 105px;
+                max-width: 92px;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                padding: 5px 8px;
-                font-size: 0.74rem;
+                padding: 5px 7px;
+                font-size: 0.72rem;
             }
             .nav-buttons button {
-                padding: 6px 9px;
-                font-size: 0.78rem;
+                padding: 6px 8px;
+                font-size: 0.76rem;
                 white-space: nowrap;
             }
             .card {
@@ -2512,6 +2664,9 @@
             }
             .rating-buttons-grid {
                 grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+            .roulette-perks-grid {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -2583,6 +2738,11 @@
         <div class="nav-buttons">
             <span id="active-session-badge" class="session-user-chip">@Usuario</span>
             <button id="btn-chat" class="active" onclick="switchView('chat')">Vista Chat</button>
+            <button id="btn-roulette-soon" type="button" class="btn-roulette-soon" onclick="openRouletteComingSoonModal()" title="Ruleta giratoria - Próximamente">
+                <span class="roulette-spin-icon" aria-hidden="true">🎡</span>
+                <span>Ruleta</span>
+                <span class="roulette-coming-tag">Coming Soon</span>
+            </button>
             <button type="button" class="btn-logout" onclick="logoutUserSession()">Salir</button>
         </div>
     </div>
@@ -2590,6 +2750,10 @@
     <div id="mobile-rank-trigger-wrap" class="mobile-rank-trigger-wrap show-on-mobile">
         <button id="btn-mobile-rank-level" type="button" class="mobile-rank-trigger-btn" onclick="switchView('rank-level')">
             ✦ RANK LEVEL
+        </button>
+        <button id="btn-mobile-roulette-soon" type="button" class="mobile-roulette-quick-btn" onclick="openRouletteComingSoonModal()">
+            <span class="roulette-spin-icon" aria-hidden="true">🎡</span>
+            <span>Ruleta · Soon</span>
         </button>
     </div>
 
@@ -2905,6 +3069,43 @@
 
     <div class="creator-credit">by RaFah</div>
 
+    <!-- Modal Ruleta Coming Soon -->
+    <div id="roulette-soon-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roulette-modal-title">
+        <div class="modal-box roulette-modal-box" style="text-align: center;">
+            <div class="roulette-preview-wheel" aria-hidden="true">
+                <div class="roulette-preview-inner">🎡</div>
+            </div>
+            <span class="roulette-coming-tag" style="display:inline-block; margin-bottom:8px;">COMING SOON</span>
+            <h3 id="roulette-modal-title" style="margin-bottom: 6px; font-size: 1.12rem;">Ruleta de Recompensas</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.4;">
+                Pronto podrás girar la ruleta para conseguir objetos y ventajas especiales en Reaccion17:
+            </p>
+
+            <div class="roulette-perks-grid">
+                <div class="roulette-perk-item">
+                    <span class="roulette-perk-title">⚡ Saltar Cooldown</span>
+                    <span class="roulette-perk-desc">Envía otro video al instante sin esperar.</span>
+                </div>
+                <div class="roulette-perk-item">
+                    <span class="roulette-perk-title">✨ Bonus de PTS</span>
+                    <span class="roulette-perk-desc">Puntos extra para escalar rangos.</span>
+                </div>
+                <div class="roulette-perk-item">
+                    <span class="roulette-perk-title">🎟️ Pase Extra</span>
+                    <span class="roulette-perk-desc">Oportunidad adicional para tu cola.</span>
+                </div>
+                <div class="roulette-perk-item">
+                    <span class="roulette-perk-title">🎁 Objeto Misterioso</span>
+                    <span class="roulette-perk-desc">Sorpresas exclusivas del stream.</span>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-small btn-seen" onclick="closeRouletteComingSoonModal()">Entendido</button>
+            </div>
+        </div>
+    </div>
+
     <div id="admin-auth-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <div class="modal-box">
             <h3 id="auth-title" style="margin-bottom: 6px; font-size: 1.05rem;">Acceso Reaccion17</h3>
@@ -3036,6 +3237,15 @@
         };
 
         const ROMAN_TO_NUM = { I: '1', II: '2', III: '3' };
+
+        function openRouletteComingSoonModal() {
+            document.getElementById('roulette-soon-modal')?.classList.add('open');
+        }
+
+        function closeRouletteComingSoonModal() {
+            playUiClickSound('tap');
+            document.getElementById('roulette-soon-modal')?.classList.remove('open');
+        }
 
         function buildEmblemCandidates(rankInfo) {
             const rawName = String(rankInfo?.rankName || 'casualin').trim();
@@ -3267,7 +3477,6 @@
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('button');
             if (!btn || btn.disabled) return;
-            // El sonido de confirmación del envío de video se dispara solo cuando la subida es aceptada.
             if (btn.id === 'btn-submit-video') return;
 
             if (btn.classList.contains('btn-rate')) {
@@ -3280,7 +3489,7 @@
                 playUiClickSound('confirm');
             } else if (btn.classList.contains('btn-logout') || btn.classList.contains('btn-remove-my-video') || btn.classList.contains('btn-manage-del') || btn.classList.contains('btn-clear-seen')) {
                 playUiClickSound('danger');
-            } else if (btn.closest('.nav-buttons') || btn.classList.contains('btn-feed-hero') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level') {
+            } else if (btn.closest('.nav-buttons') || btn.classList.contains('btn-feed-hero') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level' || btn.id === 'btn-roulette-soon' || btn.id === 'btn-mobile-roulette-soon') {
                 playUiClickSound('nav');
             } else {
                 playUiClickSound('tap');
@@ -3843,13 +4052,14 @@
             document.getElementById('leaderboard-manage-modal')?.classList.remove('open');
         }
 
-        ['admin-auth-modal', 'leaderboard-manage-modal', 'leaderboard-confirm-modal'].forEach(id => {
+        ['admin-auth-modal', 'leaderboard-manage-modal', 'leaderboard-confirm-modal', 'roulette-soon-modal'].forEach(id => {
             const el = document.getElementById(id);
             el?.addEventListener('click', (e) => {
                 if (e.target === el) {
                     if (id === 'admin-auth-modal') closeAdminAuthModal();
                     if (id === 'leaderboard-manage-modal') closeLeaderboardManageModal();
                     if (id === 'leaderboard-confirm-modal') closeConfirmModal();
+                    if (id === 'roulette-soon-modal') closeRouletteComingSoonModal();
                 }
             });
         });
@@ -5170,12 +5380,14 @@
                 closeAdminAuthModal();
                 closeLeaderboardManageModal();
                 closeConfirmModal();
+                closeRouletteComingSoonModal();
                 return;
             }
             if (
                 document.getElementById('admin-auth-modal').classList.contains('open') ||
                 document.getElementById('leaderboard-manage-modal').classList.contains('open') ||
-                document.getElementById('leaderboard-confirm-modal').classList.contains('open')
+                document.getElementById('leaderboard-confirm-modal').classList.contains('open') ||
+                document.getElementById('roulette-soon-modal').classList.contains('open')
             ) return;
             if (!document.getElementById('view-admin').classList.contains('active')) return;
             const tag = document.activeElement ? document.activeElement.tagName : '';
