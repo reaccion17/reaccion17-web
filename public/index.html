@@ -2464,6 +2464,11 @@
         }
 
         @media (max-width: 1120px) {
+            /* Oculta únicamente el segundo botón de arriba (Ruleta) en móviles */
+            .navbar .nav-buttons #btn-roulette-soon {
+                display: none !important;
+            }
+
             .rank-hype-panel.visible-in-chat { display: none; }
 
             .brand-left-header {
