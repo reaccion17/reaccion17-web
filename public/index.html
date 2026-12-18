@@ -284,6 +284,7 @@
             align-items: center;
             gap: 10px;
             min-width: 0;
+            flex-wrap: wrap;
         }
 
         .btn-feed-hero {
@@ -338,6 +339,107 @@
             border-radius: 999px;
             white-space: nowrap;
             transition: transform 0.22s var(--ease-spring), background-color 0.2s var(--ease-smooth);
+        }
+
+        /* Icono / píldora compacta de cooldown en navbar */
+        .nav-cooldown-badge {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(145, 70, 255, 0.16);
+            border: 1px solid rgba(199, 155, 255, 0.45);
+            color: #e9d8ff;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .nav-cooldown-badge.active {
+            display: inline-flex;
+            animation: viewFadeIn 0.22s var(--ease-smooth);
+        }
+
+        .nav-cooldown-badge.ready {
+            background: rgba(0, 245, 147, 0.13);
+            border-color: rgba(0, 245, 147, 0.38);
+            color: #7df7c6;
+        }
+
+        /* Ventanita de cooldown dentro de la tarjeta de envío */
+        .cooldown-status-widget {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background:
+                linear-gradient(135deg, rgba(145, 70, 255, 0.15) 0%, rgba(36, 20, 64, 0.75) 100%);
+            border: 1px solid rgba(182, 128, 255, 0.42);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .cooldown-status-widget.active {
+            display: flex;
+            animation: viewFadeIn 0.24s var(--ease-smooth);
+        }
+
+        .cooldown-widget-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .cooldown-clock-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(145, 70, 255, 0.24);
+            border: 1px solid rgba(214, 178, 255, 0.42);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .cooldown-widget-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            min-width: 0;
+        }
+
+        .cooldown-widget-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #f3e8ff;
+        }
+
+        .cooldown-widget-sub {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cooldown-timer-chip {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: #e9d8ff;
+            background: rgba(13, 13, 17, 0.78);
+            border: 1px solid rgba(182, 128, 255, 0.48);
+            padding: 5px 10px;
+            border-radius: 9px;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            flex-shrink: 0;
         }
 
         .nav-buttons {
@@ -2365,9 +2467,29 @@
                 padding: 8px 16px;
                 font-size: 0.92rem;
             }
-            .queue-pill {
-                font-size: 0.72rem;
+            .queue-pill,
+            .nav-cooldown-badge {
+                font-size: 0.7rem;
                 padding: 3px 8px;
+            }
+            .cooldown-status-widget {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .cooldown-clock-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 0.9rem;
+            }
+            .cooldown-widget-title {
+                font-size: 0.78rem;
+            }
+            .cooldown-widget-sub {
+                font-size: 0.69rem;
+            }
+            .cooldown-timer-chip {
+                font-size: 0.78rem;
+                padding: 4px 8px;
             }
             .nav-buttons {
                 width: 100%;
@@ -2455,6 +2577,10 @@
                 <span class="play-icon" aria-hidden="true">▶</span>
             </button>
             <span id="queue-counter-pill" class="queue-pill">Cola: 0 video/s</span>
+            <span id="nav-cooldown-badge" class="nav-cooldown-badge" title="Tiempo restante de cooldown">
+                <span aria-hidden="true">⏳</span>
+                <span id="nav-cooldown-time">00:00</span>
+            </span>
         </div>
         <div class="nav-buttons">
             <span id="active-session-badge" class="session-user-chip">@Usuario</span>
@@ -2513,6 +2639,17 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+
+                    <div id="cooldown-status-widget" class="cooldown-status-widget" aria-live="polite">
+                        <div class="cooldown-widget-left">
+                            <div class="cooldown-clock-icon" aria-hidden="true">⏳</div>
+                            <div class="cooldown-widget-texts">
+                                <span class="cooldown-widget-title">Cooldown activo</span>
+                                <span id="cooldown-widget-sub" class="cooldown-widget-sub">Podrás enviar otro video en breve</span>
+                            </div>
+                        </div>
+                        <span id="cooldown-timer-chip" class="cooldown-timer-chip">0m 0s</span>
                     </div>
 
                     <button type="submit" id="btn-submit-video" class="btn-submit">Enviar a la cola</button>
@@ -3310,6 +3447,7 @@
             renderUserVideosPanel();
             renderLeaderboardPanel(true);
             syncUserPanelVisibility();
+            updateCooldownWidgetUI();
         }
 
         function logoutUserSession() {
@@ -3321,6 +3459,7 @@
             const passInput = document.getElementById('auth-password');
             if (passInput) passInput.value = '';
             setAuthMode('login');
+            updateCooldownWidgetUI();
         }
 
         ['auth-username', 'auth-password', 'auth-password-confirm'].forEach(id => {
@@ -4233,6 +4372,7 @@
             const mapObj = loadCooldownMap();
             mapObj[key] = timestampMs;
             saveCooldownMap(mapObj);
+            updateCooldownWidgetUI();
         }
 
         function setRemainingCooldownMs(username, remainingMs) {
@@ -4260,6 +4400,49 @@
             const secs = totalSec % 60;
             return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
         }
+
+        function formatCompactClock(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            if (hrs > 0) {
+                return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateCooldownWidgetUI() {
+            const widgetEl = document.getElementById('cooldown-status-widget');
+            const timerChipEl = document.getElementById('cooldown-timer-chip');
+            const subEl = document.getElementById('cooldown-widget-sub');
+            const navBadgeEl = document.getElementById('nav-cooldown-badge');
+            const navTimeEl = document.getElementById('nav-cooldown-time');
+
+            const currentUser = document.getElementById('username')?.value.trim() || '';
+            const remainingMs = getRemainingLocalCooldownMs(currentUser);
+            const isCooling = !document.body.classList.contains('auth-locked') && remainingMs > 0;
+
+            if (widgetEl) {
+                widgetEl.classList.toggle('active', isCooling);
+            }
+            if (timerChipEl && isCooling) {
+                timerChipEl.textContent = formatRemainingTime(remainingMs);
+            }
+            if (subEl && isCooling) {
+                subEl.textContent = `Tiempo restante para enviar otro video: ${formatRemainingTime(remainingMs)}`;
+            }
+
+            if (navBadgeEl) {
+                navBadgeEl.classList.toggle('active', isCooling);
+                navBadgeEl.classList.remove('ready');
+            }
+            if (navTimeEl && isCooling) {
+                navTimeEl.textContent = formatCompactClock(remainingMs);
+            }
+        }
+
+        setInterval(updateCooldownWidgetUI, 1000);
 
         function formatFileSize(bytes) {
             if (!Number.isFinite(bytes) || bytes <= 0) return '';
@@ -4560,6 +4743,7 @@
                     minutes: Number.isFinite(mins) && mins > 0 ? Math.round(mins) : 120
                 };
                 renderCooldownControls();
+                updateCooldownWidgetUI();
             } catch {}
         }
 
@@ -4570,6 +4754,7 @@
             const minutes = Number.isFinite(rawMins) && rawMins > 0 ? Math.min(10080, Math.round(rawMins)) : 120;
             cooldownConfig = { enabled: Boolean(enabled), minutes };
             renderCooldownControls();
+            updateCooldownWidgetUI();
             try {
                 await fetch(`${API_BASE}/api/settings/cooldown`, {
                     method: 'PUT',
@@ -5054,9 +5239,9 @@
             await loadCooldownSettings();
             const remainingLocalMs = getRemainingLocalCooldownMs(username);
             if (remainingLocalMs > 0) {
-                status.classList.remove('warn');
-                status.classList.add('error');
-                status.textContent = `⏳ Cooldown activo: espera ${formatRemainingTime(remainingLocalMs)} para volver a enviar.`;
+                updateCooldownWidgetUI();
+                status.classList.remove('error', 'warn');
+                status.textContent = '';
                 return;
             }
 
@@ -5100,8 +5285,8 @@
                     const serverMs = Number(result.data?.remainingMs);
                     const waitMs = Number.isFinite(serverMs) && serverMs > 0 ? serverMs : (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
                     setRemainingCooldownMs(username, waitMs);
-                    status.classList.add('error');
-                    status.textContent = result.data?.message || `⏳ Cooldown activo: espera ${formatRemainingTime(waitMs)} para volver a enviar.`;
+                    status.classList.remove('error', 'warn');
+                    status.textContent = '';
                 } else if (result.status === 503 || result.data?.maintenance === true) {
                     setUploadProgressUI(false, 0, 'Subiendo video...');
                     maintenanceConfig = {
@@ -5238,7 +5423,7 @@
                 </div>
                 <div class="rating-bar-box" aria-label="Puntuar video del -5 al +5 sin cero">
                     <div class="rating-bar-top">
-                        <span>⚡ Calificar (-5 a +5, sin 0) para <strong>@${v.user}</strong></span>
+                        <span>⚡ Calificar para <strong>@${v.user}</strong></span>
                         <span class="rating-selection-pill">Sin puntuación</span>
                     </div>
                     <div class="rating-buttons-grid">${ratingButtonsHtml}</div>
@@ -5376,6 +5561,7 @@
         precacheRankEmblems();
         loadCooldownSettings();
         loadMaintenanceSettings();
+        updateCooldownWidgetUI();
         refreshQueue();
         setInterval(refreshQueue, 4000);
     </script>
