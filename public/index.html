@@ -3389,6 +3389,50 @@
             }
         }
 
+        let lastHoverSoundAt = 0;
+
+        function playHoverSound(kind = 'soft') {
+            const ctx = getUiSoundContext();
+            if (!ctx || ctx.state !== 'running') return;
+
+            const nowMs = performance.now();
+            if (nowMs - lastHoverSoundAt < 65) return;
+            lastHoverSoundAt = nowMs;
+
+            if (kind === 'hero') {
+                playTone({ freq: 680, endFreq: 960, duration: 0.055, type: 'sine', gainPeak: 0.016 });
+            } else if (kind === 'rate-pos') {
+                playTone({ freq: 740, endFreq: 1020, duration: 0.045, type: 'sine', gainPeak: 0.013 });
+            } else if (kind === 'rate-neg') {
+                playTone({ freq: 440, endFreq: 350, duration: 0.048, type: 'triangle', gainPeak: 0.012 });
+            } else {
+                playTone({ freq: 620, endFreq: 820, duration: 0.042, type: 'sine', gainPeak: 0.013 });
+            }
+        }
+
+        document.addEventListener('pointerover', (e) => {
+            if (e.pointerType && e.pointerType !== 'mouse') return;
+
+            const target = e.target.closest(
+                'button, label.file-picker-btn-lg, label.file-change-link, .feed-user-row'
+            );
+            if (!target) return;
+
+            const related = e.relatedTarget;
+            if (related && target.contains(related)) return;
+
+            if (target instanceof HTMLButtonElement && target.disabled) return;
+
+            if (target.classList.contains('btn-feed-hero') || target.classList.contains('file-picker-btn-lg')) {
+                playHoverSound('hero');
+            } else if (target.classList.contains('btn-rate')) {
+                const val = Number(target.dataset.rating);
+                playHoverSound(val < 0 ? 'rate-neg' : 'rate-pos');
+            } else {
+                playHoverSound('soft');
+            }
+        }, { passive: true });
+
         document.addEventListener('click', (e) => {
             const btn = e.target.closest('button');
             if (!btn || btn.disabled) return;
