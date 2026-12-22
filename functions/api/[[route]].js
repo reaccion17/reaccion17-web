@@ -1,10 +1,18 @@
-const DEFAULT_USERS_DOC = { users: {}, sessions: {} };
+const DEFAULT_USERS_LIST = [];
+const DEFAULT_SESSIONS_DOC = { sessions: {} };
 const DEFAULT_STATE_DOC = {
-  queue: [],
-  history: [],
-  cooldowns: {},
-  maintenance: false,
-  scores: {},
+  items: [],
+  queueItems: [],
+  cooldown: { enabled: true, minutes: 90 },
+  cooldownSettings: { enabled: true, minutes: 90 },
+  maintenance: {
+    enabled: false,
+    message: "La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.",
+  },
+  leaderboard: [],
+  leaderboardByUser: [],
+  ratingHistory: [],
+  lastUploadByUser: {},
 };
 
 function jsonResponse(data, status = 200, extraHeaders = {}) {
@@ -122,52 +130,141 @@ async function writeSupabaseJson(env, objectPath, payload) {
 }
 
 function normalizeUsersDoc(raw) {
-  const doc = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
+  const users = {};
+  let sourceFormat = "array";
+  let inlineSessions = {};
 
-  if (!doc.users || typeof doc.users !== "object" || Array.isArray(doc.users)) {
-    const entries = Object.entries(doc).filter(
-      ([k, v]) =>
-        k !== "users" &&
-        k !== "sessions" &&
-        v &&
-        typeof v === "object" &&
-        !Array.isArray(v)
-    );
-    doc.users = Object.fromEntries(
-      entries.map(([k, v]) => [String(k).trim().toLowerCase(), v])
-    );
-    for (const [k] of entries) delete doc[k];
-  } else {
-    const normalizedUsers = {};
+  if (Array.isArray(raw)) {
+    sourceFormat = "array";
+    for (const item of raw) {
+      if (!item || typeof item !== "object") continue;
+      const key = String(item.key || item.username || "").trim().toLowerCase();
+      if (!key) continue;
+      users[key] = { ...item, key };
+    }
+    return { users, _sourceFormat: sourceFormat, _inlineSessions: inlineSessions };
+  }
+
+  sourceFormat = "object";
+  const doc = raw && typeof raw === "object" ? { ...raw } : {};
+
+  if (doc.users && typeof doc.users === "object" && !Array.isArray(doc.users)) {
     for (const [k, v] of Object.entries(doc.users)) {
       if (v && typeof v === "object") {
-        normalizedUsers[String(k).trim().toLowerCase()] = v;
+        const key = String(v.key || k).trim().toLowerCase();
+        users[key] = { ...v, key };
       }
     }
-    doc.users = normalizedUsers;
+  } else {
+    for (const [k, v] of Object.entries(doc)) {
+      if (k === "sessions" || !v || typeof v !== "object" || Array.isArray(v)) continue;
+      const key = String(v.key || k).trim().toLowerCase();
+      users[key] = { ...v, key };
+    }
   }
 
-  if (!doc.sessions || typeof doc.sessions !== "object" || Array.isArray(doc.sessions)) {
-    doc.sessions = {};
+  if (doc.sessions && typeof doc.sessions === "object" && !Array.isArray(doc.sessions)) {
+    inlineSessions = doc.sessions;
   }
 
-  return doc;
+  return { users, _sourceFormat: sourceFormat, _inlineSessions: inlineSessions };
+}
+
+function serializeUsersDoc(usersDoc) {
+  const list = Object.values(usersDoc.users || {});
+  if (usersDoc._sourceFormat === "object") {
+    return {
+      users: Object.fromEntries(list.map((u) => [u.key, u])),
+      sessions: usersDoc._inlineSessions || {},
+    };
+  }
+  return list;
+}
+
+function normalizeSessionsDoc(raw, inlineSessions = {}) {
+  const doc = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
+  const sessions =
+    doc.sessions && typeof doc.sessions === "object" && !Array.isArray(doc.sessions)
+      ? { ...doc.sessions }
+      : {};
+
+  for (const [token, sess] of Object.entries(inlineSessions || {})) {
+    if (!sessions[token] && sess && typeof sess === "object") {
+      sessions[token] = sess;
+    }
+  }
+
+  return { sessions };
 }
 
 function normalizeStateDoc(raw) {
   const doc = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
-  if (!Array.isArray(doc.queue)) doc.queue = [];
-  if (!Array.isArray(doc.history)) doc.history = [];
-  if (!doc.cooldowns || typeof doc.cooldowns !== "object" || Array.isArray(doc.cooldowns)) {
-    doc.cooldowns = {};
-  }
-  if (typeof doc.maintenance !== "boolean") {
-    doc.maintenance = Boolean(doc.maintenance);
-  }
-  if (!doc.scores || typeof doc.scores !== "object" || Array.isArray(doc.scores)) {
-    doc.scores = {};
-  }
-  return doc;
+
+  const items = Array.isArray(doc.items)
+    ? doc.items
+    : Array.isArray(doc.queueItems)
+      ? doc.queueItems
+      : Array.isArray(doc.queue)
+        ? doc.queue
+        : [];
+  const queueItems = Array.isArray(doc.queueItems) ? doc.queueItems : items;
+
+  const cooldown =
+    doc.cooldown && typeof doc.cooldown === "object" && !Array.isArray(doc.cooldown)
+      ? doc.cooldown
+      : doc.cooldownSettings && typeof doc.cooldownSettings === "object"
+        ? doc.cooldownSettings
+        : DEFAULT_STATE_DOC.cooldown;
+
+  const cooldownSettings =
+    doc.cooldownSettings && typeof doc.cooldownSettings === "object"
+      ? doc.cooldownSettings
+      : cooldown;
+
+  const maintenance =
+    doc.maintenance && typeof doc.maintenance === "object" && !Array.isArray(doc.maintenance)
+      ? {
+          enabled: Boolean(doc.maintenance.enabled),
+          message:
+            typeof doc.maintenance.message === "string"
+              ? doc.maintenance.message
+              : DEFAULT_STATE_DOC.maintenance.message,
+        }
+      : {
+          enabled: Boolean(doc.maintenance),
+          message: DEFAULT_STATE_DOC.maintenance.message,
+        };
+
+  const leaderboard = Array.isArray(doc.leaderboard) ? doc.leaderboard : [];
+  const leaderboardByUser = Array.isArray(doc.leaderboardByUser)
+    ? doc.leaderboardByUser
+    : leaderboard.map((entry) => [entry?.key || "", entry]).filter(([k]) => Boolean(k));
+
+  const ratingHistory = Array.isArray(doc.ratingHistory)
+    ? doc.ratingHistory
+    : Array.isArray(doc.history)
+      ? doc.history
+      : [];
+
+  const lastUploadByUser =
+    doc.lastUploadByUser && typeof doc.lastUploadByUser === "object" && !Array.isArray(doc.lastUploadByUser)
+      ? doc.lastUploadByUser
+      : doc.cooldowns && typeof doc.cooldowns === "object"
+        ? doc.cooldowns
+        : {};
+
+  return {
+    ...doc,
+    items,
+    queueItems,
+    cooldown,
+    cooldownSettings,
+    maintenance,
+    leaderboard,
+    leaderboardByUser,
+    ratingHistory,
+    lastUploadByUser,
+  };
 }
 
 function timingSafeEqualHex(a, b) {
@@ -237,13 +334,34 @@ function generateToken() {
 }
 
 async function loadUsersDoc(env) {
-  const raw = await readSupabaseJson(env, ["users.json", "state/users.json"], DEFAULT_USERS_DOC);
+  const raw = await readSupabaseJson(env, ["users.json", "state/users.json"], DEFAULT_USERS_LIST);
   return normalizeUsersDoc(raw);
+}
+
+async function loadSessionsDoc(env, inlineSessions = {}) {
+  const raw = await readSupabaseJson(env, ["sessions.json", "state/sessions.json"], DEFAULT_SESSIONS_DOC);
+  return normalizeSessionsDoc(raw, inlineSessions);
 }
 
 async function loadStateDoc(env) {
   const raw = await readSupabaseJson(env, ["state.json", "state/state.json"], DEFAULT_STATE_DOC);
   return normalizeStateDoc(raw);
+}
+
+function getUserRankInfo(state, userKey) {
+  const key = String(userKey || "").trim().toLowerCase();
+  const fromList = Array.isArray(state.leaderboard)
+    ? state.leaderboard.find((entry) => String(entry?.key || "").toLowerCase() === key)
+    : null;
+  if (fromList) return fromList;
+
+  if (Array.isArray(state.leaderboardByUser)) {
+    const pair = state.leaderboardByUser.find(
+      ([k]) => String(k || "").toLowerCase() === key
+    );
+    if (pair && pair[1]) return pair[1];
+  }
+  return null;
 }
 
 async function handleRegister(request, env) {
@@ -266,7 +384,6 @@ async function handleRegister(request, env) {
   }
 
   const usersDoc = await loadUsersDoc(env);
-
   if (usersDoc.users[userKey]) {
     return jsonResponse({ error: "Ese usuario ya existe." }, 409);
   }
@@ -275,29 +392,36 @@ async function handleRegister(request, env) {
   const isAdmin = userKey === "rafahh" || userKey === "denora17";
 
   usersDoc.users[userKey] = {
+    key: userKey,
     username,
     passwordHash,
     role: isAdmin ? "admin" : "user",
-    points: 0,
     createdAt: Date.now(),
   };
 
+  await writeSupabaseJson(env, "users.json", serializeUsersDoc(usersDoc));
+
+  const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
   const token = generateToken();
-  usersDoc.sessions[token] = {
+  sessionsDoc.sessions[token] = {
     username,
     userKey,
     createdAt: Date.now(),
   };
+  await writeSupabaseJson(env, "sessions.json", sessionsDoc);
 
-  await writeSupabaseJson(env, "users.json", usersDoc);
+  const state = await loadStateDoc(env);
+  const rankEntry = getUserRankInfo(state, userKey);
 
   return jsonResponse({
     ok: true,
     token,
     user: {
+      key: userKey,
       username,
       role: usersDoc.users[userKey].role,
-      points: 0,
+      totalScore: Number(rankEntry?.totalScore || 0),
+      rank: rankEntry?.rank || null,
     },
   });
 }
@@ -325,28 +449,44 @@ async function handleLogin(request, env) {
     return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
   }
 
-  const storedHash = user.passwordHash || user.hash || "";
+  const storedHash = String(user.passwordHash || user.hash || "");
+  if (!storedHash.startsWith("cf:")) {
+    return jsonResponse(
+      {
+        error:
+          "Cuenta en formato anterior (salt:hash). Migra users.json a hashes cf: o restablece la clave.",
+        code: "LEGACY_HASH",
+      },
+      401
+    );
+  }
+
   const ok = await verifyPasswordCf(password, storedHash);
   if (!ok) {
     return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
   }
 
+  const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
   const token = generateToken();
-  usersDoc.sessions[token] = {
+  sessionsDoc.sessions[token] = {
     username: user.username || usernameRaw,
     userKey,
     createdAt: Date.now(),
   };
+  await writeSupabaseJson(env, "sessions.json", sessionsDoc);
 
-  await writeSupabaseJson(env, "users.json", usersDoc);
+  const state = await loadStateDoc(env);
+  const rankEntry = getUserRankInfo(state, userKey);
 
   return jsonResponse({
     ok: true,
     token,
     user: {
+      key: userKey,
       username: user.username || usernameRaw,
-      role: user.role || "user",
-      points: Number(user.points || 0),
+      role: user.role || (userKey === "rafahh" || userKey === "denora17" ? "admin" : "user"),
+      totalScore: Number(rankEntry?.totalScore || 0),
+      rank: rankEntry?.rank || null,
     },
   });
 }
@@ -356,18 +496,25 @@ async function handleAuthMe(request, env) {
   if (!token) return jsonResponse({ error: "No autenticado." }, 401);
 
   const usersDoc = await loadUsersDoc(env);
-  const session = usersDoc.sessions[token];
+  const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
+  const session = sessionsDoc.sessions[token];
   if (!session) return jsonResponse({ error: "Sesión inválida o expirada." }, 401);
 
-  const user = usersDoc.users[session.userKey];
+  const userKey = String(session.userKey || "").toLowerCase();
+  const user = usersDoc.users[userKey];
   if (!user) return jsonResponse({ error: "Usuario no encontrado." }, 401);
+
+  const state = await loadStateDoc(env);
+  const rankEntry = getUserRankInfo(state, userKey);
 
   return jsonResponse({
     ok: true,
     user: {
+      key: userKey,
       username: user.username || session.username,
-      role: user.role || "user",
-      points: Number(user.points || 0),
+      role: user.role || (userKey === "rafahh" || userKey === "denora17" ? "admin" : "user"),
+      totalScore: Number(rankEntry?.totalScore || 0),
+      rank: rankEntry?.rank || null,
     },
   });
 }
@@ -376,9 +523,10 @@ async function handleLogout(request, env) {
   const token = getBearerToken(request);
   if (token) {
     const usersDoc = await loadUsersDoc(env);
-    if (usersDoc.sessions[token]) {
-      delete usersDoc.sessions[token];
-      await writeSupabaseJson(env, "users.json", usersDoc);
+    const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
+    if (sessionsDoc.sessions[token]) {
+      delete sessionsDoc.sessions[token];
+      await writeSupabaseJson(env, "sessions.json", sessionsDoc);
     }
   }
   return jsonResponse({ ok: true });
@@ -439,21 +587,47 @@ export async function onRequest(context) {
 
     if (request.method === "GET" && route === "maintenance") {
       const state = await loadStateDoc(env);
-      return jsonResponse({ ok: true, maintenance: state.maintenance });
+      return jsonResponse({
+        ok: true,
+        enabled: state.maintenance.enabled,
+        message: state.maintenance.message,
+        maintenance: state.maintenance,
+      });
     }
 
     if (request.method === "GET" && route === "cooldown") {
       const url = new URL(request.url);
       const userKey = String(url.searchParams.get("user") || "").trim().toLowerCase();
       const state = await loadStateDoc(env);
-      const until = Number(state.cooldowns[userKey] || 0);
+      const lastUpload = Number(state.lastUploadByUser[userKey] || 0);
+      const minutes = Number(state.cooldown?.minutes ?? state.cooldownSettings?.minutes ?? 90);
+      const enabled = Boolean(state.cooldown?.enabled ?? state.cooldownSettings?.enabled ?? true);
+      const until = enabled && lastUpload ? lastUpload + minutes * 60 * 1000 : 0;
       const remainingMs = Math.max(0, until - Date.now());
-      return jsonResponse({ ok: true, remainingMs, until });
+      return jsonResponse({
+        ok: true,
+        enabled,
+        minutes,
+        remainingMs,
+        until,
+        cooldown: state.cooldown,
+      });
     }
 
-    if (request.method === "GET" && route === "queue") {
+    if (request.method === "GET" && route === "queue" || request.method === "GET" && route === "state") {
       const state = await loadStateDoc(env);
-      return jsonResponse({ ok: true, queue: state.queue });
+      return jsonResponse({
+        ok: true,
+        items: state.items,
+        queue: state.queueItems,
+        queueItems: state.queueItems,
+        cooldown: state.cooldown,
+        cooldownSettings: state.cooldownSettings,
+        maintenance: state.maintenance,
+        leaderboard: state.leaderboard,
+        leaderboardByUser: state.leaderboardByUser,
+        lastUploadByUser: state.lastUploadByUser,
+      });
     }
 
     if (request.method === "GET" && route === "feed") {
@@ -463,8 +637,13 @@ export async function onRequest(context) {
       const state = await loadStateDoc(env);
       return jsonResponse({
         ok: true,
-        queue: state.queue,
-        history: state.history,
+        items: state.items,
+        queue: state.queueItems,
+        queueItems: state.queueItems,
+        history: state.ratingHistory,
+        ratingHistory: state.ratingHistory,
+        leaderboard: state.leaderboard,
+        leaderboardByUser: state.leaderboardByUser,
         maintenance: state.maintenance,
       });
     }
