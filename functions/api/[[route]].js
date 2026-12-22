@@ -1,18 +1,13 @@
-const STATE_PATH = "state/state.json";
-const USERS_PATH = "state/users.json";
-const CLIPS_PREFIX = "clips";
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB por clip (ajusta si quieres proteger más el egress)
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14;
-
-const DEFAULT_SETTINGS = {
-  maxQueue: 40,
-  cooldownSeconds: 30,
-  allowedExtensions: [".mp4", ".webm", ".mov"],
-  maxVideoBytes: MAX_VIDEO_BYTES,
-  autoDeleteOnSeen: true,
+const DEFAULT_USERS_DOC = { users: {}, sessions: {} };
+const DEFAULT_STATE_DOC = {
+  queue: [],
+  history: [],
+  cooldowns: {},
+  maintenance: false,
+  scores: {},
 };
 
-function json(data, status = 200, extraHeaders = {}) {
+function jsonResponse(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
@@ -23,123 +18,130 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
-function getConfig(env) {
-  const url = String(env.SUPABASE_URL || "").replace(/\/+$/, "");
-  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || "");
-  const bucket = String(env.SUPABASE_BUCKET || "reaccion17-videos");
-  if (!url || !key || !bucket) {
-    throw new Error("Faltan SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY o SUPABASE_BUCKET en Cloudflare Pages.");
+function getSupabaseConfig(env) {
+  const url = String(env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+  const bucket = String(env.SUPABASE_BUCKET || "reaccion17-videos").trim();
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  if (!url || !bucket || !key) {
+    throw new Error("Faltan variables de Supabase en Cloudflare (SUPABASE_URL, SUPABASE_BUCKET, SUPABASE_SERVICE_ROLE_KEY).");
   }
-  return { url, key, bucket };
+  return { url, bucket, key };
 }
 
-function encodeStoragePath(objectPath) {
-  return String(objectPath)
+function encodeObjectPath(objectPath) {
+  return String(objectPath || "")
     .split("/")
     .filter(Boolean)
     .map(encodeURIComponent)
     .join("/");
 }
 
-function storageHeaders(cfg, extra = {}) {
-  return {
-    Authorization: `Bearer ${cfg.key}`,
-    apikey: cfg.key,
-    ...extra,
-  };
-}
+async function readSupabaseJson(env, objectPath, fallbackValue) {
+  const { url, bucket, key } = getSupabaseConfig(env);
+  const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeObjectPath(objectPath)}`;
 
-async function sbGetObject(cfg, objectPath, extraHeaders = {}) {
-  const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodeStoragePath(objectPath)}`;
-  return fetch(endpoint, {
-    method: "GET",
-    headers: storageHeaders(cfg, extraHeaders),
-  });
-}
-
-async function sbPutObject(cfg, objectPath, body, contentType = "application/octet-stream", upsert = true) {
-  const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodeStoragePath(objectPath)}`;
   const res = await fetch(endpoint, {
-    method: "POST",
-    headers: storageHeaders(cfg, {
-      "Content-Type": contentType,
-      "x-upsert": upsert ? "true" : "false",
-    }),
-    body,
+    headers: {
+      Authorization: `Bearer ${key}`,
+      apikey: key,
+    },
   });
+
+  if (res.status === 404) return structuredClone(fallbackValue);
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`Supabase Storage upload falló (${res.status}): ${text}`);
+    throw new Error(`Supabase read ${objectPath} (${res.status}): ${text.slice(0, 140)}`);
   }
-}
 
-async function sbDeleteObject(cfg, objectPath) {
-  if (!objectPath) return;
-  const endpoint = `${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${encodeStoragePath(objectPath)}`;
-  const res = await fetch(endpoint, {
-    method: "DELETE",
-    headers: storageHeaders(cfg),
-  });
-  if (!res.ok && res.status !== 404) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Supabase Storage delete falló (${res.status}): ${text}`);
-  }
-}
+  const rawText = await res.text();
+  if (!rawText.trim()) return structuredClone(fallbackValue);
 
-async function readJsonState(cfg, path, fallback) {
-  const res = await sbGetObject(cfg, path);
-  if (res.status === 404 || res.status === 400) {
-    return structuredClone(fallback);
-  }
-  if (!res.ok) {
-    throw new Error(`Error leyendo ${path} en Supabase (${res.status})`);
-  }
   try {
-    return await res.json();
+    return JSON.parse(rawText);
   } catch {
-    return structuredClone(fallback);
+    return structuredClone(fallbackValue);
   }
 }
 
-async function writeJsonState(cfg, path, data) {
-  const payload = JSON.stringify(data, null, 2);
-  await sbPutObject(cfg, path, payload, "application/json; charset=utf-8", true);
-}
+async function writeSupabaseJson(env, objectPath, payload) {
+  const { url, bucket, key } = getSupabaseConfig(env);
+  const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeObjectPath(objectPath)}`;
 
-function getRankInfo(points) {
-  const p = Number(points) || 0;
-  if (p >= 600) return { name: "Estrellato", division: null, points: p, key: "estrellato" };
-  if (p >= 450) {
-    const rem = p - 450;
-    const div = rem >= 100 ? "III" : rem >= 50 ? "II" : "I";
-    return { name: "Clip Maestro", division: div, points: p, key: "clip_maestro" };
+  const res = await fetch(endpoint, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      apikey: key,
+      "Content-Type": "application/json; charset=utf-8",
+      "x-upsert": "true",
+    },
+    body: JSON.stringify(payload, null, 2),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`Supabase write ${objectPath} (${res.status}): ${text.slice(0, 140)}`);
   }
-  if (p >= 380) return { name: "Veterano", division: null, points: p, key: "veterano" };
-  if (p >= 300) return { name: "Diamante", division: null, points: p, key: "diamante" };
-  if (p >= 220) return { name: "Platino", division: null, points: p, key: "platino" };
-  if (p >= 150) return { name: "Oro", division: null, points: p, key: "oro" };
-  if (p >= 90) return { name: "Plata", division: null, points: p, key: "plata" };
-  if (p >= 40) return { name: "Bronce", division: null, points: p, key: "bronce" };
-  return { name: "Casualin", division: null, points: p, key: "casualin" };
 }
 
-function normalizeUserKey(name) {
-  return String(name || "").trim().toLowerCase();
+function normalizeUsersDoc(raw) {
+  const doc = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
+
+  if (!doc.users || typeof doc.users !== "object" || Array.isArray(doc.users)) {
+    const entries = Object.entries(doc).filter(
+      ([k, v]) => k !== "users" && k !== "sessions" && v && typeof v === "object" && !Array.isArray(v)
+    );
+    doc.users = Object.fromEntries(
+      entries.map(([k, v]) => [String(k).trim().toLowerCase(), v])
+    );
+    for (const [k] of entries) delete doc[k];
+  } else {
+    const normalizedUsers = {};
+    for (const [k, v] of Object.entries(doc.users)) {
+      if (v && typeof v === "object") {
+        normalizedUsers[String(k).trim().toLowerCase()] = v;
+      }
+    }
+    doc.users = normalizedUsers;
+  }
+
+  if (!doc.sessions || typeof doc.sessions !== "object" || Array.isArray(doc.sessions)) {
+    doc.sessions = {};
+  }
+
+  return doc;
 }
 
-function toHex(bytes) {
-  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+function normalizeStateDoc(raw) {
+  const doc = raw && typeof raw === "object" && !Array.isArray(raw) ? { ...raw } : {};
+  if (!Array.isArray(doc.queue)) doc.queue = [];
+  if (!Array.isArray(doc.history)) doc.history = [];
+  if (!doc.cooldowns || typeof doc.cooldowns !== "object" || Array.isArray(doc.cooldowns)) {
+    doc.cooldowns = {};
+  }
+  if (typeof doc.maintenance !== "boolean") {
+    doc.maintenance = Boolean(doc.maintenance);
+  }
+  if (!doc.scores || typeof doc.scores !== "object" || Array.isArray(doc.scores)) {
+    doc.scores = {};
+  }
+  return doc;
 }
 
-function randomHex(len = 16) {
-  const arr = new Uint8Array(len);
-  crypto.getRandomValues(arr);
-  return toHex(arr);
+function timingSafeEqualHex(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
-async function hashPasswordCF(password, saltHex = null) {
-  const salt = saltHex || randomHex(16);
+async function hashPasswordCf(password, saltHex = null, iterations = 100000) {
   const enc = new TextEncoder();
+  const saltBytes = saltHex
+    ? Uint8Array.from(saltHex.match(/.{1,2}/g).map((h) => parseInt(h, 16)))
+    : crypto.getRandomValues(new Uint8Array(16));
+
+  const saltOut = Array.from(saltBytes, (b) => b.toString(16).padStart(2, "0")).join("");
   const keyMaterial = await crypto.subtle.importKey(
     "raw",
     enc.encode(password),
@@ -148,465 +150,289 @@ async function hashPasswordCF(password, saltHex = null) {
     ["deriveBits"]
   );
   const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      salt: enc.encode(salt),
-      iterations: 100000,
-      hash: "SHA-256",
-    },
+    { name: "PBKDF2", salt: saltBytes, iterations, hash: "SHA-256" },
     keyMaterial,
     256
   );
-  return `cf:${salt}:${toHex(new Uint8Array(bits))}`;
+  const hashOut = Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, "0")).join("");
+  return `cf:${iterations}:${saltOut}:${hashOut}`;
 }
 
-async function verifyPasswordCF(password, storedHash) {
-  if (!storedHash || !storedHash.startsWith("cf:")) return false;
+async function verifyPasswordCf(password, storedHash) {
+  if (typeof storedHash !== "string" || !storedHash.startsWith("cf:")) return false;
   const parts = storedHash.split(":");
-  if (parts.length !== 3) return false;
-  const [, salt, expectedHex] = parts;
-  const computed = await hashPasswordCF(password, salt);
-  const computedHex = computed.split(":")[2];
-  if (computedHex.length !== expectedHex.length) return false;
-  let diff = 0;
-  for (let i = 0; i < computedHex.length; i++) {
-    diff |= computedHex.charCodeAt(i) ^ expectedHex.charCodeAt(i);
-  }
-  return diff === 0;
+  if (parts.length !== 4) return false;
+  const iterations = Number(parts[1]);
+  const saltHex = parts[2];
+  const expectedHex = parts[3];
+  if (!Number.isFinite(iterations) || iterations <= 0 || !saltHex || !expectedHex) return false;
+
+  const computed = await hashPasswordCf(password, saltHex, iterations);
+  const computedHex = computed.split(":")[3] || "";
+  return timingSafeEqualHex(computedHex, expectedHex);
 }
 
 function getBearerToken(request) {
   const auth = request.headers.get("Authorization") || "";
-  if (auth.startsWith("Bearer ")) return auth.slice(7).trim();
-  return "";
+  if (auth.toLowerCase().startsWith("bearer ")) return auth.slice(7).trim();
+  return (request.headers.get("x-session-token") || "").trim();
 }
 
-function isStreamerKeyValid(request, env) {
+function isStreamerAuthorized(request, env) {
   const expected = String(env.STREAMER_KEY || "").trim();
   if (!expected) return false;
-  const headerKey = (request.headers.get("x-streamer-key") || "").trim();
-  const token = getBearerToken(request);
-  return headerKey === expected || token === expected;
+  const provided = (
+    request.headers.get("x-streamer-key") ||
+    request.headers.get("x-admin-key") ||
+    ""
+  ).trim();
+  return Boolean(provided) && provided === expected;
 }
 
-function sanitizeExtension(filename = "") {
-  const lower = String(filename).toLowerCase();
-  const match = lower.match(/\.(mp4|webm|mov)$/);
-  return match ? `.${match[1]}` : ".mp4";
+function generateToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function guessContentType(ext) {
-  if (ext === ".webm") return "video/webm";
-  if (ext === ".mov") return "video/quicktime";
-  return "video/mp4";
-}
+async function handleRegister(request, env) {
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: "JSON inválido." }, 400);
+  }
 
-function ensureUserRecord(usersDoc, username) {
-  const key = normalizeUserKey(username);
-  if (!usersDoc.users[key]) {
-    usersDoc.users[key] = {
-      username: String(username).trim(),
-      passwordHash: null,
+  const username = String(body.username || "").trim();
+  const password = String(body.password || "");
+  const userKey = username.toLowerCase();
+
+  if (!/^[a-zA-Z0-9_.-]{2,24}$/.test(username)) {
+    return jsonResponse({ error: "Usuario inválido (2-24 caracteres, sin espacios)." }, 400);
+  }
+  if (password.length < 4) {
+    return jsonResponse({ error: "La contraseña debe tener al menos 4 caracteres." }, 400);
+  }
+
+  const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
+  const usersDoc = normalizeUsersDoc(rawUsers);
+
+  if (usersDoc.users[userKey]) {
+    return jsonResponse({ error: "Ese usuario ya existe." }, 409);
+  }
+
+  const passwordHash = await hashPasswordCf(password);
+  const isAdmin = userKey === "rafahh" || userKey === "denora17";
+
+  usersDoc.users[userKey] = {
+    username,
+    passwordHash,
+    role: isAdmin ? "admin" : "user",
+    points: 0,
+    createdAt: Date.now(),
+  };
+
+  const token = generateToken();
+  usersDoc.sessions[token] = {
+    username,
+    userKey,
+    createdAt: Date.now(),
+  };
+
+  await writeSupabaseJson(env, "users.json", usersDoc);
+
+  return jsonResponse({
+    ok: true,
+    token,
+    user: {
+      username,
+      role: usersDoc.users[userKey].role,
       points: 0,
-      clipsSubmitted: 0,
-      clipsRated: 0,
-      createdAt: new Date().toISOString(),
-    };
-  }
-  return usersDoc.users[key];
+    },
+  });
 }
 
-function cleanExpiredSessions(usersDoc) {
-  const now = Date.now();
-  const sessions = usersDoc.sessions || {};
-  for (const [token, sess] of Object.entries(sessions)) {
-    if (!sess || !sess.expiresAt || sess.expiresAt < now) {
-      delete sessions[token];
-    }
+async function handleLogin(request, env) {
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: "JSON inválido." }, 400);
   }
-  usersDoc.sessions = sessions;
+
+  const usernameRaw = String(body.username || "").trim();
+  const password = String(body.password || "");
+  const userKey = usernameRaw.toLowerCase();
+
+  if (!userKey || !password) {
+    return jsonResponse({ error: "Usuario y contraseña obligatorios." }, 400);
+  }
+
+  const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
+  const usersDoc = normalizeUsersDoc(rawUsers);
+  const user = usersDoc.users[userKey];
+
+  if (!user || typeof user !== "object") {
+    return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
+  }
+
+  const storedHash = user.passwordHash || user.hash || "";
+  const ok = await verifyPasswordCf(password, storedHash);
+  if (!ok) {
+    return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
+  }
+
+  const token = generateToken();
+  usersDoc.sessions[token] = {
+    username: user.username || usernameRaw,
+    userKey,
+    createdAt: Date.now(),
+  };
+
+  await writeSupabaseJson(env, "users.json", usersDoc);
+
+  return jsonResponse({
+    ok: true,
+    token,
+    user: {
+      username: user.username || usernameRaw,
+      role: user.role || "user",
+      points: Number(user.points || 0),
+    },
+  });
 }
 
-async function handleApi(request, env, subPath) {
-  const cfg = getConfig(env);
-  const method = request.method.toUpperCase();
-  const parts = subPath.split("/").filter(Boolean);
+async function handleAuthMe(request, env) {
+  const token = getBearerToken(request);
+  if (!token) return jsonResponse({ error: "No autenticado." }, 401);
 
-  // GET /api/health
-  if (method === "GET" && parts.length === 1 && parts[0] === "health") {
-    return json({ ok: true, storage: "supabase", bucket: cfg.bucket });
-  }
+  const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
+  const usersDoc = normalizeUsersDoc(rawUsers);
+  const session = usersDoc.sessions[token];
+  if (!session) return jsonResponse({ error: "Sesión inválida o expirada." }, 401);
 
-  // AUTH
-  if (parts[0] === "auth") {
-    const usersDoc = await readJsonState(cfg, USERS_PATH, { users: {}, sessions: {} });
-    cleanExpiredSessions(usersDoc);
+  const user = usersDoc.users[session.userKey];
+  if (!user) return jsonResponse({ error: "Usuario no encontrado." }, 401);
 
-    if (method === "POST" && parts[1] === "register") {
-      const body = await request.json().catch(() => ({}));
-      const username = String(body.username || "").trim();
-      const password = String(body.password || "");
-      if (username.length < 2 || username.length > 24) {
-        return json({ error: "El usuario debe tener entre 2 y 24 caracteres." }, 400);
-      }
-      if (password.length < 4) {
-        return json({ error: "La contraseña debe tener al menos 4 caracteres." }, 400);
-      }
+  return jsonResponse({
+    ok: true,
+    user: {
+      username: user.username || session.username,
+      role: user.role || "user",
+      points: Number(user.points || 0),
+    },
+  });
+}
 
-      const key = normalizeUserKey(username);
-      const existing = usersDoc.users[key];
-      if (existing && existing.passwordHash) {
-        return json({ error: "Ese usuario ya está registrado." }, 409);
-      }
-
-      const record = ensureUserRecord(usersDoc, username);
-      record.username = username;
-      record.passwordHash = await hashPasswordCF(password);
-
-      const token = randomHex(24);
-      usersDoc.sessions[token] = {
-        key,
-        expiresAt: Date.now() + SESSION_TTL_MS,
-      };
-      await writeJsonState(cfg, USERS_PATH, usersDoc);
-
-      return json({
-        token,
-        user: {
-          username: record.username,
-          points: record.points,
-          rank: getRankInfo(record.points),
-        },
-      });
-    }
-
-    if (method === "POST" && parts[1] === "login") {
-      const body = await request.json().catch(() => ({}));
-      const username = String(body.username || "").trim();
-      const password = String(body.password || "");
-      const key = normalizeUserKey(username);
-      const record = usersDoc.users[key];
-
-      if (!record || !record.passwordHash) {
-        return json({ error: "Usuario no encontrado o sin contraseña nueva. Regístrate de nuevo." }, 401);
-      }
-      const ok = await verifyPasswordCF(password, record.passwordHash);
-      if (!ok) {
-        return json({ error: "Contraseña incorrecta." }, 401);
-      }
-
-      const token = randomHex(24);
-      usersDoc.sessions[token] = {
-        key,
-        expiresAt: Date.now() + SESSION_TTL_MS,
-      };
-      await writeJsonState(cfg, USERS_PATH, usersDoc);
-
-      return json({
-        token,
-        user: {
-          username: record.username,
-          points: record.points,
-          rank: getRankInfo(record.points),
-        },
-      });
-    }
-
-    if (method === "GET" && parts[1] === "me") {
-      const token = getBearerToken(request);
-      const sess = usersDoc.sessions?.[token];
-      if (!sess || sess.expiresAt < Date.now()) {
-        return json({ error: "Sesión no válida." }, 401);
-      }
-      const record = usersDoc.users[sess.key];
-      if (!record) return json({ error: "Usuario no encontrado." }, 404);
-      return json({
-        user: {
-          username: record.username,
-          points: record.points,
-          rank: getRankInfo(record.points),
-        },
-      });
+async function handleLogout(request, env) {
+  const token = getBearerToken(request);
+  if (token) {
+    const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
+    const usersDoc = normalizeUsersDoc(rawUsers);
+    if (usersDoc.sessions[token]) {
+      delete usersDoc.sessions[token];
+      await writeSupabaseJson(env, "users.json", usersDoc);
     }
   }
+  return jsonResponse({ ok: true });
+}
 
-  // SETTINGS
-  if (parts[0] === "settings") {
-    const state = await readJsonState(cfg, STATE_PATH, {
-      settings: DEFAULT_SETTINGS,
-      queue: [],
-      history: [],
-    });
-    const settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
+async function handleVideoProxy(request, env, objectPath) {
+  const { url, bucket, key } = getSupabaseConfig(env);
+  const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeObjectPath(objectPath)}`;
 
-    if (method === "GET") {
-      return json({ settings });
-    }
-    if (method === "PUT" || method === "PATCH") {
-      if (!isStreamerKeyValid(request, env)) {
-        return json({ error: "No autorizado." }, 401);
-      }
-      const body = await request.json().catch(() => ({}));
-      state.settings = {
-        ...settings,
-        maxQueue: Math.max(1, Math.min(200, Number(body.maxQueue ?? settings.maxQueue))),
-        cooldownSeconds: Math.max(0, Math.min(3600, Number(body.cooldownSeconds ?? settings.cooldownSeconds))),
-        maxVideoBytes: Math.max(
-          1 * 1024 * 1024,
-          Math.min(100 * 1024 * 1024, Number(body.maxVideoBytes ?? settings.maxVideoBytes))
-        ),
-        autoDeleteOnSeen: body.autoDeleteOnSeen !== undefined ? Boolean(body.autoDeleteOnSeen) : true,
-      };
-      await writeJsonState(cfg, STATE_PATH, state);
-      return json({ settings: state.settings });
-    }
+  const headers = {
+    Authorization: `Bearer ${key}`,
+    apikey: key,
+  };
+  const range = request.headers.get("Range");
+  if (range) headers.Range = range;
+
+  const res = await fetch(endpoint, { headers });
+  const outHeaders = new Headers();
+  for (const h of ["content-type", "content-length", "content-range", "accept-ranges", "cache-control"]) {
+    const val = res.headers.get(h);
+    if (val) outHeaders.set(h, val);
   }
+  if (!outHeaders.has("cache-control")) outHeaders.set("cache-control", "public, max-age=3600");
 
-  // LEADERBOARD
-  if (parts[0] === "leaderboard" && method === "GET") {
-    const usersDoc = await readJsonState(cfg, USERS_PATH, { users: {}, sessions: {} });
-    const list = Object.values(usersDoc.users || {})
-      .map((u) => ({
-        username: u.username,
-        points: Number(u.points) || 0,
-        clipsSubmitted: Number(u.clipsSubmitted) || 0,
-        clipsRated: Number(u.clipsRated) || 0,
-        rank: getRankInfo(u.points),
-      }))
-      .sort((a, b) => b.points - a.points);
-    return json({ leaderboard: list });
-  }
-
-  // QUEUE
-  if (parts[0] === "queue") {
-    const state = await readJsonState(cfg, STATE_PATH, {
-      settings: DEFAULT_SETTINGS,
-      queue: [],
-      history: [],
-    });
-    state.settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
-    state.queue = Array.isArray(state.queue) ? state.queue : [];
-    state.history = Array.isArray(state.history) ? state.history : [];
-
-    // GET /api/queue
-    if (method === "GET" && parts.length === 1) {
-      const urlObj = new URL(request.url);
-      const authorFilter = normalizeUserKey(urlObj.searchParams.get("author") || "");
-      const items = authorFilter
-        ? state.queue.filter((c) => normalizeUserKey(c.author) === authorFilter)
-        : state.queue;
-      return json({
-        queue: items,
-        history: state.history.slice(0, 30),
-        settings: state.settings,
-      });
-    }
-
-    // POST /api/queue (subir MP4 a Supabase Storage)
-    if (method === "POST" && parts.length === 1) {
-      const contentType = request.headers.get("content-type") || "";
-      if (!contentType.includes("multipart/form-data")) {
-        return json({ error: "Envía el video como multipart/form-data." }, 400);
-      }
-
-      const form = await request.formData();
-      const file = form.get("video") || form.get("file");
-      const title = String(form.get("title") || "Clip sin título").trim().slice(0, 80);
-
-      if (!file || typeof file.arrayBuffer !== "function") {
-        return json({ error: "Falta el archivo de video." }, 400);
-      }
-
-      const maxBytes = Number(state.settings.maxVideoBytes || MAX_VIDEO_BYTES);
-      if (file.size > maxBytes) {
-        const mb = (maxBytes / (1024 * 1024)).toFixed(0);
-        return json({ error: `El video supera el límite permitido de ${mb} MB.` }, 413);
-      }
-
-      const ext = sanitizeExtension(file.name || "clip.mp4");
-      if (!state.settings.allowedExtensions.includes(ext)) {
-        return json({ error: "Formato no permitido. Usa MP4, WEBM o MOV." }, 400);
-      }
-
-      // Resolver autor por sesión si existe
-      let author = String(form.get("author") || "Anon").trim().slice(0, 24) || "Anon";
-      let authKey = null;
-      const usersDoc = await readJsonState(cfg, USERS_PATH, { users: {}, sessions: {} });
-      cleanExpiredSessions(usersDoc);
-
-      const token = getBearerToken(request);
-      if (token && usersDoc.sessions?.[token]) {
-        authKey = usersDoc.sessions[token].key;
-        const u = usersDoc.users[authKey];
-        if (u) author = u.username;
-      }
-
-      const authorKey = authKey || normalizeUserKey(author);
-      if (state.queue.length >= state.settings.maxQueue) {
-        return json({ error: "La cola está llena por ahora." }, 429);
-      }
-
-      // Cooldown
-      const cdSec = Number(state.settings.cooldownSeconds || 0);
-      if (cdSec > 0 && authorKey) {
-        const lastClip = [...state.queue, ...state.history].find(
-          (c) => normalizeUserKey(c.author) === authorKey
-        );
-        if (lastClip?.createdAt) {
-          const elapsedSec = (Date.now() - new Date(lastClip.createdAt).getTime()) / 1000;
-          if (elapsedSec < cdSec) {
-            return json(
-              { error: `Espera ${Math.ceil(cdSec - elapsedSec)}s antes de enviar otro clip.` },
-              429
-            );
-          }
-        }
-      }
-
-      const id = `${Date.now()}-${randomHex(4)}`;
-      const storagePath = `${CLIPS_PREFIX}/${id}${ext}`;
-      const buffer = await file.arrayBuffer();
-      await sbPutObject(cfg, storagePath, buffer, file.type || guessContentType(ext), false);
-
-      const clip = {
-        id,
-        title,
-        author,
-        ext,
-        size: file.size,
-        storagePath,
-        createdAt: new Date().toISOString(),
-        status: "pending",
-      };
-
-      state.queue.push(clip);
-      await writeJsonState(cfg, STATE_PATH, state);
-
-      if (authKey && usersDoc.users[authKey]) {
-        usersDoc.users[authKey].clipsSubmitted = (usersDoc.users[authKey].clipsSubmitted || 0) + 1;
-        await writeJsonState(cfg, USERS_PATH, usersDoc);
-      }
-
-      return json({ clip }, 201);
-    }
-
-    // Rutas con :id
-    const clipId = parts[1];
-    const idx = state.queue.findIndex((c) => c.id === clipId);
-
-    // GET /api/queue/:id/stream (soporta Range para <video>)
-    if (method === "GET" && parts[2] === "stream") {
-      if (idx === -1) return json({ error: "Clip no encontrado." }, 404);
-      const clip = state.queue[idx];
-      const extra = {};
-      const range = request.headers.get("Range");
-      if (range) extra.Range = range;
-
-      const upstream = await sbGetObject(cfg, clip.storagePath, extra);
-      if (!upstream.ok && upstream.status !== 206) {
-        return json({ error: "No se pudo cargar el video desde Storage." }, upstream.status || 502);
-      }
-
-      const headers = new Headers();
-      headers.set("Content-Type", upstream.headers.get("Content-Type") || guessContentType(clip.ext));
-      headers.set("Accept-Ranges", upstream.headers.get("Accept-Ranges") || "bytes");
-      headers.set("Cache-Control", "no-store");
-      if (upstream.headers.get("Content-Length")) {
-        headers.set("Content-Length", upstream.headers.get("Content-Length"));
-      }
-      if (upstream.headers.get("Content-Range")) {
-        headers.set("Content-Range", upstream.headers.get("Content-Range"));
-      }
-
-      return new Response(upstream.body, {
-        status: upstream.status,
-        headers,
-      });
-    }
-
-    // POST /api/queue/:id/rate (calificar / marcar Visto y borrar de Storage)
-    if (method === "POST" && parts[2] === "rate") {
-      if (!isStreamerKeyValid(request, env)) {
-        return json({ error: "Clave de streamer inválida." }, 401);
-      }
-      if (idx === -1) return json({ error: "Clip no encontrado." }, 404);
-
-      const body = await request.json().catch(() => ({}));
-      const score = Math.max(-5, Math.min(5, Number(body.score ?? 0)));
-      const markSeen = body.seen !== false;
-
-      const clip = state.queue[idx];
-      const authorKey = normalizeUserKey(clip.author);
-
-      const usersDoc = await readJsonState(cfg, USERS_PATH, { users: {}, sessions: {} });
-      if (authorKey && usersDoc.users[authorKey]) {
-        usersDoc.users[authorKey].points = Math.max(0, (usersDoc.users[authorKey].points || 0) + score);
-        usersDoc.users[authorKey].clipsRated = (usersDoc.users[authorKey].clipsRated || 0) + 1;
-        await writeJsonState(cfg, USERS_PATH, usersDoc);
-      }
-
-      if (markSeen) {
-        state.queue.splice(idx, 1);
-        state.history.unshift({
-          id: clip.id,
-          title: clip.title,
-          author: clip.author,
-          score,
-          seenAt: new Date().toISOString(),
-        });
-        state.history = state.history.slice(0, 50);
-
-        if (state.settings.autoDeleteOnSeen !== false && clip.storagePath) {
-          await sbDeleteObject(cfg, clip.storagePath);
-        }
-      }
-
-      await writeJsonState(cfg, STATE_PATH, state);
-      return json({ ok: true, deleted: markSeen, score });
-    }
-
-    // DELETE /api/queue/:id (cancelar / borrar clip)
-    if (method === "DELETE" && parts.length === 2) {
-      if (idx === -1) return json({ error: "Clip no encontrado." }, 404);
-      const clip = state.queue[idx];
-
-      // Permitir si es streamer o si es el autor autenticado
-      let allowed = isStreamerKeyValid(request, env);
-      if (!allowed) {
-        const token = getBearerToken(request);
-        const usersDoc = await readJsonState(cfg, USERS_PATH, { users: {}, sessions: {} });
-        cleanExpiredSessions(usersDoc);
-        const sess = usersDoc.sessions?.[token];
-        if (sess && normalizeUserKey(clip.author) === sess.key) {
-          allowed = true;
-        }
-      }
-      if (!allowed) return json({ error: "No autorizado para borrar este clip." }, 403);
-
-      state.queue.splice(idx, 1);
-      await writeJsonState(cfg, STATE_PATH, state);
-      if (clip.storagePath) {
-        await sbDeleteObject(cfg, clip.storagePath);
-      }
-      return json({ ok: true, deletedId: clip.id });
-    }
-  }
-
-  return json({ error: "Ruta no encontrada." }, 404);
+  return new Response(res.body, {
+    status: res.status,
+    headers: outHeaders,
+  });
 }
 
 export async function onRequest(context) {
+  const { request, env, params } = context;
+  const route = Array.isArray(params?.route)
+    ? params.route.join("/")
+    : String(params?.route || "");
+
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204 });
+  }
+
   try {
-    const url = new URL(context.request.url);
-    const pathname = url.pathname;
-    if (!pathname.startsWith("/api/")) {
-      return context.next();
+    if (request.method === "GET" && route === "health") {
+      const { bucket } = getSupabaseConfig(env);
+      return jsonResponse({ ok: true, storage: "supabase", bucket });
     }
-    const subPath = pathname.slice("/api/".length);
-    return await handleApi(context.request, context.env, subPath);
+
+    if (request.method === "POST" && route === "auth/register") {
+      return await handleRegister(request, env);
+    }
+
+    if (request.method === "POST" && route === "auth/login") {
+      return await handleLogin(request, env);
+    }
+
+    if (request.method === "GET" && route === "auth/me") {
+      return await handleAuthMe(request, env);
+    }
+
+    if (request.method === "POST" && route === "auth/logout") {
+      return await handleLogout(request, env);
+    }
+
+    if (request.method === "GET" && route === "maintenance") {
+      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      return jsonResponse({ ok: true, maintenance: state.maintenance });
+    }
+
+    if (request.method === "GET" && route === "cooldown") {
+      const url = new URL(request.url);
+      const userKey = String(url.searchParams.get("user") || "").trim().toLowerCase();
+      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      const until = Number(state.cooldowns[userKey] || 0);
+      const remainingMs = Math.max(0, until - Date.now());
+      return jsonResponse({ ok: true, remainingMs, until });
+    }
+
+    if (request.method === "GET" && route === "queue") {
+      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      return jsonResponse({ ok: true, queue: state.queue });
+    }
+
+    if (request.method === "GET" && route === "feed") {
+      if (!isStreamerAuthorized(request, env)) {
+        return jsonResponse({ error: "No autorizado para el Feed." }, 401);
+      }
+      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      return jsonResponse({
+        ok: true,
+        queue: state.queue,
+        history: state.history,
+        maintenance: state.maintenance,
+      });
+    }
+
+    if (request.method === "GET" && route.startsWith("videos/")) {
+      return await handleVideoProxy(request, env, route);
+    }
+
+    return jsonResponse({ error: "Ruta no encontrada." }, 404);
   } catch (err) {
-    return json(
-      { error: err?.message || "Error interno en Cloudflare Pages Function." },
+    return jsonResponse(
+      { error: err instanceof Error ? err.message : "Error interno del servidor." },
       500
     );
   }
