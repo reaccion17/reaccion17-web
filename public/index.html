@@ -58,52 +58,6 @@
             position: relative;
         }
 
-        /* === DECORACIÓN DE FONDO: ESFERA NAVIDEÑA TIPO PLANETA + MONTAÑAS === */
-        .xmas-bg-decor {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
-            overflow: hidden;
-        }
-
-        .xmas-planet-wrap {
-            position: fixed;
-            top: 0;
-            right: clamp(18px, 24vw, 370px);
-            width: min(350px, 42vw);
-            opacity: 0.36;
-            filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.42));
-            animation: xmasPlanetFloat 7.5s ease-in-out infinite;
-            transform-origin: top center;
-        }
-
-        .xmas-planet-svg {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        .xmas-snow-hills {
-            position: fixed;
-            left: -4%;
-            right: -4%;
-            bottom: -6px;
-            width: 108%;
-            height: clamp(82px, 13vh, 142px);
-            opacity: 0.62;
-            transition: opacity 0.35s var(--ease-smooth);
-        }
-
-        body.snow-off .xmas-snow-hills {
-            opacity: 0;
-        }
-
-        @keyframes xmasPlanetFloat {
-            0%, 100% { transform: translateY(0px) rotate(-1.2deg); }
-            50% { transform: translateY(9px) rotate(1.4deg); }
-        }
-
         /* === AMBIENTE NAVIDEÑO === */
         #snow-canvas {
             position: fixed;
@@ -192,6 +146,66 @@
         @keyframes xmasTwinkle {
             0% { opacity: 0.45; transform: scale(0.94); }
             100% { opacity: 1; transform: scale(1.06); }
+        }
+
+        /* Esfera navideña aislada (no afecta layout ni clics) */
+        .xmas-orb-wrap {
+            position: fixed;
+            top: 16px;
+            right: 366px;
+            width: 44px;
+            height: 64px;
+            pointer-events: none;
+            z-index: 38;
+            transform-origin: 50% 0;
+            animation: xmasOrbSwing 3.6s ease-in-out infinite;
+        }
+
+        .xmas-orb-string {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 1.5px;
+            height: 18px;
+            transform: translateX(-50%);
+            background: rgba(255, 224, 150, 0.55);
+        }
+
+        .xmas-orb-cap {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            width: 12px;
+            height: 7px;
+            transform: translateX(-50%);
+            border-radius: 3px 3px 1px 1px;
+            background: #ffd166;
+            box-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
+        }
+
+        .xmas-orb-sphere {
+            position: absolute;
+            top: 22px;
+            left: 50%;
+            width: 38px;
+            height: 38px;
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.65), transparent 28%),
+                radial-gradient(circle at 70% 78%, rgba(45, 5, 22, 0.65), transparent 55%),
+                linear-gradient(145deg, #ff4d6d 0%, #b5173c 62%, #590d22 100%);
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.35);
+        }
+
+        @keyframes xmasOrbSwing {
+            0%, 100% { transform: rotate(-4deg); }
+            50% { transform: rotate(4deg); }
+        }
+
+        body.auth-locked .xmas-orb-wrap {
+            display: none !important;
         }
 
         .xmas-logo-wrap {
@@ -347,6 +361,7 @@
             box-shadow: 0 4px 14px rgba(255, 107, 107, 0.22);
         }
 
+        /* Botón Ruleta Coming Soon */
         .btn-roulette-soon {
             display: inline-flex;
             align-items: center;
@@ -395,6 +410,7 @@
             to { transform: rotate(360deg); }
         }
 
+        /* Modal Ruleta Coming Soon */
         .roulette-modal-box {
             max-width: 410px;
             background:
@@ -2641,6 +2657,9 @@
         }
 
         @media (max-width: 1420px) {
+            .xmas-orb-wrap {
+                right: 314px;
+            }
             .rank-hype-panel.visible-in-chat {
                 width: 280px;
                 left: 14px;
@@ -2665,13 +2684,9 @@
         }
 
         @media (max-width: 1120px) {
-            .xmas-planet-wrap {
-                right: 12px;
-                top: 24px;
-                width: 165px;
-                opacity: 0.22;
+            .xmas-orb-wrap {
+                display: none;
             }
-
             .navbar .nav-buttons #btn-roulette-soon {
                 display: none !important;
             }
@@ -2826,46 +2841,19 @@
 </head>
 <body class="auth-locked">
 
-    <!-- Decoración de fondo: esfera navideña roja tipo planeta + montañas nevadas -->
-    <div class="xmas-bg-decor" aria-hidden="true">
-        <div class="xmas-planet-wrap">
-            <svg class="xmas-planet-svg" viewBox="0 0 420 330" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="226" y1="0" x2="226" y2="86" stroke="#d9c698" stroke-width="2.4" stroke-opacity="0.72"/>
-                <rect x="214" y="82" width="24" height="12" rx="3" fill="#c9a55b"/>
-                <ellipse cx="226" cy="186" rx="146" ry="34" transform="rotate(-17 226 186)" stroke="#d9b468" stroke-width="4.2" stroke-opacity="0.58"/>
-                <circle cx="226" cy="182" r="78" fill="url(#xmasOrbGrad)"/>
-                <path d="M153 160 Q226 188 299 160" stroke="#e4c27a" stroke-width="4.5" stroke-opacity="0.7" fill="none"/>
-                <path d="M153 204 Q226 232 299 204" stroke="#e4c27a" stroke-width="4.5" stroke-opacity="0.7" fill="none"/>
-                <g stroke="#f3d8a1" stroke-width="4.5" stroke-linecap="round" opacity="0.86">
-                    <line x1="226" y1="146" x2="226" y2="218"/>
-                    <line x1="195" y1="164" x2="257" y2="200"/>
-                    <line x1="257" y1="164" x2="195" y2="200"/>
-                </g>
-                <path d="M77 232 C125 232, 166 218, 200 202" stroke="#e7c67f" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <path d="M254 174 C314 146, 368 134, 376 154 C382 170, 344 196, 294 214" stroke="#e7c67f" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <defs>
-                    <radialGradient id="xmasOrbGrad" cx="0.32" cy="0.25" r="0.75">
-                        <stop offset="0%" stop-color="#c94b63"/>
-                        <stop offset="65%" stop-color="#8b2842"/>
-                        <stop offset="100%" stop-color="#4e1326"/>
-                    </radialGradient>
-                </defs>
-            </svg>
-        </div>
-
-        <svg class="xmas-snow-hills" viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 160 L0 120 Q160 46 340 122 Q540 38 780 124 Q1040 42 1260 116 Q1360 72 1440 112 L1440 160 Z" fill="#1b3044"/>
-            <path d="M0 120 Q160 46 340 122 Q540 38 780 124 Q1040 42 1260 116 Q1360 72 1440 112 L1440 128 Q1355 96 1255 132 Q1035 66 778 138 Q540 62 338 136 Q158 72 0 134 Z" fill="#b9cfe0" fill-opacity="0.75"/>
-        </svg>
-    </div>
-
     <!-- Luces navideñas superiores -->
     <div id="xmas-lights-bar" class="xmas-lights-bar" aria-hidden="true"></div>
+
+    <!-- Esfera navideña aislada -->
+    <div class="xmas-orb-wrap" aria-hidden="true">
+        <span class="xmas-orb-string"></span>
+        <span class="xmas-orb-cap"></span>
+        <span class="xmas-orb-sphere"></span>
+    </div>
 
     <!-- Nieve cayendo -->
     <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-    <!-- Resto del HTML y TODOS los <script> originales sin recortes -->
     <div id="splash-screen" role="status" aria-live="polite" aria-label="Cargando Reaccion17">
         <div class="xmas-logo-wrap">
             <img src="/logo.png" alt="Logo Reaccion17" class="splash-logo" onerror="this.style.display='none'">
@@ -3039,12 +3027,15 @@
                 <span class="rank-hype-eyebrow">RANK LEVELS</span>
                 <span id="mobile-rank-points-pill" class="rank-points-pill">0 PTS</span>
             </div>
+
             <div class="rank-player-box">
                 <div>
                     <div class="rank-player-label">Jugador</div>
                     <div id="mobile-rank-preview-username" class="rank-player-name">@Invitado</div>
                 </div>
+
                 <div class="rank-divider"></div>
+
                 <div class="rank-status-row">
                     <div id="mobile-rank-emblem-slot" class="rank-emblem-slot">
                         <img id="mobile-rank-emblem-img" src="/ranks/casualinI.png" alt="Emblema de rango" class="rank-emblem-img">
@@ -3054,6 +3045,7 @@
                         <span id="mobile-rank-division-text" class="rank-division-text">CASUALIN · DIVISIÓN I</span>
                     </div>
                 </div>
+
                 <div class="rank-progress-wrap">
                     <div class="rank-progress-labels">
                         <span id="mobile-rank-progress-label">0 / 50 PTS</span>
@@ -3064,9 +3056,11 @@
                     </div>
                 </div>
             </div>
+
             <p id="mobile-rank-footer-text" class="rank-hype-footer">
                 Cada 50 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.
             </p>
+
             <div class="rank-users-section">
                 <div class="rank-users-header">
                     <span class="rank-users-title">Rangos de usuarios</span>
@@ -3076,6 +3070,7 @@
                     <div class="empty-state">Aún no hay usuarios con rango registrado.</div>
                 </div>
             </div>
+
             <div class="mobile-rank-back-row">
                 <button type="button" class="btn-small btn-seen" onclick="switchView('chat')">← Volver a Vista Chat</button>
                 <button type="button" class="btn-small" onclick="requestAdminView()">Ir al Feed ▶</button>
@@ -3088,12 +3083,15 @@
             <span class="rank-hype-eyebrow">RANK LEVELS</span>
             <span id="rank-points-pill" class="rank-points-pill">0 PTS</span>
         </div>
+
         <div class="rank-player-box">
             <div>
                 <div class="rank-player-label">Jugador</div>
                 <div id="rank-preview-username" class="rank-player-name">@Invitado</div>
             </div>
+
             <div class="rank-divider"></div>
+
             <div class="rank-status-row">
                 <div id="rank-emblem-slot" class="rank-emblem-slot">
                     <img id="rank-emblem-img" src="/ranks/casualinI.png" alt="Emblema de rango" class="rank-emblem-img">
@@ -3103,6 +3101,7 @@
                     <span id="rank-division-text" class="rank-division-text">CASUALIN · DIVISIÓN I</span>
                 </div>
             </div>
+
             <div class="rank-progress-wrap">
                 <div class="rank-progress-labels">
                     <span id="rank-progress-label">0 / 50 PTS</span>
@@ -3113,9 +3112,11 @@
                 </div>
             </div>
         </div>
+
         <p id="rank-footer-text" class="rank-hype-footer">
             Cada 50 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.
         </p>
+
         <div class="rank-users-section">
             <div class="rank-users-header">
                 <span class="rank-users-title">Rangos de usuarios</span>
@@ -3208,6 +3209,7 @@
                 </div>
                 <span class="admin-role-pill">Streamer / Admin</span>
             </div>
+
             <div class="admin-section-box" aria-label="Control de mantenimiento">
                 <div class="admin-section-top">
                     <div style="display:flex; align-items:center; gap:8px;">
@@ -3221,22 +3223,26 @@
                 </div>
                 <input type="text" id="maintenance-message-input" class="maintenance-reason-input" placeholder="Aviso para el chat (opcional)" maxlength="140">
             </div>
+
             <div class="admin-menu-grid">
                 <div class="admin-action-card">
                     <h4>🎬 Cola de Reacción</h4>
                     <p id="admin-menu-queue-summary">Videos pendientes en cola: 0</p>
                     <button type="button" class="btn-small btn-seen" onclick="switchView('admin')">Abrir Feed</button>
                 </div>
+
                 <div class="admin-action-card">
                     <h4>🏆 Leaderboard</h4>
                     <p id="admin-menu-board-summary">Usuarios registrados: 0</p>
                     <button type="button" class="btn-small" onclick="openLeaderboardManageModal()">Administrar tabla</button>
                 </div>
+
                 <div class="admin-action-card">
                     <h4>📊 Estado Mantenimiento</h4>
                     <p id="admin-menu-maint-summary">Estado actual: Desactivado</p>
                     <button type="button" class="btn-small" onclick="toggleMaintenanceFromAdminMenu()">Alternar rápido</button>
                 </div>
+
                 <div class="admin-action-card">
                     <h4>🔒 Sesión de Admin</h4>
                     <p>Bloquea el acceso en esta pestaña si prestas tu pantalla.</p>
@@ -3253,6 +3259,7 @@
 
     <div class="creator-credit">by RaFah · ❄️</div>
 
+    <!-- Modal Ruleta Coming Soon -->
     <div id="roulette-soon-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roulette-modal-title">
         <div class="modal-box roulette-modal-box" style="text-align: center;">
             <div class="roulette-preview-wheel" aria-hidden="true">
@@ -3263,6 +3270,7 @@
             <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin-top: 4px;">
                 Pronto podrás girar la ruleta para conseguir objetos y ventajas especiales en Reaccion17, como saltar tiempos de espera, asignar puntuaciones iniciales a tus videos o desbloquear mejoras exclusivas para tus envíos.
             </p>
+
             <div class="modal-actions" style="margin-top: 18px;">
                 <button type="button" class="btn-small btn-seen" onclick="closeRouletteComingSoonModal()">Entendido</button>
             </div>
@@ -3334,6 +3342,7 @@
         })();
     </script>
 
+    <!-- Script de ambiente navideño (luces + nieve) -->
     <script>
         const SNOW_PREF_KEY = 'reaccion17_snow_enabled_v1';
 
@@ -3426,9 +3435,2624 @@
         })();
     </script>
 
-    <!-- Si prefieres no duplicar el script gigante aquí, copia el último <script> de tu index_2.html tal cual -->
     <script>
-        /* Mantén exactamente el mismo <script> principal de index_2.html sin alteraciones */
+        const API_BASE = '';
+        const ADMIN_PIN = 'dn17';
+        const LOGGED_USER_KEY = 'reaccion17_logged_user_v1';
+        const MY_HISTORY_KEY = 'reaccion17_downloaded_history_v1';
+        const COOLDOWN_TRACK_KEY = 'reaccion17_last_upload_by_user_v1';
+        const MAINTENANCE_STORAGE_KEY = 'reaccion17_maintenance_state_v1';
+        const VOLUME_STORAGE_KEY = 'reaccion17_player_volume_v1';
+        const MUTED_STORAGE_KEY = 'reaccion17_player_muted_v1';
+        const LEADERBOARD_LOCAL_KEY = 'reaccion17_leaderboard_v1';
+        const REMOVED_BOARD_USERS_KEY = 'reaccion17_removed_board_users_v1';
+        const SUBMISSIONS_ADJUST_KEY = 'reaccion17_submissions_adjust_v1';
+
+        const DEFAULT_MAINTENANCE_MESSAGE =
+            'La recepción de videos está pausada temporalmente. Vuelve a intentarlo más tarde.';
+
+        const DIVISIONAL_RANKS = [
+            'Casualin',
+            'Bronce',
+            'Plata',
+            'Oro',
+            'Platino',
+            'Diamante',
+            'Veterano',
+            'Clip Maestro'
+        ];
+        const ROMAN_DIVISIONS = ['I', 'II', 'III'];
+        const POINTS_PER_DIVISION = 50;
+        const POINTS_PER_RANK = POINTS_PER_DIVISION * ROMAN_DIVISIONS.length;
+        const ESTRELLATO_THRESHOLD = DIVISIONAL_RANKS.length * POINTS_PER_RANK;
+        const EXCLUSIVE_MAX_USER = 'denora17';
+
+        const TEST_RATING_VALUES = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+        const MIN_TEST_RATING = -5;
+        const MAX_TEST_RATING = 5;
+
+        const RANK_EMBLEMS = {
+            casualinI: '/ranks/casualinI.png',
+            casualinII: '/ranks/casualinII.png',
+            casualinIII: '/ranks/casualinIII.png',
+            bronceI: '/ranks/bronceI.png',
+            bronceII: '/ranks/bronceII.png',
+            bronceIII: '/ranks/bronceIII.png',
+            plataI: '/ranks/plataI.png',
+            plataII: '/ranks/plataII.png',
+            plataIII: '/ranks/plataIII.png',
+            oroI: '/ranks/oroI.png',
+            oroII: '/ranks/oroII.png',
+            oroIII: '/ranks/oroIII.png',
+            platinoI: '/ranks/platinoI.png',
+            platinoII: '/ranks/platinoII.png',
+            platinoIII: '/ranks/platinoIII.png',
+            diamanteI: '/ranks/diamanteI.png',
+            diamanteII: '/ranks/diamanteII.png',
+            diamanteIII: '/ranks/diamanteIII.png',
+            veteranoI: '/ranks/veteranoI.png',
+            veteranoII: '/ranks/veteranoII.png',
+            veteranoIII: '/ranks/veteranoIII.png',
+            clipmaestroI: '/ranks/clipmaestroI.png',
+            clipmaestroII: '/ranks/clipmaestroII.png',
+            clipmaestroIII: '/ranks/clipmaestroIII.png',
+            estrellato: '/ranks/estrellato.png',
+            maximo17: '/ranks/Maximo17.png'
+        };
+
+        const ROMAN_TO_NUM = { I: '1', II: '2', III: '3' };
+
+        function openRouletteComingSoonModal() {
+            document.getElementById('roulette-soon-modal')?.classList.add('open');
+        }
+
+        function closeRouletteComingSoonModal() {
+            playUiClickSound('tap');
+            document.getElementById('roulette-soon-modal')?.classList.remove('open');
+        }
+
+        function buildEmblemCandidates(rankInfo) {
+            const rawName = String(rankInfo?.rankName || 'casualin').trim();
+            const isMaximo17 = rawName.toLowerCase() === 'maximo17' || rankInfo?.isExclusive;
+            const rankSlug = rawName.toLowerCase().replace(/\s+/g, '');
+            const capSlug = rawName.replace(/\s+/g, '');
+            const divRoman = String(rankInfo?.division || '');
+            const divLower = divRoman.toLowerCase();
+            const divNum = ROMAN_TO_NUM[divRoman] || '';
+            const exts = ['.png', '.jpg', '.jpeg', '.webp'];
+
+            if (isMaximo17) {
+                const maxCandidates = [];
+                if (rankInfo?.emblem) maxCandidates.push(rankInfo.emblem);
+                exts.forEach(ext => {
+                    maxCandidates.push(`/ranks/Maximo17${ext}`);
+                    maxCandidates.push(`/ranks/maximo17${ext}`);
+                    maxCandidates.push(`/Maximo17${ext}`);
+                    maxCandidates.push(`/maximo17${ext}`);
+                });
+                return Array.from(new Set(maxCandidates));
+            }
+
+            if ((rankSlug === 'clipmaestro' || rankSlug === 'clipmaster') && divRoman) {
+                const list = [];
+                if (rankInfo?.emblem) list.push(rankInfo.emblem);
+                const prefixes = ['clipmaestro', 'clipmaster'];
+                const suffixes = [divRoman, divLower, `_${divRoman}`, `_${divLower}`, `-${divLower}`, divNum].filter(Boolean);
+                prefixes.forEach(prefix => {
+                    suffixes.forEach(suf => {
+                        ['.png', '.jpg'].forEach(ext => {
+                            list.push(`/ranks/${prefix}${suf}${ext}`);
+                        });
+                    });
+                });
+                return Array.from(new Set(list));
+            }
+
+            if (rankSlug === 'estrellato') {
+                return Array.from(new Set([
+                    '/ranks/estrellato.png',
+                    '/ranks/estrellato.jpg',
+                    '/ranks/Estrellato.png',
+                    '/ranks/Estrellato.jpg'
+                ]));
+            }
+
+            const primary = rankInfo?.emblem || '/ranks/casualinI.png';
+            const bases = divRoman
+                ? [
+                    `${rankSlug}${divRoman}`,
+                    `${rankSlug}${divLower}`,
+                    `${capSlug}${divRoman}`,
+                    `${capSlug}${divLower}`,
+                    `${rankSlug}_${divRoman}`,
+                    `${rankSlug}_${divLower}`,
+                    `${rankSlug}-${divLower}`,
+                    `${rankSlug}${divNum}`,
+                    `${rankSlug}_${divNum}`,
+                    rankSlug,
+                    capSlug
+                ]
+                : [rankSlug, capSlug];
+
+            const list = [primary];
+            bases.forEach(b => {
+                if (!b) return;
+                exts.forEach(ext => {
+                    list.push(`/ranks/${b}${ext}`);
+                });
+            });
+
+            return Array.from(new Set(list));
+        }
+
+        const failedEmblemUrls = new Set();
+        const loadedEmblemUrls = new Map();
+
+        function renderEmblemIntoSlot(slotEl, rankInfo, compact = false) {
+            if (!slotEl) return;
+            const imgClass = compact ? 'leaderboard-emblem-thumb' : 'rank-emblem-img';
+            const candidates = buildEmblemCandidates(rankInfo).filter(url => !failedEmblemUrls.has(url));
+            const emblemSig = `${rankInfo?.label || ''}|${rankInfo?.emblem || ''}|${compact}`;
+            const fallbackCode = rankInfo?.division
+                ? `${String(rankInfo.rankName || 'RK').slice(0, 3).toUpperCase()}<span style="font-size:${compact ? '0.62rem' : '0.72rem'};opacity:0.9;">${rankInfo.division}</span>`
+                : String(rankInfo?.rankName || 'MAX').slice(0, 4).toUpperCase();
+
+            const currentImg = slotEl.querySelector(`img.${imgClass}`);
+            if (
+                slotEl.dataset.emblemSig === emblemSig &&
+                currentImg &&
+                currentImg.complete &&
+                currentImg.naturalWidth > 0
+            ) {
+                currentImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                currentImg.title = rankInfo?.label || '';
+                return;
+            }
+
+            slotEl.dataset.emblemSig = emblemSig;
+
+            const commitLoadedImage = (loadedSrc) => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                loadedEmblemUrls.set(emblemSig, loadedSrc);
+                let targetImg = slotEl.querySelector(`img.${imgClass}`);
+                if (!targetImg) {
+                    targetImg = document.createElement('img');
+                    targetImg.className = imgClass;
+                    slotEl.innerHTML = '';
+                    slotEl.appendChild(targetImg);
+                }
+                targetImg.alt = `Emblema ${rankInfo?.label || 'de rango'}`;
+                targetImg.title = rankInfo?.label || '';
+                if (targetImg.getAttribute('src') !== loadedSrc) {
+                    targetImg.setAttribute('src', loadedSrc);
+                }
+            };
+
+            const showFallback = () => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                slotEl.innerHTML = `<div class="rank-emblem-fallback" style="font-size:${compact ? '0.68rem' : '0.88rem'};">${fallbackCode}</div>`;
+            };
+
+            const cachedSrc = loadedEmblemUrls.get(emblemSig);
+            if (cachedSrc && !failedEmblemUrls.has(cachedSrc)) {
+                commitLoadedImage(cachedSrc);
+                return;
+            }
+
+            let idx = 0;
+            const probeImg = new Image();
+
+            const tryNext = () => {
+                if (slotEl.dataset.emblemSig !== emblemSig) return;
+                while (idx < candidates.length && failedEmblemUrls.has(candidates[idx])) {
+                    idx++;
+                }
+                if (idx >= candidates.length) {
+                    showFallback();
+                    return;
+                }
+                const nextUrl = candidates[idx++];
+                probeImg.onload = () => {
+                    if (probeImg.naturalWidth > 0) {
+                        commitLoadedImage(nextUrl);
+                    } else {
+                        failedEmblemUrls.add(nextUrl);
+                        tryNext();
+                    }
+                };
+                probeImg.onerror = () => {
+                    failedEmblemUrls.add(nextUrl);
+                    tryNext();
+                };
+                probeImg.src = nextUrl;
+            };
+
+            tryNext();
+        }
+
+        function precacheRankEmblems() {
+            const urls = new Set(Object.values(RANK_EMBLEMS).filter(Boolean));
+            urls.forEach(url => {
+                if (failedEmblemUrls.has(url)) return;
+                const img = new Image();
+                img.src = url;
+                img.onerror = () => failedEmblemUrls.add(url);
+            });
+        }
+
+        let uiSoundCtx = null;
+        function getUiSoundContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!uiSoundCtx) uiSoundCtx = new AudioCtx();
+                if (uiSoundCtx.state === 'suspended') {
+                    uiSoundCtx.resume().catch(() => {});
+                }
+                return uiSoundCtx;
+            } catch {
+                return null;
+            }
+        }
+
+        function playTone({ freq = 520, endFreq = null, duration = 0.065, type = 'sine', gainPeak = 0.045, delay = 0 }) {
+            const ctx = getUiSoundContext();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime + delay;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                if (endFreq !== null) {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
+                }
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.012, duration * 0.25));
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.015);
+            } catch {}
+        }
+
+        function playUiClickSound(kind = 'tap') {
+            if (kind === 'nav') {
+                playTone({ freq: 440, endFreq: 587, duration: 0.075, type: 'triangle', gainPeak: 0.04 });
+            } else if (kind === 'rate-pos') {
+                playTone({ freq: 560, endFreq: 760, duration: 0.065, type: 'sine', gainPeak: 0.045 });
+            } else if (kind === 'rate-neg') {
+                playTone({ freq: 360, endFreq: 250, duration: 0.075, type: 'triangle', gainPeak: 0.04 });
+            } else if (kind === 'seen') {
+                playTone({ freq: 620, endFreq: 780, duration: 0.045, type: 'sine', gainPeak: 0.022, delay: 0 });
+            } else if (kind === 'confirm') {
+                playTone({ freq: 523.25, endFreq: 523.25, duration: 0.065, type: 'sine', gainPeak: 0.042, delay: 0 });
+                playTone({ freq: 783.99, endFreq: 783.99, duration: 0.07, type: 'sine', gainPeak: 0.042, delay: 0.055 });
+                playTone({ freq: 1046.5, endFreq: 1046.5, duration: 0.11, type: 'sine', gainPeak: 0.046, delay: 0.11 });
+            } else if (kind === 'danger') {
+                playTone({ freq: 329.63, endFreq: 261.63, duration: 0.065, type: 'sine', gainPeak: 0.036, delay: 0 });
+                playTone({ freq: 246.94, endFreq: 196.0, duration: 0.085, type: 'sine', gainPeak: 0.036, delay: 0.065 });
+            } else {
+                playTone({ freq: 490, endFreq: 610, duration: 0.055, type: 'sine', gainPeak: 0.035 });
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn || btn.disabled) return;
+            if (btn.id === 'btn-submit-video') return;
+
+            if (btn.classList.contains('btn-rate')) {
+                const val = Number(btn.dataset.rating);
+                if (val > 0) playUiClickSound('rate-pos');
+                else if (val < 0) playUiClickSound('rate-neg');
+            } else if (btn.classList.contains('btn-seen')) {
+                playUiClickSound('seen');
+            } else if (btn.classList.contains('btn-submit')) {
+                playUiClickSound('confirm');
+            } else if (btn.classList.contains('btn-logout') || btn.classList.contains('btn-remove-my-video') || btn.classList.contains('btn-manage-del') || btn.classList.contains('btn-clear-seen')) {
+                playUiClickSound('danger');
+            } else if (btn.closest('.nav-buttons') || btn.classList.contains('btn-feed-hero') || btn.id === 'btn-admin-panel' || btn.id === 'btn-mobile-rank-level' || btn.id === 'btn-roulette-soon' || btn.id === 'btn-mobile-roulette-soon') {
+                playUiClickSound('nav');
+            } else {
+                playUiClickSound('tap');
+            }
+        }, { capture: true, passive: true });
+
+        let authMode = 'login';
+        let pendingViewAfterAuth = 'admin';
+        let localPreviewObjectUrl = null;
+
+        function normalizeUser(name) {
+            return String(name || '').trim().replace(/^@+/, '').toLowerCase();
+        }
+
+        function formatDisplayUser(name) {
+            const clean = String(name || '').trim().replace(/^@+/, '');
+            return clean ? `@${clean}` : '@Anónimo';
+        }
+
+        function clampPoints(rawScore) {
+            const num = Number(rawScore);
+            if (!Number.isFinite(num) || num <= 0) return 0;
+            return Math.round(num);
+        }
+
+        function computeRankInfo(rawUser, rawScore) {
+            const key = normalizeUser(rawUser);
+            const points = clampPoints(rawScore);
+
+            if (key === EXCLUSIVE_MAX_USER) {
+                return {
+                    key,
+                    rankName: 'Maximo17',
+                    division: null,
+                    label: 'Maximo17',
+                    sublabel: 'RANGO EXCLUSIVO · DENORA17',
+                    emblem: RANK_EMBLEMS.maximo17,
+                    isExclusive: true,
+                    isMaxRank: true,
+                    points,
+                    progressPct: 100,
+                    progressText: `${points} PTS · EXCLUSIVO`,
+                    nextLabel: 'Único'
+                };
+            }
+
+            if (points >= ESTRELLATO_THRESHOLD) {
+                return {
+                    key,
+                    rankName: 'Estrellato',
+                    division: null,
+                    label: 'Estrellato',
+                    sublabel: 'RANGO MÁXIMO · SIN DIVISIONES',
+                    emblem: RANK_EMBLEMS.estrellato,
+                    isExclusive: false,
+                    isMaxRank: true,
+                    points,
+                    progressPct: 100,
+                    progressText: `${points} PTS · MÁXIMO`,
+                    nextLabel: 'Cima'
+                };
+            }
+
+            const rankIndex = Math.min(
+                DIVISIONAL_RANKS.length - 1,
+                Math.floor(points / POINTS_PER_RANK)
+            );
+            const pointsInsideRank = points - rankIndex * POINTS_PER_RANK;
+            const divIndex = Math.min(
+                ROMAN_DIVISIONS.length - 1,
+                Math.floor(pointsInsideRank / POINTS_PER_DIVISION)
+            );
+            const pointsInsideDiv = pointsInsideRank - divIndex * POINTS_PER_DIVISION;
+            const rankName = DIVISIONAL_RANKS[rankIndex];
+            const division = ROMAN_DIVISIONS[divIndex];
+            const slugBase = rankName.toLowerCase().replace(/\s+/g, '');
+            const emblemKey = `${slugBase}${division}`;
+
+            let nextLabel = '';
+            if (divIndex < ROMAN_DIVISIONS.length - 1) {
+                nextLabel = `Sig.: ${rankName} ${ROMAN_DIVISIONS[divIndex + 1]}`;
+            } else if (rankIndex < DIVISIONAL_RANKS.length - 1) {
+                nextLabel = `Sig.: ${DIVISIONAL_RANKS[rankIndex + 1]} I`;
+            } else {
+                nextLabel = 'Sig.: Estrellato';
+            }
+
+            const progressPct = Math.max(
+                0,
+                Math.min(100, (pointsInsideDiv / POINTS_PER_DIVISION) * 100)
+            );
+
+            return {
+                key,
+                rankName,
+                division,
+                label: `${rankName} ${division}`,
+                sublabel: `${rankName.toUpperCase()} · DIVISIÓN ${division}`,
+                emblem: RANK_EMBLEMS[emblemKey] || RANK_EMBLEMS.casualinI,
+                isExclusive: false,
+                isMaxRank: false,
+                points,
+                progressPct,
+                progressText: `${pointsInsideDiv} / ${POINTS_PER_DIVISION} PTS`,
+                nextLabel
+            };
+        }
+
+        function getUserPointsFromBoard(rawUser) {
+            const key = normalizeUser(rawUser);
+            if (!key) return 0;
+            const entry = leaderboard.find(item => normalizeUser(item.key || item.displayName) === key);
+            return entry ? clampPoints(entry.totalScore) : 0;
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode === 'register' ? 'register' : 'login';
+            const subtitleEl = document.getElementById('auth-subtitle');
+            const confirmGroup = document.getElementById('auth-confirm-group');
+            const confirmInput = document.getElementById('auth-password-confirm');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const hintEl = document.getElementById('auth-switch-hint');
+            const msgEl = document.getElementById('auth-gate-msg');
+
+            if (msgEl) {
+                msgEl.classList.remove('error');
+                msgEl.textContent = '';
+            }
+
+            if (authMode === 'register') {
+                if (subtitleEl) subtitleEl.textContent = 'Crea tu cuenta para participar';
+                if (confirmGroup) confirmGroup.style.display = 'block';
+                if (confirmInput) confirmInput.required = true;
+                if (submitBtn) submitBtn.textContent = 'Crear cuenta';
+                if (hintEl) {
+                    hintEl.innerHTML = '¿Ya tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'login\')">Iniciar sesión</button>';
+                }
+            } else {
+                if (subtitleEl) subtitleEl.textContent = 'Inicia sesión para enviar videos';
+                if (confirmGroup) confirmGroup.style.display = 'none';
+                if (confirmInput) {
+                    confirmInput.required = false;
+                    confirmInput.value = '';
+                }
+                if (submitBtn) submitBtn.textContent = 'Iniciar sesión';
+                if (hintEl) {
+                    hintEl.innerHTML = '¿No tienes cuenta? <button type="button" class="auth-switch-link" onclick="setAuthMode(\'register\')">Crear cuenta</button>';
+                }
+            }
+        }
+
+        function applyAuthenticatedUser(username) {
+            const clean = String(username || '').trim().replace(/^@+/, '');
+            if (!clean) return;
+            localStorage.setItem(LOGGED_USER_KEY, clean);
+            localStorage.setItem('denora_last_username', clean);
+
+            const userInput = document.getElementById('username');
+            const badgeEl = document.getElementById('active-session-badge');
+            if (userInput) userInput.value = clean;
+            if (badgeEl) badgeEl.textContent = `@${clean}`;
+
+            document.body.classList.remove('auth-locked');
+            updateRankPreviewCard();
+            renderUserVideosPanel();
+            renderLeaderboardPanel(true);
+            syncUserPanelVisibility();
+            updateCooldownWidgetUI();
+        }
+
+        function logoutUserSession() {
+            localStorage.removeItem(LOGGED_USER_KEY);
+            sessionStorage.removeItem('denora_admin_unlocked');
+            clearSelectedFile();
+            unloadAllFeedVideos();
+            document.body.classList.add('auth-locked');
+            const passInput = document.getElementById('auth-password');
+            if (passInput) passInput.value = '';
+            setAuthMode('login');
+            updateCooldownWidgetUI();
+        }
+
+        ['auth-username', 'auth-password', 'auth-password-confirm'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', () => {
+                const msgEl = document.getElementById('auth-gate-msg');
+                if (msgEl && msgEl.classList.contains('error')) {
+                    msgEl.classList.remove('error');
+                    msgEl.textContent = '';
+                }
+            });
+        });
+
+        document.getElementById('auth-gate-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('auth-username');
+            const passwordInput = document.getElementById('auth-password');
+            const confirmInput = document.getElementById('auth-password-confirm');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const msgEl = document.getElementById('auth-gate-msg');
+
+            const username = String(usernameInput?.value || '').trim().replace(/^@+/, '');
+            const password = String(passwordInput?.value || '');
+            const confirmPass = String(confirmInput?.value || '');
+
+            msgEl.classList.remove('error');
+            msgEl.textContent = '';
+
+            if (!username) {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'Ingresa un nombre de usuario válido.';
+                return;
+            }
+
+            if (password.length < 4) {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'La contraseña debe tener al menos 4 caracteres.';
+                return;
+            }
+
+            if (authMode === 'register' && password !== confirmPass) {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'Las contraseñas no coinciden.';
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+
+            try {
+                const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+                const resp = await fetch(`${API_BASE}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await resp.json().catch(() => ({}));
+
+                if (!resp.ok) {
+                    msgEl.classList.add('error');
+                    msgEl.textContent = data.message || 'No se pudo completar la acción.';
+                    return;
+                }
+
+                if (authMode === 'register') {
+                    if (passwordInput) passwordInput.value = '';
+                    if (confirmInput) confirmInput.value = '';
+                    setAuthMode('login');
+                    msgEl.classList.remove('error');
+                    msgEl.textContent = '✅ ¡Cuenta creada! Ahora inicia sesión con tu contraseña.';
+                    passwordInput?.focus();
+                } else {
+                    applyAuthenticatedUser(data.username || username);
+                    switchView('chat');
+                }
+            } catch {
+                msgEl.classList.add('error');
+                msgEl.textContent = 'Error de conexión con el servidor.';
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        });
+
+        let cooldownConfig = { enabled: true, minutes: 120 };
+
+        function loadLocalMaintenanceConfig() {
+            try {
+                const raw = localStorage.getItem(MAINTENANCE_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed === 'object') {
+                    return {
+                        enabled: Boolean(parsed.enabled),
+                        message: String(parsed.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                }
+            } catch {}
+            return { enabled: false, message: DEFAULT_MAINTENANCE_MESSAGE };
+        }
+
+        function saveLocalMaintenanceConfig(cfg) {
+            try {
+                localStorage.setItem(MAINTENANCE_STORAGE_KEY, JSON.stringify({
+                    enabled: Boolean(cfg?.enabled),
+                    message: String(cfg?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                }));
+            } catch {}
+        }
+
+        let maintenanceConfig = loadLocalMaintenanceConfig();
+        let leaderboard = [];
+        let hasServerLeaderboardSync = false;
+        let lastRenderedBoardSig = '';
+        let lastRenderedFeedUsersSig = '';
+        const selectedRatingByVideoId = new Map();
+        const removingQueueVideoIds = new Set();
+        const videoThumbsById = new Map();
+        let pendingConfirmCallback = null;
+        let volumeState = { volume: 0.8, muted: false };
+        let videos = [];
+        let audioCtx = null;
+        let analyserNode = null;
+        const linkedVideoSources = new WeakMap();
+        let activeMeterVideo = null;
+        let meterCorsBlocked = false;
+        let meterRafId = null;
+        let scrollSyncRaf = null;
+        let lastTrackedFeedIndex = 0;
+
+        function getLeaderboardSignature(sortedList) {
+            const adminActive = document.getElementById('view-admin')?.classList.contains('active') ? '1' : '0';
+            return `${adminActive}|` + (Array.isArray(sortedList) ? sortedList : [])
+                .map((x, idx) => `${idx}:${x.key}:${x.displayName}:${x.totalScore}:${x.submissionsCount}:${x.ratingsCount}:${x.rank?.label || ''}`)
+                .join(';');
+        }
+
+        function renderRankUsersDirectory() {
+            const sorted = sortLeaderboardItems(leaderboard, hasServerLeaderboardSync);
+            const countText = `${sorted.length} ${sorted.length === 1 ? 'usuario' : 'usuarios'}`;
+            const lists = [
+                {
+                    listEl: document.getElementById('desktop-rank-users-list'),
+                    countEl: document.getElementById('desktop-rank-users-count')
+                },
+                {
+                    listEl: document.getElementById('mobile-rank-users-list'),
+                    countEl: document.getElementById('mobile-rank-users-count')
+                }
+            ];
+
+            lists.forEach(({ listEl, countEl }) => {
+                if (countEl) countEl.textContent = countText;
+                if (!listEl) return;
+
+                if (sorted.length === 0) {
+                    listEl.innerHTML = '<div class="empty-state">Aún no hay usuarios con rango registrado.</div>';
+                    return;
+                }
+
+                listEl.querySelector('.empty-state')?.remove();
+                const existingRows = Array.from(listEl.querySelectorAll('.rank-user-item'));
+                const existingByKey = new Map(existingRows.map(el => [el.dataset.rankUserKey, el]));
+                const nextKeys = new Set(sorted.map(e => e.key));
+
+                existingRows.forEach(rowEl => {
+                    if (!nextKeys.has(rowEl.dataset.rankUserKey)) rowEl.remove();
+                });
+
+                sorted.forEach((entry, idx) => {
+                    const score = clampPoints(entry.totalScore);
+                    const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
+                    const posLabel = idx === 0 ? '👑' : `#${idx + 1}`;
+                    const ptsText = `${score} PTS`;
+
+                    let rowEl = existingByKey.get(entry.key);
+                    if (!rowEl) {
+                        rowEl = document.createElement('div');
+                        rowEl.dataset.rankUserKey = entry.key;
+                        rowEl.innerHTML = `
+                            <div class="rank-user-left">
+                                <span class="rank-user-pos"></span>
+                                <div class="leaderboard-emblem-slot" data-rank-dir-emblem="${entry.key}"></div>
+                                <div class="rank-user-meta">
+                                    <span class="rank-user-name"></span>
+                                    <span class="rank-user-rank-label"></span>
+                                </div>
+                            </div>
+                            <span class="rank-user-pts"></span>
+                        `;
+                        listEl.appendChild(rowEl);
+                    }
+
+                    if (listEl.children[idx] !== rowEl) {
+                        listEl.insertBefore(rowEl, listEl.children[idx] || null);
+                    }
+
+                    rowEl.className = `rank-user-item ${idx === 0 ? 'top-rank' : ''}`;
+                    const posEl = rowEl.querySelector('.rank-user-pos');
+                    if (posEl && posEl.textContent !== posLabel) posEl.textContent = posLabel;
+
+                    const nameEl = rowEl.querySelector('.rank-user-name');
+                    if (nameEl && nameEl.textContent !== entry.displayName) {
+                        nameEl.textContent = entry.displayName;
+                        nameEl.title = entry.displayName;
+                    }
+
+                    const rankLabelEl = rowEl.querySelector('.rank-user-rank-label');
+                    if (rankLabelEl && rankLabelEl.textContent !== rankInfo.label) {
+                        rankLabelEl.textContent = rankInfo.label;
+                    }
+
+                    const ptsEl = rowEl.querySelector('.rank-user-pts');
+                    if (ptsEl && ptsEl.textContent !== ptsText) ptsEl.textContent = ptsText;
+
+                    const slot = rowEl.querySelector(`[data-rank-dir-emblem="${entry.key}"]`);
+                    renderEmblemIntoSlot(slot, rankInfo, true);
+                });
+            });
+        }
+
+        function updateRankPreviewCard() {
+            const rawUser = document.getElementById('username')?.value.trim() || '';
+            const clean = rawUser.replace(/^@+/, '');
+            const formatted = clean ? `@${clean}` : '@Invitado';
+            const points = getUserPointsFromBoard(clean);
+            const rankInfo = computeRankInfo(clean, points);
+
+            const nameEl = document.getElementById('rank-preview-username');
+            const ptsPill = document.getElementById('rank-points-pill');
+            const slotEl = document.getElementById('rank-emblem-slot');
+            const titleEl = document.getElementById('rank-title-text');
+            const divEl = document.getElementById('rank-division-text');
+            const progLabel = document.getElementById('rank-progress-label');
+            const nextLabel = document.getElementById('rank-next-label');
+            const progFill = document.getElementById('rank-progress-fill');
+            const footerEl = document.getElementById('rank-footer-text');
+
+            if (nameEl) nameEl.textContent = formatted;
+            if (ptsPill) ptsPill.textContent = `${points} PTS`;
+            if (slotEl) renderEmblemIntoSlot(slotEl, rankInfo, false);
+            if (titleEl) titleEl.textContent = rankInfo.label;
+            if (divEl) divEl.textContent = rankInfo.sublabel;
+            if (progLabel) progLabel.textContent = rankInfo.progressText;
+            if (nextLabel) nextLabel.textContent = rankInfo.nextLabel;
+            if (progFill) progFill.style.width = `${rankInfo.progressPct}%`;
+            if (footerEl) {
+                footerEl.textContent = rankInfo.isExclusive
+                    ? 'Emblema exclusivo de Denora17. No se obtiene por puntos.'
+                    : 'Cada 50 puntos avanzas de división y cada 3 divisiones asciendes de rango; el puntaje nunca baja de 0.';
+            }
+
+            const mNameEl = document.getElementById('mobile-rank-preview-username');
+            const mPtsPill = document.getElementById('mobile-rank-points-pill');
+            const mSlotEl = document.getElementById('mobile-rank-emblem-slot');
+            const mTitleEl = document.getElementById('mobile-rank-title-text');
+            const mDivEl = document.getElementById('mobile-rank-division-text');
+            const mProgLabel = document.getElementById('mobile-rank-progress-label');
+            const mNextLabel = document.getElementById('mobile-rank-next-label');
+            const mProgFill = document.getElementById('mobile-rank-progress-fill');
+            const mFooterEl = document.getElementById('mobile-rank-footer-text');
+
+            if (mNameEl) mNameEl.textContent = formatted;
+            if (mPtsPill) mPtsPill.textContent = `${points} PTS`;
+            if (mSlotEl) renderEmblemIntoSlot(mSlotEl, rankInfo, false);
+            if (mTitleEl) mTitleEl.textContent = rankInfo.label;
+            if (mDivEl) mDivEl.textContent = rankInfo.sublabel;
+            if (mProgLabel) mProgLabel.textContent = rankInfo.progressText;
+            if (mNextLabel) mNextLabel.textContent = rankInfo.nextLabel;
+            if (mProgFill) mProgFill.style.width = `${rankInfo.progressPct}%`;
+            if (mFooterEl) {
+                mFooterEl.textContent = rankInfo.isExclusive
+                    ? 'Emblema exclusivo de Denora17. No se obtiene por puntos.'
+                    : 'Cada 50 puntos subes de división y cada 3 divisiones asciendes de rango. El puntaje nunca baja de 0.';
+            }
+
+            renderRankUsersDirectory();
+        }
+
+        function generateVideoThumbnailDataUrl(file) {
+            return new Promise((resolve) => {
+                if (!file) return resolve('');
+                const tempVideo = document.createElement('video');
+                tempVideo.preload = 'metadata';
+                tempVideo.muted = true;
+                tempVideo.playsInline = true;
+                const objectUrl = URL.createObjectURL(file);
+                let settled = false;
+
+                const finish = (dataUrl = '') => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    tempVideo.removeAttribute('src');
+                    tempVideo.load();
+                    URL.revokeObjectURL(objectUrl);
+                    resolve(dataUrl);
+                };
+
+                const timeoutId = setTimeout(() => finish(''), 2800);
+
+                const captureFrame = () => {
+                    try {
+                        const vw = tempVideo.videoWidth || 320;
+                        const vh = tempVideo.videoHeight || 180;
+                        if (!vw || !vh) return finish('');
+                        const targetW = 160;
+                        const targetH = Math.max(80, Math.min(120, Math.round((vh / vw) * targetW)));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) return finish('');
+                        ctx.drawImage(tempVideo, 0, 0, targetW, targetH);
+                        const url = canvas.toDataURL('image/jpeg', 0.68);
+                        finish(url && url.length < 130000 ? url : '');
+                    } catch {
+                        finish('');
+                    }
+                };
+
+                tempVideo.addEventListener('loadedmetadata', () => {
+                    const seekTarget = tempVideo.duration && Number.isFinite(tempVideo.duration)
+                        ? Math.min(1.0, Math.max(0.05, tempVideo.duration * 0.15))
+                        : 0.1;
+                    try { tempVideo.currentTime = seekTarget; } catch { captureFrame(); }
+                }, { once: true });
+
+                tempVideo.addEventListener('seeked', captureFrame, { once: true });
+                tempVideo.addEventListener('error', () => finish(''), { once: true });
+                tempVideo.src = objectUrl;
+            });
+        }
+
+        function getThumbForVideo(item) {
+            if (item?.thumb && typeof item.thumb === 'string' && item.thumb.startsWith('data:image/')) {
+                if (item.id && !videoThumbsById.has(item.id)) videoThumbsById.set(item.id, item.thumb);
+                return item.thumb;
+            }
+            if (item?.id && videoThumbsById.has(item.id)) return videoThumbsById.get(item.id) || '';
+            return '';
+        }
+
+        function loadRemovedBoardUsers() {
+            try {
+                const raw = localStorage.getItem(REMOVED_BOARD_USERS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed.map(normalizeUser).filter(Boolean) : []);
+            } catch { return new Set(); }
+        }
+
+        function saveRemovedBoardUsers(setObj) {
+            try { localStorage.setItem(REMOVED_BOARD_USERS_KEY, JSON.stringify(Array.from(setObj))); } catch {}
+        }
+
+        function loadSubmissionsAdjust() {
+            try {
+                const raw = localStorage.getItem(SUBMISSIONS_ADJUST_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch { return {}; }
+        }
+
+        function saveSubmissionsAdjust(obj) {
+            try { localStorage.setItem(SUBMISSIONS_ADJUST_KEY, JSON.stringify(obj)); } catch {}
+        }
+
+        let removedBoardUsers = loadRemovedBoardUsers();
+        let submissionsAdjust = loadSubmissionsAdjust();
+
+        function purgeUserLocalTraces(userKey) {
+            const key = normalizeUser(userKey);
+            if (!key) return;
+            try {
+                const history = loadMyHistory().filter(item => normalizeUser(item?.user) !== key);
+                saveMyHistory(history);
+            } catch {}
+            try {
+                const cdMap = loadCooldownMap();
+                if (Object.prototype.hasOwnProperty.call(cdMap, key)) {
+                    delete cdMap[key];
+                    saveCooldownMap(cdMap);
+                }
+            } catch {}
+        }
+
+        function openConfirmModal({ title, message, detail, onConfirm }) {
+            const modal = document.getElementById('leaderboard-confirm-modal');
+            document.getElementById('confirm-modal-title').textContent = title || 'Confirmar acción';
+            document.getElementById('confirm-modal-message').textContent = message || '¿Seguro que deseas continuar?';
+            document.getElementById('confirm-modal-detail').textContent = detail || '';
+            pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+            document.getElementById('btn-confirm-action').onclick = async () => {
+                playUiClickSound('confirm');
+                const cb = pendingConfirmCallback;
+                closeConfirmModal();
+                if (cb) await cb();
+            };
+            modal.classList.add('open');
+        }
+
+        function closeConfirmModal() {
+            playUiClickSound('danger');
+            document.getElementById('leaderboard-confirm-modal')?.classList.remove('open');
+            pendingConfirmCallback = null;
+        }
+
+        function openLeaderboardManageModal() {
+            if (!isAdminAuthenticated()) return requestAdminMenuView();
+            renderLeaderboardManageModal();
+            document.getElementById('leaderboard-manage-modal')?.classList.add('open');
+        }
+
+        function closeLeaderboardManageModal() {
+            playUiClickSound('danger');
+            document.getElementById('leaderboard-manage-modal')?.classList.remove('open');
+        }
+
+        ['admin-auth-modal', 'leaderboard-manage-modal', 'leaderboard-confirm-modal', 'roulette-soon-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            el?.addEventListener('click', (e) => {
+                if (e.target === el) {
+                    if (id === 'admin-auth-modal') closeAdminAuthModal();
+                    if (id === 'leaderboard-manage-modal') closeLeaderboardManageModal();
+                    if (id === 'leaderboard-confirm-modal') closeConfirmModal();
+                    if (id === 'roulette-soon-modal') closeRouletteComingSoonModal();
+                }
+            });
+        });
+
+        function renderLeaderboardManageModal() {
+            const listEl = document.getElementById('manage-board-list');
+            if (!listEl) return;
+            const sorted = sortLeaderboardItems(leaderboard);
+            if (sorted.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No hay usuarios en la leaderboard para administrar.</div>';
+                return;
+            }
+            listEl.innerHTML = sorted.map(entry => {
+                const entryKey = normalizeUser(entry.key || entry.displayName);
+                const safeNameJs = entry.displayName.replace(/'/g, "\\'");
+                const subs = Math.max(0, Number(entry.submissionsCount) || 0);
+                const score = clampPoints(entry.totalScore);
+                return `
+                    <div class="manage-board-item">
+                        <div class="manage-board-info">
+                            <span class="manage-board-name">${entry.displayName}</span>
+                            <span class="manage-board-meta">${score} pts · ${subs} ${subs === 1 ? 'video enviado' : 'videos enviados'}</span>
+                        </div>
+                        <div class="manage-board-actions">
+                            ${subs > 0 ? `<button type="button" class="btn-manage-sub" onclick="promptRemoveVideoCount('${entryKey}', '${safeNameJs}', ${subs})">-1 video</button>` : ''}
+                            <button type="button" class="btn-manage-del" onclick="promptRemoveUserFromLeaderboard('${entryKey}', '${safeNameJs}')">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function loadLocalLeaderboard() {
+            try {
+                const raw = localStorage.getItem(LEADERBOARD_LOCAL_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch { return []; }
+        }
+
+        function saveLocalLeaderboard(items) {
+            try { localStorage.setItem(LEADERBOARD_LOCAL_KEY, JSON.stringify(items)); } catch {}
+        }
+
+        function sortLeaderboardItems(items, fromServer = false) {
+            const merged = new Map();
+            (Array.isArray(items) ? items : []).forEach(entry => {
+                if (!entry || typeof entry !== 'object') return;
+                const key = normalizeUser(entry.key || entry.displayName) || 'anonimo';
+                if (removedBoardUsers.has(key)) return;
+                const displayName = formatDisplayUser(entry.displayName || key);
+                const totalScore = clampPoints(entry.totalScore);
+                const ratingsCount = Number(entry.ratingsCount) || 0;
+                const rawSubs = Number(entry.submissionsCount) || 0;
+                const delta = Number(submissionsAdjust[key]) || 0;
+                const submissionsCount = Math.max(0, rawSubs + delta);
+                if (totalScore > 0 || ratingsCount > 0 || submissionsCount > 0) {
+                    merged.set(key, {
+                        key,
+                        displayName,
+                        totalScore,
+                        ratingsCount,
+                        submissionsCount,
+                        lastRating: Number.isFinite(Number(entry.lastRating)) ? Number(entry.lastRating) : null,
+                        updatedAt: Number(entry.updatedAt) || 0,
+                        rank: computeRankInfo(key, totalScore)
+                    });
+                }
+            });
+
+            videos.forEach(v => {
+                const key = normalizeUser(v?.user);
+                if (!key || removedBoardUsers.has(key)) return;
+                const delta = Number(submissionsAdjust[key]) || 0;
+                const subs = Math.max(0, 1 + delta);
+                if (!merged.has(key) && subs > 0) {
+                    merged.set(key, {
+                        key,
+                        displayName: formatDisplayUser(v.user),
+                        totalScore: 0,
+                        ratingsCount: 0,
+                        submissionsCount: subs,
+                        lastRating: null,
+                        updatedAt: Number(v.createdAt) || 0,
+                        rank: computeRankInfo(key, 0)
+                    });
+                }
+            });
+
+            if (!fromServer && !hasServerLeaderboardSync) {
+                loadMyHistory().forEach(h => {
+                    const key = normalizeUser(h?.user);
+                    if (!key || removedBoardUsers.has(key)) return;
+                    const delta = Number(submissionsAdjust[key]) || 0;
+                    const subs = Math.max(0, 1 + delta);
+                    if (!merged.has(key) && subs > 0) {
+                        merged.set(key, {
+                            key,
+                            displayName: formatDisplayUser(h.user),
+                            totalScore: 0,
+                            ratingsCount: 0,
+                            submissionsCount: subs,
+                            lastRating: null,
+                            updatedAt: Number(h.createdAt) || 0,
+                            rank: computeRankInfo(key, 0)
+                        });
+                    }
+                });
+            }
+
+            return Array.from(merged.values()).sort((a, b) =>
+                (Number(b.totalScore) || 0) - (Number(a.totalScore) || 0) ||
+                (Number(b.ratingsCount) || 0) - (Number(a.ratingsCount) || 0) ||
+                (Number(b.submissionsCount) || 0) - (Number(a.submissionsCount) || 0) ||
+                String(a.displayName || '').localeCompare(String(b.displayName || ''))
+            );
+        }
+
+        function registerSubmittedUserInLeaderboard(rawUsername) {
+            const key = normalizeUser(rawUsername);
+            if (!key) return;
+            if (removedBoardUsers.has(key)) {
+                removedBoardUsers.delete(key);
+                saveRemovedBoardUsers(removedBoardUsers);
+            }
+            const displayName = formatDisplayUser(rawUsername);
+            const map = new Map();
+            leaderboard.forEach(item => {
+                const k = normalizeUser(item.key || item.displayName);
+                if (k) map.set(k, { ...item, key: k });
+            });
+            const existing = map.get(key) || {
+                key, displayName, totalScore: 0, ratingsCount: 0, submissionsCount: 0, lastRating: null, updatedAt: Date.now()
+            };
+            existing.displayName = displayName;
+            existing.totalScore = clampPoints(existing.totalScore);
+            existing.submissionsCount = Number(existing.submissionsCount || 0) + 1;
+            existing.updatedAt = Date.now();
+            existing.rank = computeRankInfo(key, existing.totalScore);
+            map.set(key, existing);
+            leaderboard = sortLeaderboardItems(Array.from(map.values()));
+            saveLocalLeaderboard(leaderboard);
+            renderLeaderboardPanel(true);
+        }
+
+        function decrementLocalLeaderboardSubmission(rawUsername) {
+            const key = normalizeUser(rawUsername);
+            if (!key) return;
+            const map = new Map();
+            leaderboard.forEach(item => {
+                const k = normalizeUser(item.key || item.displayName);
+                if (k) map.set(k, { ...item, key: k });
+            });
+            const existing = map.get(key);
+            if (existing) {
+                const nextSubs = Math.max(0, Number(existing.submissionsCount || 0) - 1);
+                if (nextSubs <= 0 && clampPoints(existing.totalScore) <= 0 && (Number(existing.ratingsCount) || 0) <= 0) {
+                    map.delete(key);
+                } else {
+                    map.set(key, { ...existing, submissionsCount: nextSubs, updatedAt: Date.now() });
+                }
+            }
+            leaderboard = sortLeaderboardItems(Array.from(map.values()));
+            saveLocalLeaderboard(leaderboard);
+            renderLeaderboardPanel(true);
+        }
+
+        function applyScoreToLeaderboardLocal(rawUsername, rating) {
+            const key = normalizeUser(rawUsername) || 'anonimo';
+            if (removedBoardUsers.has(key)) {
+                removedBoardUsers.delete(key);
+                saveRemovedBoardUsers(removedBoardUsers);
+            }
+            const displayName = formatDisplayUser(rawUsername);
+            const currentMap = new Map();
+            leaderboard.forEach(item => {
+                const k = normalizeUser(item.key || item.displayName);
+                if (k) currentMap.set(k, { ...item, key: k });
+            });
+            const existing = currentMap.get(key) || {
+                key, displayName, totalScore: 0, ratingsCount: 0, submissionsCount: 1, lastRating: null, updatedAt: 0
+            };
+            const nextScore = clampPoints((Number(existing.totalScore) || 0) + rating);
+            existing.displayName = displayName;
+            existing.totalScore = nextScore;
+            existing.ratingsCount = Number(existing.ratingsCount || 0) + 1;
+            existing.lastRating = rating;
+            existing.updatedAt = Date.now();
+            existing.rank = computeRankInfo(key, nextScore);
+            currentMap.set(key, existing);
+            leaderboard = sortLeaderboardItems(Array.from(currentMap.values()));
+            saveLocalLeaderboard(leaderboard);
+            renderLeaderboardPanel(true);
+        }
+
+        function promptRemoveVideoCount(userKey, displayName, currentSubs) {
+            if (!isAdminAuthenticated()) return;
+            const normKey = normalizeUser(userKey || displayName);
+            const shownName = displayName || formatDisplayUser(normKey);
+            openConfirmModal({
+                title: 'Eliminar videos enviados',
+                message: `¿Deseas eliminar 1 video enviado de ${shownName} en la leaderboard?`,
+                detail: `Usuario: ${shownName} · Videos enviados actuales en tabla: ${Math.max(0, Number(currentSubs) || 0)}`,
+                onConfirm: () => removeVideoCountFromLeaderboard(normKey, shownName, 1)
+            });
+        }
+
+        async function removeVideoCountFromLeaderboard(userKey, displayName = '', amount = 1) {
+            if (!isAdminAuthenticated()) return;
+            const normKey = normalizeUser(userKey || displayName);
+            if (!normKey) return;
+            const dec = Math.max(1, Number(amount) || 1);
+            submissionsAdjust[normKey] = (Number(submissionsAdjust[normKey]) || 0) - dec;
+            saveSubmissionsAdjust(submissionsAdjust);
+            decrementLocalLeaderboardSubmission(normKey);
+            renderLeaderboardManageModal();
+            try {
+                const resp = await fetch(`${API_BASE}/api/leaderboard/videos/remove`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: normKey, user: displayName || normKey, amount: dec })
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (Array.isArray(data?.leaderboard)) {
+                        hasServerLeaderboardSync = true;
+                        leaderboard = sortLeaderboardItems(data.leaderboard, true);
+                        saveLocalLeaderboard(leaderboard);
+                    }
+                    renderLeaderboardPanel(true);
+                    renderLeaderboardManageModal();
+                }
+            } catch {}
+        }
+
+        function promptRemoveUserFromLeaderboard(userKey, displayName) {
+            if (!isAdminAuthenticated()) return;
+            const normKey = normalizeUser(userKey || displayName);
+            const shownName = displayName || formatDisplayUser(normKey);
+            openConfirmModal({
+                title: 'Eliminar usuario del leaderboard',
+                message: `¿Estás seguro de que quieres eliminar a ${shownName} de la leaderboard?`,
+                detail: `Se quitará a ${shownName} de la tabla de posiciones.`,
+                onConfirm: () => removeUserFromLeaderboard(normKey, shownName)
+            });
+        }
+
+        async function removeUserFromLeaderboard(userKey, displayName = '') {
+            if (!isAdminAuthenticated()) return;
+            const normKey = normalizeUser(userKey || displayName);
+            if (!normKey) return;
+            removedBoardUsers.add(normKey);
+            saveRemovedBoardUsers(removedBoardUsers);
+            purgeUserLocalTraces(normKey);
+            leaderboard = leaderboard.filter(item => normalizeUser(item.key || item.displayName) !== normKey);
+            saveLocalLeaderboard(leaderboard);
+            renderLeaderboardPanel(true);
+            renderLeaderboardManageModal();
+            renderUserVideosPanel();
+            try {
+                const resp = await fetch(`${API_BASE}/api/leaderboard/remove`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: normKey, user: displayName || normKey })
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (Array.isArray(data?.leaderboard)) {
+                        hasServerLeaderboardSync = true;
+                        leaderboard = sortLeaderboardItems(data.leaderboard, true);
+                        saveLocalLeaderboard(leaderboard);
+                    }
+                    renderLeaderboardPanel(true);
+                    renderLeaderboardManageModal();
+                }
+            } catch {}
+        }
+
+        function createLeaderboardRowElement(entry, idx, medals) {
+            const row = document.createElement('div');
+            row.className = `leaderboard-row ${idx === 0 ? 'top-1' : ''}`;
+            row.dataset.lbKey = entry.key;
+            row.innerHTML = `
+                <div class="leaderboard-left">
+                    <span class="leaderboard-rank">${medals[idx] || `#${idx + 1}`}</span>
+                    <div class="leaderboard-emblem-slot" data-board-emblem="${entry.key}"></div>
+                    <div class="leaderboard-user-wrap">
+                        <span class="leaderboard-name"></span>
+                        <div class="leaderboard-metrics">
+                            <span class="leaderboard-chip avg-chip"></span>
+                            <span class="leaderboard-chip"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="leaderboard-right">
+                    <span class="leaderboard-points-caption">Puntaje</span>
+                    <span class="leaderboard-points"></span>
+                </div>
+            `;
+            return row;
+        }
+
+        function updateLeaderboardRowElement(row, entry, idx, medals) {
+            const score = clampPoints(entry.totalScore);
+            const count = Number(entry.ratingsCount) || 0;
+            const subs = Math.max(0, Number(entry.submissionsCount) || 0);
+            const rankInfo = entry.rank || computeRankInfo(entry.key || entry.displayName, score);
+            const avgText = count > 0 ? `Prom. ${(score / count).toFixed(1)}` : 'Prom. —';
+            const histText = `${subs} ${subs === 1 ? 'video' : 'videos'}`;
+            const fullTitle = `${entry.displayName} · ${rankInfo.label}`;
+
+            row.className = `leaderboard-row ${idx === 0 ? 'top-1' : ''}`;
+            const rankEl = row.querySelector('.leaderboard-rank');
+            if (rankEl) rankEl.textContent = medals[idx] || `#${idx + 1}`;
+
+            const nameEl = row.querySelector('.leaderboard-name');
+            if (nameEl && nameEl.textContent !== fullTitle) {
+                nameEl.textContent = fullTitle;
+                nameEl.title = fullTitle;
+            }
+
+            const avgEl = row.querySelector('.leaderboard-chip.avg-chip');
+            if (avgEl && avgEl.textContent !== avgText) avgEl.textContent = avgText;
+
+            const histEl = row.querySelector('.leaderboard-chip:not(.avg-chip)');
+            if (histEl) {
+                const nextHistHtml = `Histórico: <strong>${histText}</strong>`;
+                if (histEl.innerHTML !== nextHistHtml) histEl.innerHTML = nextHistHtml;
+            }
+
+            const ptsEl = row.querySelector('.leaderboard-points');
+            const ptsText = `${score} pts`;
+            if (ptsEl && ptsEl.textContent !== ptsText) ptsEl.textContent = ptsText;
+
+            const slot = row.querySelector(`[data-board-emblem="${entry.key}"]`);
+            renderEmblemIntoSlot(slot, rankInfo, true);
+        }
+
+        function renderLeaderboardPanel(force = false) {
+            const panel = document.getElementById('leaderboard-panel');
+            const listEl = document.getElementById('leaderboard-list');
+            const badgeEl = document.getElementById('leaderboard-count-badge');
+            const adminActive = document.getElementById('view-admin').classList.contains('active');
+
+            if (panel) {
+                panel.classList.toggle('visible-in-feed', Boolean(adminActive));
+                panel.classList.toggle('visible-in-chat', !adminActive);
+            }
+            updateRankPreviewCard();
+            if (!listEl || !badgeEl) return;
+
+            const sorted = sortLeaderboardItems(leaderboard);
+            const sig = getLeaderboardSignature(sorted);
+            if (!force && sig === lastRenderedBoardSig) {
+                return;
+            }
+            lastRenderedBoardSig = sig;
+
+            badgeEl.textContent = `${sorted.length} ${sorted.length === 1 ? 'usuario' : 'usuarios'}`;
+            renderAdminMenuSummary();
+
+            if (sorted.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">Aún no hay usuarios con videos registrados.</div>';
+                return;
+            }
+
+            listEl.querySelector('.empty-state')?.remove();
+            const medals = ['🥇', '🥈', '🥉'];
+            const existingRows = Array.from(listEl.querySelectorAll('.leaderboard-row'));
+            const existingByKey = new Map(existingRows.map(el => [el.dataset.lbKey, el]));
+            const nextKeys = new Set(sorted.map(e => e.key));
+
+            existingRows.forEach(rowEl => {
+                if (!nextKeys.has(rowEl.dataset.lbKey)) rowEl.remove();
+            });
+
+            sorted.forEach((entry, idx) => {
+                let rowEl = existingByKey.get(entry.key);
+                if (!rowEl) {
+                    rowEl = createLeaderboardRowElement(entry, idx, medals);
+                    listEl.appendChild(rowEl);
+                }
+                if (listEl.children[idx] !== rowEl) {
+                    listEl.insertBefore(rowEl, listEl.children[idx] || null);
+                }
+                updateLeaderboardRowElement(rowEl, entry, idx, medals);
+            });
+        }
+
+        leaderboard = sortLeaderboardItems(loadLocalLeaderboard());
+
+        function loadSavedVolumeState() {
+            try {
+                const rawVol = parseFloat(localStorage.getItem(VOLUME_STORAGE_KEY));
+                const rawMuted = localStorage.getItem(MUTED_STORAGE_KEY) === 'true';
+                volumeState = {
+                    volume: Number.isFinite(rawVol) ? Math.min(1, Math.max(0, rawVol)) : 0.8,
+                    muted: rawMuted
+                };
+            } catch {
+                volumeState = { volume: 0.8, muted: false };
+            }
+        }
+
+        function saveVolumeState() {
+            try {
+                localStorage.setItem(VOLUME_STORAGE_KEY, String(volumeState.volume));
+                localStorage.setItem(MUTED_STORAGE_KEY, String(volumeState.muted));
+            } catch {}
+        }
+
+        function renderVolumePanelUI() {
+            const slider = document.getElementById('global-volume-slider');
+            const pctLabel = document.getElementById('volume-pct-label');
+            const muteBtn = document.getElementById('btn-mute-toggle');
+            const clampedVol = Math.min(1, Math.max(0, Number(volumeState.volume) || 0));
+            const displayVol = volumeState.muted ? 0 : clampedVol;
+            const pct = Math.round(clampedVol * 100);
+            if (slider) {
+                slider.value = String(clampedVol);
+                slider.style.setProperty('--vol-pct', `${Math.round(displayVol * 100)}%`);
+            }
+            if (pctLabel) pctLabel.textContent = volumeState.muted || pct === 0 ? 'Silencio' : `${pct}%`;
+            if (muteBtn) muteBtn.textContent = volumeState.muted || pct === 0 ? '🔇' : '🔊';
+        }
+
+        function applyVolumeToAllVideos() {
+            document.querySelectorAll('.video-card video').forEach(videoEl => {
+                if (videoEl.volume !== volumeState.volume) videoEl.volume = volumeState.volume;
+                if (videoEl.muted !== volumeState.muted) videoEl.muted = volumeState.muted;
+            });
+            renderVolumePanelUI();
+        }
+
+        function setGlobalVolume(newVol, muteOverride = null) {
+            const clamped = Math.min(1, Math.max(0, Number(newVol)));
+            volumeState.volume = Number.isFinite(clamped) ? clamped : 0.8;
+            if (typeof muteOverride === 'boolean') volumeState.muted = muteOverride;
+            else if (volumeState.volume > 0 && volumeState.muted) volumeState.muted = false;
+            saveVolumeState();
+            applyVolumeToAllVideos();
+        }
+
+        function toggleGlobalMute() {
+            if (!volumeState.muted && volumeState.volume === 0) {
+                volumeState.volume = 0.5;
+                volumeState.muted = false;
+            } else {
+                volumeState.muted = !volumeState.muted;
+            }
+            saveVolumeState();
+            applyVolumeToAllVideos();
+        }
+
+        function startAudioMeterForVideo(videoEl) {
+            const meterFill = document.getElementById('global-audio-meter-fill');
+            if (!meterFill || !videoEl) return;
+            activeMeterVideo = videoEl;
+            meterCorsBlocked = false;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    if (!audioCtx) audioCtx = new AudioContextClass();
+                    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                    if (!analyserNode) {
+                        analyserNode = audioCtx.createAnalyser();
+                        analyserNode.fftSize = 256;
+                        analyserNode.smoothingTimeConstant = 0.78;
+                        analyserNode.connect(audioCtx.destination);
+                    }
+                    let source = linkedVideoSources.get(videoEl);
+                    if (!source) {
+                        source = audioCtx.createMediaElementSource(videoEl);
+                        source.connect(analyserNode);
+                        linkedVideoSources.set(videoEl, source);
+                    }
+                }
+            } catch { meterCorsBlocked = true; }
+
+            if (meterRafId) return;
+            const freqData = analyserNode ? new Uint8Array(analyserNode.frequencyBinCount) : null;
+            const updateMeter = () => {
+                const adminActive = document.getElementById('view-admin').classList.contains('active');
+                const currentActiveVideo = document.querySelectorAll('.video-card video')[getActiveFeedIndex()] || activeMeterVideo;
+                const isAudible = adminActive && currentActiveVideo && !currentActiveVideo.paused && !currentActiveVideo.muted && currentActiveVideo.volume > 0;
+                if (!isAudible) {
+                    meterFill.style.width = '0%';
+                } else if (!meterCorsBlocked && analyserNode && freqData && audioCtx && audioCtx.state === 'running') {
+                    analyserNode.getByteFrequencyData(freqData);
+                    let sum = 0;
+                    for (let i = 0; i < freqData.length; i++) sum += freqData[i];
+                    meterFill.style.width = `${Math.min(100, Math.round(((sum / freqData.length) / 128) * 100))}%`;
+                } else {
+                    const pulse = 35 + Math.abs(Math.sin(performance.now() * 0.008)) * 45;
+                    meterFill.style.width = `${Math.min(100, Math.round(pulse * currentActiveVideo.volume))}%`;
+                }
+                meterRafId = requestAnimationFrame(updateMeter);
+            };
+            meterRafId = requestAnimationFrame(updateMeter);
+        }
+
+        loadSavedVolumeState();
+        renderVolumePanelUI();
+        document.getElementById('global-volume-slider').addEventListener('input', (e) => setGlobalVolume(parseFloat(e.target.value)));
+
+        function loadCooldownMap() {
+            try {
+                const raw = localStorage.getItem(COOLDOWN_TRACK_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch { return {}; }
+        }
+
+        function saveCooldownMap(mapObj) {
+            try { localStorage.setItem(COOLDOWN_TRACK_KEY, JSON.stringify(mapObj)); } catch {}
+        }
+
+        function setUserLastUploadTime(username, timestampMs = Date.now()) {
+            const key = normalizeUser(username);
+            if (!key) return;
+            const mapObj = loadCooldownMap();
+            mapObj[key] = timestampMs;
+            saveCooldownMap(mapObj);
+            updateCooldownWidgetUI();
+        }
+
+        function setRemainingCooldownMs(username, remainingMs) {
+            const key = normalizeUser(username);
+            if (!key) return;
+            const totalMs = (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
+            const clampedRemaining = Math.max(0, Math.min(totalMs, Number(remainingMs) || 0));
+            setUserLastUploadTime(key, Date.now() - (totalMs - clampedRemaining));
+        }
+
+        function getRemainingLocalCooldownMs(username) {
+            if (!cooldownConfig.enabled) return 0;
+            const key = normalizeUser(username);
+            if (!key) return 0;
+            const lastMs = Number(loadCooldownMap()[key]);
+            if (!Number.isFinite(lastMs) || lastMs <= 0) return 0;
+            const totalMs = (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
+            const remaining = totalMs - (Date.now() - lastMs);
+            return remaining > 0 ? remaining : 0;
+        }
+
+        function formatRemainingTime(ms) {
+            const totalSec = Math.max(1, Math.ceil(ms / 1000));
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+        }
+
+        function updateCooldownWidgetUI() {
+            const widgetEl = document.getElementById('cooldown-status-widget');
+            const timerChipEl = document.getElementById('cooldown-timer-chip');
+            const subEl = document.getElementById('cooldown-widget-sub');
+
+            const currentUser = document.getElementById('username')?.value.trim() || '';
+            const remainingMs = getRemainingLocalCooldownMs(currentUser);
+            const isCooling = !document.body.classList.contains('auth-locked') && remainingMs > 0;
+
+            if (widgetEl) {
+                widgetEl.classList.toggle('active', isCooling);
+            }
+            if (timerChipEl && isCooling) {
+                timerChipEl.textContent = formatRemainingTime(remainingMs);
+            }
+            if (subEl && isCooling) {
+                subEl.textContent = `Tiempo restante para enviar otro video: ${formatRemainingTime(remainingMs)}`;
+            }
+        }
+
+        setInterval(updateCooldownWidgetUI, 1000);
+
+        function formatFileSize(bytes) {
+            if (!Number.isFinite(bytes) || bytes <= 0) return '';
+            if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function releaseLocalPreviewUrl() {
+            const previewVideo = document.getElementById('local-video-preview');
+            if (previewVideo) {
+                previewVideo.pause();
+                previewVideo.removeAttribute('src');
+                previewVideo.load();
+            }
+            if (localPreviewObjectUrl) {
+                URL.revokeObjectURL(localPreviewObjectUrl);
+                localPreviewObjectUrl = null;
+            }
+        }
+
+        function updateFilePickerUI() {
+            const fileInput = document.getElementById('video-file');
+            const dropArea = document.getElementById('upload-drop-area');
+            const nameEl = document.getElementById('file-picker-name');
+            const sizeEl = document.getElementById('file-picker-size');
+            const previewVideo = document.getElementById('local-video-preview');
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            if (!dropArea || !nameEl || !sizeEl) return;
+
+            releaseLocalPreviewUrl();
+
+            if (file) {
+                dropArea.classList.add('has-file');
+                nameEl.textContent = file.name;
+                sizeEl.textContent = formatFileSize(file.size) || 'Video listo para enviar';
+
+                if (previewVideo) {
+                    localPreviewObjectUrl = URL.createObjectURL(file);
+                    previewVideo.src = localPreviewObjectUrl;
+                    previewVideo.addEventListener('loadedmetadata', () => {
+                        const seekAt = previewVideo.duration && Number.isFinite(previewVideo.duration)
+                            ? Math.min(0.8, Math.max(0.05, previewVideo.duration * 0.12))
+                            : 0.1;
+                        try { previewVideo.currentTime = seekAt; } catch {}
+                    }, { once: true });
+                }
+            } else {
+                dropArea.classList.remove('has-file');
+                nameEl.textContent = 'Ningún archivo seleccionado';
+                sizeEl.textContent = 'MP4, WEBM o MOV';
+            }
+        }
+
+        function clearSelectedFile() {
+            const fileInput = document.getElementById('video-file');
+            if (fileInput) fileInput.value = '';
+            updateFilePickerUI();
+        }
+
+        const fileInputEl = document.getElementById('video-file');
+        const dropAreaEl = document.getElementById('upload-drop-area');
+        fileInputEl.addEventListener('change', updateFilePickerUI);
+
+        if (dropAreaEl && fileInputEl) {
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropAreaEl.addEventListener(evtName, (e) => {
+                    if (maintenanceConfig.enabled) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaEl.classList.add('drag-over');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropAreaEl.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaEl.classList.remove('drag-over');
+                });
+            });
+            dropAreaEl.addEventListener('drop', (e) => {
+                if (maintenanceConfig.enabled) return;
+                const droppedFiles = e.dataTransfer?.files;
+                if (!droppedFiles || droppedFiles.length === 0) return;
+                const videoFile = Array.from(droppedFiles).find(f => String(f.type || '').startsWith('video/')) || droppedFiles[0];
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(videoFile);
+                    fileInputEl.files = dt.files;
+                    updateFilePickerUI();
+                } catch {}
+            });
+        }
+
+        function renderAdminMenuSummary() {
+            const qEl = document.getElementById('admin-menu-queue-summary');
+            const mEl = document.getElementById('admin-menu-maint-summary');
+            const bEl = document.getElementById('admin-menu-board-summary');
+            if (qEl) qEl.textContent = `Videos pendientes en cola: ${videos.length}`;
+            if (mEl) mEl.textContent = `Estado actual: ${maintenanceConfig.enabled ? 'Activo (pausado)' : 'Desactivado'}`;
+            if (bEl) bEl.textContent = `Usuarios registrados: ${sortLeaderboardItems(leaderboard).length}`;
+        }
+
+        function applyMaintenanceUIState() {
+            const isMaint = Boolean(maintenanceConfig.enabled);
+            const msgText = String(maintenanceConfig.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE;
+            const maintBadge = document.getElementById('maintenance-status-badge');
+            const btnEnable = document.getElementById('btn-maint-enable');
+            const btnDisable = document.getElementById('btn-maint-disable');
+            const msgInput = document.getElementById('maintenance-message-input');
+            if (maintBadge) {
+                maintBadge.textContent = isMaint ? 'Activo' : 'Desactivado';
+                maintBadge.className = `maintenance-badge ${isMaint ? 'on' : 'off'}`;
+            }
+            if (btnEnable) btnEnable.classList.toggle('active', isMaint);
+            if (btnDisable) btnDisable.classList.toggle('active', !isMaint);
+            if (msgInput && document.activeElement !== msgInput) {
+                msgInput.value = msgText === DEFAULT_MAINTENANCE_MESSAGE ? '' : msgText;
+            }
+            const chatCard = document.getElementById('chat-upload-card');
+            const bannerEl = document.getElementById('chat-maintenance-banner');
+            const bannerMsgEl = document.getElementById('chat-maintenance-message');
+            const submitBtn = document.getElementById('btn-submit-video');
+            const fileInput = document.getElementById('video-file');
+            const statusEl = document.getElementById('status-msg');
+            if (chatCard) chatCard.classList.toggle('maintenance-locked', isMaint);
+            if (bannerEl) bannerEl.classList.toggle('active', isMaint);
+            if (bannerMsgEl) bannerMsgEl.textContent = msgText;
+            if (submitBtn) {
+                submitBtn.disabled = isMaint;
+                submitBtn.textContent = isMaint ? '🛠️ En mantenimiento — Envío pausado' : 'Enviar a la cola';
+            }
+            if (fileInput) fileInput.disabled = isMaint;
+            if (statusEl) {
+                if (isMaint) {
+                    statusEl.classList.remove('error');
+                    statusEl.classList.add('warn');
+                    statusEl.textContent = '🛠️ No se pueden enviar videos mientras la página esté en mantenimiento.';
+                } else if (statusEl.classList.contains('warn')) {
+                    statusEl.classList.remove('warn');
+                    statusEl.textContent = '';
+                }
+            }
+            renderAdminMenuSummary();
+        }
+
+        async function loadMaintenanceSettings() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/settings/maintenance`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (typeof data?.enabled === 'boolean') {
+                    maintenanceConfig = {
+                        enabled: data.enabled,
+                        message: String(data?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                    saveLocalMaintenanceConfig(maintenanceConfig);
+                    applyMaintenanceUIState();
+                }
+            } catch {}
+        }
+
+        async function setMaintenanceState(enabled) {
+            if (!isAdminAuthenticated()) return requestAdminMenuView();
+            const msgInput = document.getElementById('maintenance-message-input');
+            maintenanceConfig = {
+                enabled: Boolean(enabled),
+                message: (msgInput ? msgInput.value.trim() : '') || DEFAULT_MAINTENANCE_MESSAGE
+            };
+            saveLocalMaintenanceConfig(maintenanceConfig);
+            applyMaintenanceUIState();
+            try {
+                await fetch(`${API_BASE}/api/settings/maintenance`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(maintenanceConfig)
+                });
+            } catch {}
+        }
+
+        async function toggleMaintenanceFromAdminMenu() {
+            if (!isAdminAuthenticated()) return requestAdminMenuView();
+            await setMaintenanceState(!maintenanceConfig.enabled);
+        }
+
+        document.getElementById('maintenance-message-input').addEventListener('change', () => {
+            if (isAdminAuthenticated()) setMaintenanceState(maintenanceConfig.enabled);
+        });
+
+        applyMaintenanceUIState();
+
+        function setUploadProgressUI(visible, percent = 0, label = 'Subiendo video...') {
+            const wrapEl = document.getElementById('upload-progress-wrap');
+            const labelEl = document.getElementById('upload-progress-label');
+            const percentEl = document.getElementById('upload-progress-percent');
+            const fillEl = document.getElementById('upload-progress-fill');
+            if (!wrapEl || !labelEl || !percentEl || !fillEl) return;
+            wrapEl.classList.toggle('active', Boolean(visible));
+            const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+            labelEl.textContent = label;
+            percentEl.textContent = `${clamped}%`;
+            fillEl.style.width = `${clamped}%`;
+        }
+
+        function unlockAudioContext() {
+            getUiSoundContext();
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch {}
+        }
+
+        document.addEventListener('pointerdown', unlockAudioContext, { passive: true });
+        document.addEventListener('keydown', unlockAudioContext, { passive: true });
+
+        function isAdminAuthenticated() {
+            return sessionStorage.getItem('denora_admin_unlocked') === 'true';
+        }
+
+        function requestAdminView() {
+            unlockAudioContext();
+            pendingViewAfterAuth = 'admin';
+            if (isAdminAuthenticated()) return switchView('admin');
+            openPinModal();
+        }
+
+        function requestAdminMenuView() {
+            unlockAudioContext();
+            pendingViewAfterAuth = 'admin-panel';
+            if (isAdminAuthenticated()) return switchView('admin-panel');
+            openPinModal();
+        }
+
+        function openPinModal() {
+            const modal = document.getElementById('admin-auth-modal');
+            const input = document.getElementById('admin-pin-input');
+            const errEl = document.getElementById('auth-error');
+            errEl.textContent = '';
+            input.value = '';
+            modal.classList.add('open');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function lockAdminSession() {
+            sessionStorage.removeItem('denora_admin_unlocked');
+            pendingViewAfterAuth = 'admin';
+            switchView('chat');
+        }
+
+        function closeAdminAuthModal() {
+            playUiClickSound('danger');
+            document.getElementById('admin-auth-modal').classList.remove('open');
+            document.getElementById('auth-error').textContent = '';
+        }
+
+        document.getElementById('admin-auth-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const enteredPin = document.getElementById('admin-pin-input').value;
+            const errEl = document.getElementById('auth-error');
+            if (enteredPin === ADMIN_PIN) {
+                playUiClickSound('confirm');
+                sessionStorage.setItem('denora_admin_unlocked', 'true');
+                const nextTarget = pendingViewAfterAuth || 'admin';
+                pendingViewAfterAuth = 'admin';
+                closeAdminAuthModal();
+                switchView(nextTarget);
+            } else {
+                playUiClickSound('danger');
+                errEl.textContent = 'Clave incorrecta.';
+            }
+        });
+
+        function renderCooldownControls() {
+            const badge = document.getElementById('cooldown-status-badge');
+            const label = document.getElementById('cooldown-duration-label');
+            const input = document.getElementById('cooldown-minutes-input');
+            const btnEnable = document.getElementById('btn-cd-enable');
+            const btnDisable = document.getElementById('btn-cd-disable');
+            if (badge) {
+                badge.textContent = cooldownConfig.enabled ? 'Activado' : 'Desactivado';
+                badge.className = `cooldown-badge ${cooldownConfig.enabled ? 'on' : 'off'}`;
+            }
+            if (label) label.textContent = `(${cooldownConfig.minutes} min)`;
+            if (input && document.activeElement !== input) input.value = cooldownConfig.minutes;
+            if (btnEnable) btnEnable.classList.toggle('active', Boolean(cooldownConfig.enabled));
+            if (btnDisable) btnDisable.classList.toggle('active', !cooldownConfig.enabled);
+        }
+
+        async function loadCooldownSettings() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/settings/cooldown`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                const mins = Number(data?.minutes);
+                cooldownConfig = {
+                    enabled: typeof data?.enabled === 'boolean' ? data.enabled : true,
+                    minutes: Number.isFinite(mins) && mins > 0 ? Math.round(mins) : 120
+                };
+                renderCooldownControls();
+                updateCooldownWidgetUI();
+            } catch {}
+        }
+
+        async function setCooldownState(enabled) {
+            if (!isAdminAuthenticated()) return;
+            const input = document.getElementById('cooldown-minutes-input');
+            const rawMins = Number(input ? input.value : cooldownConfig.minutes);
+            const minutes = Number.isFinite(rawMins) && rawMins > 0 ? Math.min(10080, Math.round(rawMins)) : 120;
+            cooldownConfig = { enabled: Boolean(enabled), minutes };
+            renderCooldownControls();
+            updateCooldownWidgetUI();
+            try {
+                await fetch(`${API_BASE}/api/settings/cooldown`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cooldownConfig)
+                });
+            } catch {}
+        }
+
+        document.getElementById('cooldown-minutes-input').addEventListener('change', () => {
+            if (isAdminAuthenticated()) setCooldownState(cooldownConfig.enabled);
+        });
+
+        function updateQueueCounterUI() {
+            const pill = document.getElementById('queue-counter-pill');
+            if (pill) pill.textContent = `Cola: ${videos.length} video/s`;
+            renderAdminMenuSummary();
+        }
+
+        function loadMyHistory() {
+            try {
+                const raw = localStorage.getItem(MY_HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch { return []; }
+        }
+
+        function saveMyHistory(items) {
+            try {
+                const cleanItems = items.slice(-30).map(({ thumb, ...rest }) => rest);
+                localStorage.setItem(MY_HISTORY_KEY, JSON.stringify(cleanItems));
+            } catch {}
+        }
+
+        function recordMySubmission(entry) {
+            const history = loadMyHistory();
+            const { thumb, ...cleanEntry } = entry || {};
+            history.push(cleanEntry);
+            saveMyHistory(history);
+            renderUserVideosPanel();
+        }
+
+        function removeSubmissionFromHistory(videoId) {
+            if (!videoId) return;
+            saveMyHistory(loadMyHistory().filter(item => item?.id !== videoId));
+        }
+
+        async function removeMyQueuedVideo(videoId) {
+            if (!videoId || removingQueueVideoIds.has(videoId)) return;
+            const currentUserRaw = document.getElementById('username').value.trim();
+            const currentNorm = normalizeUser(currentUserRaw);
+            const target = videos.find(v => v.id === videoId);
+            const ownerUser = currentNorm || normalizeUser(target?.user);
+            if (!ownerUser || (target && normalizeUser(target.user) !== ownerUser)) return;
+
+            removingQueueVideoIds.add(videoId);
+            renderUserVideosPanel();
+            try {
+                if (target?.blobUrl) URL.revokeObjectURL(target.blobUrl);
+                videos = videos.filter(v => v.id !== videoId);
+                selectedRatingByVideoId.delete(videoId);
+                videoThumbsById.delete(videoId);
+                removeSubmissionFromHistory(videoId);
+                decrementLocalLeaderboardSubmission(ownerUser);
+                updateQueueCounterUI();
+                renderUserVideosPanel();
+                renderFeedUsersPanel(true);
+                if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
+                if (!String(videoId).startsWith('local_')) {
+                    const resp = await fetch(
+                        `${API_BASE}/api/queue/${encodeURIComponent(videoId)}?user=${encodeURIComponent(ownerUser)}`,
+                        { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user: ownerUser }) }
+                    );
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (Array.isArray(data?.leaderboard)) {
+                            hasServerLeaderboardSync = true;
+                            leaderboard = sortLeaderboardItems(data.leaderboard, true);
+                            saveLocalLeaderboard(leaderboard);
+                            renderLeaderboardPanel(true);
+                        }
+                    }
+                }
+            } finally {
+                removingQueueVideoIds.delete(videoId);
+                renderUserVideosPanel();
+            }
+        }
+
+        function clearSeenVideos() {
+            const currentNorm = normalizeUser(document.getElementById('username').value.trim());
+            if (!currentNorm) return;
+            const activeIds = new Set(videos.map(v => v.id));
+            const remaining = loadMyHistory().filter(item => normalizeUser(item.user) !== currentNorm || activeIds.has(item.id));
+            saveMyHistory(remaining);
+            renderUserVideosPanel();
+        }
+
+        function renderUserVideosPanel() {
+            updateRankPreviewCard();
+            const listEl = document.getElementById('my-videos-list');
+            const subEl = document.getElementById('my-queue-subtitle');
+            const badgeEl = document.getElementById('my-pending-count');
+            const clearSeenBtn = document.getElementById('btn-clear-seen');
+            const currentUserRaw = document.getElementById('username').value.trim();
+            const currentNorm = normalizeUser(currentUserRaw);
+            if (!listEl || !subEl || !badgeEl) return;
+
+            if (!currentNorm) {
+                subEl.textContent = 'Inicia sesión para ver tu estado';
+                badgeEl.textContent = '0 en cola';
+                if (clearSeenBtn) clearSeenBtn.style.display = 'none';
+                listEl.innerHTML = '<div class="empty-state">Aún no has enviado videos con este usuario.</div>';
+                return;
+            }
+
+            subEl.textContent = `Usuario: @${currentUserRaw.replace(/^@+/, '')}`;
+            const activeMapById = new Map();
+            videos.forEach((v, idx) => activeMapById.set(v.id, { video: v, position: idx + 1 }));
+
+            const activeForUser = videos
+                .map((v, idx) => ({ ...v, position: idx + 1 }))
+                .filter(v => normalizeUser(v.user) === currentNorm);
+
+            const historyForUser = loadMyHistory().filter(item => normalizeUser(item.user) === currentNorm);
+            const combined = [];
+
+            activeForUser.forEach(v => {
+                combined.push({
+                    id: v.id,
+                    fileName: v.fileName || 'Video descargado',
+                    thumb: getThumbForVideo(v),
+                    position: v.position,
+                    isPending: true
+                });
+            });
+
+            let seenCount = 0;
+            historyForUser.slice().reverse().forEach(h => {
+                if (!activeMapById.has(h.id)) {
+                    seenCount += 1;
+                    combined.push({
+                        id: h.id,
+                        fileName: h.fileName || 'Video descargado',
+                        thumb: getThumbForVideo(h),
+                        position: null,
+                        isPending: false
+                    });
+                }
+            });
+
+            badgeEl.textContent = `${activeForUser.length} en cola`;
+            if (clearSeenBtn) clearSeenBtn.style.display = seenCount > 0 ? 'inline-flex' : 'none';
+
+            if (combined.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No tienes videos enviados con este usuario.</div>';
+                return;
+            }
+
+            listEl.innerHTML = combined.slice(0, 12).map(item => {
+                const pillClass = item.isPending ? 'pending' : 'seen';
+                const pillText = item.isPending ? `En cola (#${item.position})` : 'Visto';
+                const detailText = item.isPending ? 'Listo en la cola del stream.' : 'Marcado como visto y retirado de la cola.';
+                const safeTitle = String(item.fileName || '').replace(/"/g, '&quot;');
+                const safeIdJs = String(item.id || '').replace(/'/g, "\\'");
+                const isRemoving = removingQueueVideoIds.has(item.id);
+                const removeBtnHtml = item.isPending
+                    ? `<button type="button" class="btn-remove-my-video" onclick="removeMyQueuedVideo('${safeIdJs}')" ${isRemoving ? 'disabled' : ''}>${isRemoving ? 'Quitando...' : 'Quitar'}</button>`
+                    : '';
+                const thumbHtml = item.thumb
+                    ? `<img src="${item.thumb}" alt="Vista previa de ${safeTitle}" class="my-video-thumb">`
+                    : `<div class="my-video-thumb-placeholder" aria-hidden="true">🎬</div>`;
+                return `
+                    <div class="my-video-item">
+                        <div class="my-video-top">
+                            <span class="status-pill ${pillClass}">${pillText}</span>
+                            ${removeBtnHtml}
+                        </div>
+                        <div class="my-video-content-row">
+                            ${thumbHtml}
+                            <div class="my-video-text-col">
+                                <div class="my-video-url" title="${safeTitle}">${item.fileName}</div>
+                                <div class="my-video-meta">${detailText}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderFeedUsersPanel(forceBoard = false) {
+            const cdPanel = document.getElementById('feed-cooldown-panel');
+            const volPanel = document.getElementById('feed-volume-panel');
+            const panel = document.getElementById('feed-users-panel');
+            const listEl = document.getElementById('feed-users-list');
+            const totalBadge = document.getElementById('feed-users-total-badge');
+            const adminActive = document.getElementById('view-admin').classList.contains('active') && isAdminAuthenticated();
+
+            cdPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
+            volPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
+            renderLeaderboardPanel(forceBoard);
+            if (!panel || !listEl || !totalBadge) return;
+
+            panel.classList.toggle('visible-in-feed', Boolean(adminActive));
+            if (!adminActive) {
+                lastRenderedFeedUsersSig = 'hidden';
+                return;
+            }
+
+            const grouped = new Map();
+            videos.forEach((v, idx) => {
+                const rawName = String(v.user || '').trim() || 'Anónimo';
+                const normKey = rawName.replace(/^@+/, '').toLowerCase() || 'anonimo';
+                const existing = grouped.get(normKey);
+                if (existing) existing.count += 1;
+                else grouped.set(normKey, { displayName: `@${rawName.replace(/^@+/, '')}`, count: 1, firstIndex: idx });
+            });
+
+            const rows = Array.from(grouped.values()).sort((a, b) => b.count - a.count || a.firstIndex - b.firstIndex);
+            const feedUsersSig = rows.map(r => `${r.displayName}:${r.count}:${r.firstIndex}`).join(';');
+            if (!forceBoard && feedUsersSig === lastRenderedFeedUsersSig) {
+                return;
+            }
+            lastRenderedFeedUsersSig = feedUsersSig;
+
+            totalBadge.textContent = `${rows.length} ${rows.length === 1 ? 'usuario' : 'usuarios'}`;
+            if (rows.length === 0) {
+                listEl.innerHTML = '<div class="empty-state">No hay usuarios con videos en cola.</div>';
+                return;
+            }
+            listEl.innerHTML = rows.map(r => `
+                <div class="feed-user-row" onclick="jumpToFeedIndex(${r.firstIndex})">
+                    <span class="feed-user-name">${r.displayName}</span>
+                    <span class="feed-user-count">${r.count} ${r.count === 1 ? 'video' : 'videos'}</span>
+                </div>
+            `).join('');
+        }
+
+        function jumpToFeedIndex(index) {
+            unlockAudioContext();
+            const feed = document.getElementById('feed-container');
+            if (!feed || index < 0 || index >= videos.length) return;
+            const step = feed.clientHeight + 16;
+            lastTrackedFeedIndex = index;
+            feed.scrollTo({ top: index * step, behavior: 'smooth' });
+            syncActiveVideoFrame(index);
+        }
+
+        function syncUserPanelVisibility() {
+            const panel = document.getElementById('user-queue-panel');
+            const rankPanel = document.getElementById('rank-hype-panel');
+            const boardPanel = document.getElementById('leaderboard-panel');
+            const mobileRankWrap = document.getElementById('mobile-rank-trigger-wrap');
+            const mobileRankBtn = document.getElementById('btn-mobile-rank-level');
+            const chatActive = document.getElementById('view-chat').classList.contains('active');
+            const adminActive = document.getElementById('view-admin').classList.contains('active');
+            const rankViewActive = document.getElementById('view-rank-level').classList.contains('active');
+
+            panel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            rankPanel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            boardPanel?.classList.toggle('visible-in-chat', Boolean(chatActive));
+            boardPanel?.classList.toggle('visible-in-feed', Boolean(adminActive));
+            mobileRankWrap?.classList.toggle('show-on-mobile', Boolean(chatActive || rankViewActive));
+            mobileRankBtn?.classList.toggle('active', Boolean(rankViewActive));
+            updateRankPreviewCard();
+            renderFeedUsersPanel(true);
+        }
+
+        function updateSideNavVisibility() {
+            const sideNav = document.getElementById('side-nav');
+            const adminActive = document.getElementById('view-admin').classList.contains('active');
+            if (adminActive && videos.length > 0) sideNav.classList.add('visible');
+            else sideNav.classList.remove('visible');
+        }
+
+        function unloadAllFeedVideos() {
+            document.querySelectorAll('.video-card video').forEach(videoEl => {
+                videoEl.pause();
+                if (videoEl.src !== '') {
+                    videoEl.removeAttribute('src');
+                    videoEl.load();
+                }
+            });
+            const meterFill = document.getElementById('global-audio-meter-fill');
+            if (meterFill) meterFill.style.width = '0%';
+        }
+
+        function switchView(view) {
+            const needsAuth = view === 'admin' || view === 'admin-panel';
+            if (needsAuth && !isAdminAuthenticated()) {
+                pendingViewAfterAuth = view;
+                return openPinModal();
+            }
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-buttons button').forEach(el => el.classList.remove('active'));
+            document.getElementById('btn-feed-hero')?.classList.toggle('active', view === 'admin');
+            document.getElementById(`view-${view}`)?.classList.add('active');
+            document.body.classList.toggle('rank-view-open', view === 'rank-level');
+            document.getElementById('btn-admin-panel')?.classList.toggle('active', view === 'admin-panel');
+
+            if (view === 'chat' || view === 'rank-level') document.getElementById('btn-chat')?.classList.add('active');
+            else if (view !== 'admin' && view !== 'admin-panel') document.getElementById(`btn-${view}`)?.classList.add('active');
+
+            syncUserPanelVisibility();
+            renderAdminMenuSummary();
+
+            if (view === 'admin') {
+                renderCooldownControls();
+                applyMaintenanceUIState();
+                renderVolumePanelUI();
+                renderFeedUsersPanel(true);
+                renderFeed();
+            } else {
+                applyMaintenanceUIState();
+                renderUserVideosPanel();
+                renderLeaderboardPanel(true);
+                updateSideNavVisibility();
+                unloadAllFeedVideos();
+            }
+        }
+
+        function getActiveFeedIndex() {
+            const feed = document.getElementById('feed-container');
+            const cards = Array.from(document.querySelectorAll('.video-card'));
+            if (!feed || cards.length === 0) return 0;
+            const feedRect = feed.getBoundingClientRect();
+            let closestIdx = 0;
+            let closestDistance = Infinity;
+            cards.forEach((card, idx) => {
+                const dist = Math.abs(card.getBoundingClientRect().top - feedRect.top);
+                if (dist < closestDistance) {
+                    closestDistance = dist;
+                    closestIdx = idx;
+                }
+            });
+            return closestIdx;
+        }
+
+        function syncActiveVideoFrame(forcedIndex = null) {
+            const adminActive = document.getElementById('view-admin').classList.contains('active');
+            const cards = Array.from(document.querySelectorAll('.video-card'));
+            if (!adminActive || cards.length === 0) return unloadAllFeedVideos();
+            const activeIndex = typeof forcedIndex === 'number' ? forcedIndex : getActiveFeedIndex();
+
+            cards.forEach((card, idx) => {
+                const videoEl = card.querySelector('video');
+                if (!videoEl) return;
+                const targetSrc = videoEl.dataset.src;
+                if (idx === activeIndex && targetSrc) {
+                    if ((videoEl.getAttribute('src') || '') !== targetSrc) {
+                        videoEl.crossOrigin = 'anonymous';
+                        videoEl.setAttribute('src', targetSrc);
+                        videoEl.volume = volumeState.volume;
+                        videoEl.muted = volumeState.muted;
+                        videoEl.play().then(() => startAudioMeterForVideo(videoEl)).catch(() => {});
+                    } else {
+                        videoEl.volume = volumeState.volume;
+                        videoEl.muted = volumeState.muted;
+                        if (videoEl.paused && videoEl.currentTime === 0) {
+                            videoEl.play().then(() => startAudioMeterForVideo(videoEl)).catch(() => {});
+                        } else if (!videoEl.paused) {
+                            startAudioMeterForVideo(videoEl);
+                        }
+                    }
+                } else {
+                    if (!videoEl.paused) videoEl.pause();
+                    if (videoEl.getAttribute('src')) {
+                        videoEl.removeAttribute('src');
+                        videoEl.load();
+                    }
+                }
+            });
+            renderVolumePanelUI();
+        }
+
+        function bindFeedScrollSync() {
+            const feed = document.getElementById('feed-container');
+            if (!feed || feed.dataset.scrollBound === 'true') return;
+            feed.dataset.scrollBound = 'true';
+            feed.addEventListener('scroll', () => {
+                if (scrollSyncRaf) return;
+                scrollSyncRaf = requestAnimationFrame(() => {
+                    scrollSyncRaf = null;
+                    const idx = getActiveFeedIndex();
+                    lastTrackedFeedIndex = idx;
+                    syncActiveVideoFrame(idx);
+                });
+            }, { passive: true });
+        }
+
+        function scrollVideo(direction) {
+            unlockAudioContext();
+            const feed = document.getElementById('feed-container');
+            if (!feed) return;
+            const step = feed.clientHeight + 16;
+            const targetIdx = Math.max(0, Math.min(videos.length - 1, getActiveFeedIndex() + direction));
+            lastTrackedFeedIndex = targetIdx;
+            feed.scrollTo({ top: targetIdx * step, behavior: 'smooth' });
+            syncActiveVideoFrame(targetIdx);
+        }
+
+        function getCurrentFeedVideo() {
+            const cards = Array.from(document.querySelectorAll('.video-card'));
+            if (cards.length === 0) return null;
+            const videoId = cards[getActiveFeedIndex()]?.dataset.videoId;
+            return videos.find(v => v.id === videoId) || null;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeAdminAuthModal();
+                closeLeaderboardManageModal();
+                closeConfirmModal();
+                closeRouletteComingSoonModal();
+                return;
+            }
+            if (
+                document.getElementById('admin-auth-modal').classList.contains('open') ||
+                document.getElementById('leaderboard-manage-modal').classList.contains('open') ||
+                document.getElementById('leaderboard-confirm-modal').classList.contains('open') ||
+                document.getElementById('roulette-soon-modal').classList.contains('open')
+            ) return;
+            if (!document.getElementById('view-admin').classList.contains('active')) return;
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); playUiClickSound('tap'); scrollVideo(1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); playUiClickSound('tap'); scrollVideo(-1); }
+            else if (e.key === 'Enter' || e.key === 'Delete') {
+                const current = getCurrentFeedVideo();
+                if (current) { e.preventDefault(); playUiClickSound('seen'); markVideoSeen(current.id); }
+            }
+        });
+
+        function getVideoStreamSrc(video) {
+            if (video?.blobUrl) return video.blobUrl;
+            if (video?.publicUrl) return video.publicUrl;
+            if (video?.streamUrl) return video.streamUrl;
+            if (video?.id) return `${API_BASE}/api/queue/${encodeURIComponent(video.id)}/stream`;
+            return '';
+        }
+
+        function uploadQueueFormWithProgress(formData) {
+            return new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', `${API_BASE}/api/queue`);
+                setUploadProgressUI(true, 0, 'Subiendo video...');
+                xhr.upload.onprogress = (event) => {
+                    if (event.lengthComputable && event.total > 0) {
+                        const pct = Math.round((event.loaded / event.total) * 100);
+                        setUploadProgressUI(true, pct, pct >= 100 ? 'Procesando en el servidor...' : 'Subiendo video...');
+                    }
+                };
+                xhr.onload = () => {
+                    let parsed = {};
+                    try { parsed = xhr.responseText ? JSON.parse(xhr.responseText) : {}; } catch {}
+                    resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data: parsed });
+                };
+                xhr.onerror = () => reject(new Error('Error de conexión al subir el video'));
+                xhr.send(formData);
+            });
+        }
+
+        document.getElementById('video-form').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('username');
+            const fileInput = document.getElementById('video-file');
+            const status = document.getElementById('status-msg');
+            const submitBtn = document.getElementById('btn-submit-video');
+
+            await loadMaintenanceSettings();
+            if (maintenanceConfig.enabled) {
+                applyMaintenanceUIState();
+                status.classList.remove('error');
+                status.classList.add('warn');
+                status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
+                return;
+            }
+
+            const username = usernameInput ? usernameInput.value.trim() : '';
+            const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+            if (!username || !file) return;
+
+            await loadCooldownSettings();
+            const remainingLocalMs = getRemainingLocalCooldownMs(username);
+            if (remainingLocalMs > 0) {
+                updateCooldownWidgetUI();
+                status.classList.remove('error', 'warn');
+                status.textContent = '';
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            status.classList.remove('error', 'warn');
+            status.textContent = '';
+
+            try {
+                const thumbDataUrl = await generateVideoThumbnailDataUrl(file);
+                const formData = new FormData();
+                formData.append('user', username);
+                formData.append('file', file);
+                if (thumbDataUrl) formData.append('thumb', thumbDataUrl);
+
+                const result = await uploadQueueFormWithProgress(formData);
+                if (result.ok) {
+                    playUiClickSound('confirm');
+                    setUserLastUploadTime(username, Date.now());
+                    registerSubmittedUserInLeaderboard(username);
+                    setUploadProgressUI(true, 100, '¡Subida completada!');
+                    const created = result.data || {};
+                    const id = created.id || `vid_${Date.now()}`;
+                    const resolvedThumb = created.thumb || thumbDataUrl || '';
+                    if (resolvedThumb) videoThumbsById.set(id, resolvedThumb);
+                    recordMySubmission({
+                        id,
+                        user: username,
+                        fileName: created.fileName || file.name,
+                        createdAt: created.createdAt || Date.now()
+                    });
+                    await refreshQueue();
+                    fileInput.value = '';
+                    updateFilePickerUI();
+                    status.classList.remove('error', 'warn');
+                    status.textContent = '✅ ¡Video agregado a la cola!';
+                    setTimeout(() => {
+                        status.textContent = '';
+                        setUploadProgressUI(false, 0, 'Subiendo video...');
+                    }, 2400);
+                } else if (result.status === 429) {
+                    setUploadProgressUI(false, 0, 'Subiendo video...');
+                    const serverMs = Number(result.data?.remainingMs);
+                    const waitMs = Number.isFinite(serverMs) && serverMs > 0 ? serverMs : (Number(cooldownConfig.minutes) || 120) * 60 * 1000;
+                    setRemainingCooldownMs(username, waitMs);
+                    status.classList.remove('error', 'warn');
+                    status.textContent = '';
+                } else if (result.status === 503 || result.data?.maintenance === true) {
+                    setUploadProgressUI(false, 0, 'Subiendo video...');
+                    maintenanceConfig = {
+                        enabled: true,
+                        message: String(result.data?.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                    saveLocalMaintenanceConfig(maintenanceConfig);
+                    applyMaintenanceUIState();
+                    status.classList.remove('error');
+                    status.classList.add('warn');
+                    status.textContent = '🛠️ La página está en mantenimiento y no se pueden enviar videos.';
+                } else {
+                    setUploadProgressUI(false, 0, 'Subiendo video...');
+                    status.classList.add('error');
+                    status.textContent = result.data?.message || '❌ No se pudo subir el video.';
+                }
+            } catch {
+                setUploadProgressUI(false, 0, 'Subiendo video...');
+                status.classList.add('error');
+                status.textContent = '❌ Error al subir el video.';
+            } finally {
+                if (submitBtn) submitBtn.disabled = Boolean(maintenanceConfig.enabled);
+            }
+        });
+
+        function formatRatingLabel(val) {
+            if (!Number.isFinite(Number(val))) return '';
+            const num = Math.round(Number(val));
+            return num > 0 ? `+${num}` : `${num}`;
+        }
+
+        function updateCardRatingSelectionUI(videoId) {
+            const card = document.querySelector(`.video-card[data-video-id="${videoId}"]`);
+            if (!card) return;
+            const hasPick = selectedRatingByVideoId.has(videoId);
+            const picked = hasPick ? Math.round(Number(selectedRatingByVideoId.get(videoId))) : null;
+            const pill = card.querySelector('.rating-selection-pill');
+            if (pill) {
+                pill.classList.remove('has-pick', 'has-neg');
+                if (!hasPick) {
+                    pill.textContent = 'Sin puntuación';
+                } else {
+                    pill.textContent = `${formatRatingLabel(picked)} pts elegidos`;
+                    pill.classList.add(picked < 0 ? 'has-neg' : 'has-pick');
+                }
+            }
+            card.querySelectorAll('.btn-rate').forEach(btn => {
+                btn.classList.toggle('selected', hasPick && picked === Number(btn.dataset.rating));
+            });
+            const seenBtn = card.querySelector('.btn-seen');
+            if (seenBtn) {
+                seenBtn.textContent = hasPick ? `✓ Visto (${formatRatingLabel(picked)} pts)` : '✓ Visto';
+            }
+        }
+
+        function selectVideoRating(videoId, rating) {
+            if (!isAdminAuthenticated()) return;
+            const parsed = Math.round(Number(rating));
+            if (!Number.isFinite(parsed) || parsed === 0 || parsed < MIN_TEST_RATING || parsed > MAX_TEST_RATING) return;
+            if (selectedRatingByVideoId.has(videoId) && selectedRatingByVideoId.get(videoId) === parsed) {
+                selectedRatingByVideoId.delete(videoId);
+            } else {
+                selectedRatingByVideoId.set(videoId, parsed);
+            }
+            updateCardRatingSelectionUI(videoId);
+        }
+
+        async function markVideoSeen(id) {
+            unlockAudioContext();
+            const hasRating = selectedRatingByVideoId.has(id);
+            const pickedRating = hasRating ? Math.round(Number(selectedRatingByVideoId.get(id))) : null;
+            const validRating = hasRating && Number.isFinite(pickedRating) && pickedRating !== 0 && pickedRating >= MIN_TEST_RATING && pickedRating <= MAX_TEST_RATING;
+            selectedRatingByVideoId.delete(id);
+
+            const target = videos.find(v => v.id === id);
+            const targetUser = target?.user || 'Anónimo';
+            if (target?.blobUrl) URL.revokeObjectURL(target.blobUrl);
+            if (validRating) applyScoreToLeaderboardLocal(targetUser, pickedRating);
+
+            videos = videos.filter(v => v.id !== id);
+            updateQueueCounterUI();
+            renderUserVideosPanel();
+            renderFeedUsersPanel(true);
+            if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
+
+            if (!String(id).startsWith('local_')) {
+                try {
+                    if (validRating) {
+                        const resp = await fetch(`${API_BASE}/api/queue/${encodeURIComponent(id)}/rate`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ rating: pickedRating, user: targetUser, removeAfterRate: true })
+                        });
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            if (Array.isArray(data?.leaderboard)) {
+                                hasServerLeaderboardSync = true;
+                                leaderboard = sortLeaderboardItems(data.leaderboard, true);
+                                saveLocalLeaderboard(leaderboard);
+                            }
+                            renderLeaderboardPanel(true);
+                        }
+                    } else {
+                        await fetch(`${API_BASE}/api/queue/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    }
+                } catch {}
+            }
+        }
+
+        function createVideoCardElement(v, index, total) {
+            const src = getVideoStreamSrc(v);
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.dataset.videoId = v.id;
+            card.dataset.mediaKey = src;
+
+            const ratingButtonsHtml = TEST_RATING_VALUES
+                .map(n => {
+                    const extraClass = n < 0 ? 'neg-score' : n >= 4 ? 'high-score' : '';
+                    const label = n > 0 ? `+${n}` : `${n}`;
+                    return `<button type="button" class="btn-rate ${extraClass}" data-rating="${n}" onclick="selectVideoRating('${v.id}', ${n})">${label}</button>`;
+                })
+                .join('');
+
+            card.innerHTML = `
+                <div class="video-header">
+                    <span class="user-badge">@${v.user} <small class="queue-counter" style="color:#adadb8; font-weight:normal;">(${index + 1}/${total})</small></span>
+                    <div class="header-right">
+                        <span class="platform-tag">Descargado</span>
+                    </div>
+                </div>
+                <div class="player-container" onclick="unlockAudioContext()">
+                    <video crossorigin="anonymous" data-src="${src}" controls playsinline preload="metadata"></video>
+                </div>
+                <div class="rating-bar-box" aria-label="Puntuar video del -5 al +5 sin cero">
+                    <div class="rating-bar-top">
+                        <span>⚡ Calificar para <strong>@${v.user}</strong></span>
+                        <span class="rating-selection-pill">Sin puntuación</span>
+                    </div>
+                    <div class="rating-buttons-grid">${ratingButtonsHtml}</div>
+                </div>
+                <div class="video-actions">
+                    <button type="button" onclick="markVideoSeen('${v.id}')" class="btn-small btn-seen">✓ Visto</button>
+                </div>
+            `;
+
+            const videoEl = card.querySelector('video');
+            if (videoEl) {
+                videoEl.volume = volumeState.volume;
+                videoEl.muted = volumeState.muted;
+                videoEl.addEventListener('volumechange', () => {
+                    volumeState.volume = videoEl.volume;
+                    volumeState.muted = videoEl.muted;
+                    saveVolumeState();
+                    applyVolumeToAllVideos();
+                });
+                videoEl.addEventListener('play', () => startAudioMeterForVideo(videoEl));
+            }
+            return card;
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            bindFeedScrollSync();
+            if (videos.length === 0) {
+                unloadAllFeedVideos();
+                container.innerHTML = '<div class="empty-state">No hay videos descargados pendientes en la cola.</div>';
+                updateSideNavVisibility();
+                return;
+            }
+            container.querySelector('.empty-state')?.remove();
+            const existingCards = Array.from(container.querySelectorAll('.video-card'));
+            const existingById = new Map(existingCards.map(el => [el.dataset.videoId, el]));
+            const nextIds = new Set(videos.map(v => v.id));
+
+            existingCards.forEach(cardEl => {
+                if (!nextIds.has(cardEl.dataset.videoId)) {
+                    const vidEl = cardEl.querySelector('video');
+                    if (vidEl) { vidEl.pause(); vidEl.removeAttribute('src'); vidEl.load(); }
+                    cardEl.remove();
+                }
+            });
+
+            let structureChanged = existingCards.length !== videos.length;
+            videos.forEach((v, index) => {
+                let cardEl = existingById.get(v.id);
+                const mediaKey = getVideoStreamSrc(v);
+                if (!cardEl || cardEl.dataset.mediaKey !== mediaKey) {
+                    structureChanged = true;
+                    const newCard = createVideoCardElement(v, index, videos.length);
+                    if (cardEl) cardEl.replaceWith(newCard);
+                    else container.appendChild(newCard);
+                } else {
+                    const counterEl = cardEl.querySelector('.queue-counter');
+                    if (counterEl) counterEl.textContent = `(${index + 1}/${videos.length})`;
+                    if (container.children[index] !== cardEl) {
+                        structureChanged = true;
+                        container.insertBefore(cardEl, container.children[index] || null);
+                    }
+                }
+                updateCardRatingSelectionUI(v.id);
+            });
+
+            updateSideNavVisibility();
+            applyVolumeToAllVideos();
+            if (structureChanged) syncActiveVideoFrame();
+        }
+
+        async function refreshQueue() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/queue`);
+                if (!resp.ok) return;
+                const serverVideos = await resp.json();
+                if (!Array.isArray(serverVideos)) return;
+                const prevMap = new Map(videos.map(v => [v.id, v]));
+                const serverIds = new Set(serverVideos.map(v => v.id));
+
+                videos = serverVideos.map(sv => {
+                    const prev = prevMap.get(sv.id);
+                    const thumb = sv.thumb || prev?.thumb || videoThumbsById.get(sv.id) || '';
+                    if (thumb) videoThumbsById.set(sv.id, thumb);
+                    return { ...prev, ...sv, thumb };
+                });
+
+                prevMap.forEach((pv, id) => {
+                    if (String(id).startsWith('local_') || (!serverIds.has(id) && pv.blobUrl)) {
+                        if (pv.blobUrl) URL.revokeObjectURL(pv.blobUrl);
+                    }
+                });
+
+                updateQueueCounterUI();
+                renderUserVideosPanel();
+                renderFeedUsersPanel();
+                if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
+            } catch {}
+        }
+
+        async function refreshLeaderboard() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/leaderboard`);
+                if (!resp.ok) return;
+                const serverBoard = await resp.json();
+                if (Array.isArray(serverBoard)) {
+                    hasServerLeaderboardSync = true;
+                    const cleanedBoard = serverBoard.filter(item => !removedBoardUsers.has(normalizeUser(item?.key || item?.displayName)));
+                    leaderboard = sortLeaderboardItems(cleanedBoard, true);
+                    saveLocalLeaderboard(leaderboard);
+                    renderLeaderboardPanel();
+                    if (document.getElementById('leaderboard-manage-modal').classList.contains('open')) renderLeaderboardManageModal();
+                }
+            } catch {}
+        }
+
+        const savedUser = (localStorage.getItem(LOGGED_USER_KEY) || '').trim().replace(/^@+/, '');
+        precacheRankEmblems();
+        if (savedUser) {
+            applyAuthenticatedUser(savedUser);
+        } else {
+            document.body.classList.add('auth-locked');
+            setAuthMode('login');
+        }
+
+        updateQueueCounterUI();
+        renderUserVideosPanel();
+        renderLeaderboardPanel(true);
+        syncUserPanelVisibility();
+        updateCooldownWidgetUI();
+        loadCooldownSettings();
+        loadMaintenanceSettings();
+        refreshQueue();
+        refreshLeaderboard();
+        setInterval(() => {
+            refreshQueue();
+            refreshLeaderboard();
+            loadCooldownSettings();
+            loadMaintenanceSettings();
+        }, 5000);
     </script>
 </body>
 </html>
