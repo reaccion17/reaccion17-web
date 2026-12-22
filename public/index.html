@@ -148,66 +148,6 @@
             100% { opacity: 1; transform: scale(1.06); }
         }
 
-        /* Esfera navideña aislada (no afecta layout ni clics) */
-        .xmas-orb-wrap {
-            position: fixed;
-            top: 16px;
-            right: 366px;
-            width: 44px;
-            height: 64px;
-            pointer-events: none;
-            z-index: 38;
-            transform-origin: 50% 0;
-            animation: xmasOrbSwing 3.6s ease-in-out infinite;
-        }
-
-        .xmas-orb-string {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 1.5px;
-            height: 18px;
-            transform: translateX(-50%);
-            background: rgba(255, 224, 150, 0.55);
-        }
-
-        .xmas-orb-cap {
-            position: absolute;
-            top: 16px;
-            left: 50%;
-            width: 12px;
-            height: 7px;
-            transform: translateX(-50%);
-            border-radius: 3px 3px 1px 1px;
-            background: #ffd166;
-            box-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
-        }
-
-        .xmas-orb-sphere {
-            position: absolute;
-            top: 22px;
-            left: 50%;
-            width: 38px;
-            height: 38px;
-            transform: translateX(-50%);
-            border-radius: 50%;
-            background:
-                radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.65), transparent 28%),
-                radial-gradient(circle at 70% 78%, rgba(45, 5, 22, 0.65), transparent 55%),
-                linear-gradient(145deg, #ff4d6d 0%, #b5173c 62%, #590d22 100%);
-            border: 1px solid rgba(255, 209, 102, 0.55);
-            box-shadow: 0 8px 20px rgba(255, 77, 109, 0.35);
-        }
-
-        @keyframes xmasOrbSwing {
-            0%, 100% { transform: rotate(-4deg); }
-            50% { transform: rotate(4deg); }
-        }
-
-        body.auth-locked .xmas-orb-wrap {
-            display: none !important;
-        }
-
         .xmas-logo-wrap {
             position: relative;
             display: inline-flex;
@@ -2657,9 +2597,6 @@
         }
 
         @media (max-width: 1420px) {
-            .xmas-orb-wrap {
-                right: 314px;
-            }
             .rank-hype-panel.visible-in-chat {
                 width: 280px;
                 left: 14px;
@@ -2684,9 +2621,6 @@
         }
 
         @media (max-width: 1120px) {
-            .xmas-orb-wrap {
-                display: none;
-            }
             .navbar .nav-buttons #btn-roulette-soon {
                 display: none !important;
             }
@@ -2843,13 +2777,6 @@
 
     <!-- Luces navideñas superiores -->
     <div id="xmas-lights-bar" class="xmas-lights-bar" aria-hidden="true"></div>
-
-    <!-- Esfera navideña aislada -->
-    <div class="xmas-orb-wrap" aria-hidden="true">
-        <span class="xmas-orb-string"></span>
-        <span class="xmas-orb-cap"></span>
-        <span class="xmas-orb-sphere"></span>
-    </div>
 
     <!-- Nieve cayendo -->
     <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -5988,71 +5915,78 @@
             try {
                 const resp = await fetch(`${API_BASE}/api/queue`);
                 if (!resp.ok) return;
-                const serverVideos = await resp.json();
-                if (!Array.isArray(serverVideos)) return;
-                const prevMap = new Map(videos.map(v => [v.id, v]));
-                const serverIds = new Set(serverVideos.map(v => v.id));
+                const data = await resp.json();
+                const remoteList = Array.isArray(data?.items)
+                    ? data.items.map(item => {
+                        if (!item || typeof item !== 'object') return item;
+                        const resolvedThumb = item.thumb || getThumbForVideo(item) || '';
+                        if (item.id && resolvedThumb) videoThumbsById.set(item.id, resolvedThumb);
+                        return { ...item, thumb: resolvedThumb };
+                    })
+                    : [];
 
-                videos = serverVideos.map(sv => {
-                    const prev = prevMap.get(sv.id);
-                    const thumb = sv.thumb || prev?.thumb || videoThumbsById.get(sv.id) || '';
-                    if (thumb) videoThumbsById.set(sv.id, thumb);
-                    return { ...prev, ...sv, thumb };
-                });
+                const nextVideos = remoteList.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                const prevSignature = videos.map(v => `${v.id}:${v.user}`).join('|');
+                const nextSignature = nextVideos.map(v => `${v.id}:${v.user}`).join('|');
+                videos = nextVideos;
 
-                prevMap.forEach((pv, id) => {
-                    if (String(id).startsWith('local_') || (!serverIds.has(id) && pv.blobUrl)) {
-                        if (pv.blobUrl) URL.revokeObjectURL(pv.blobUrl);
-                    }
-                });
+                if (data?.maintenance && typeof data.maintenance.enabled === 'boolean') {
+                    maintenanceConfig = {
+                        enabled: data.maintenance.enabled,
+                        message: String(data?.maintenance.message || '').trim() || DEFAULT_MAINTENANCE_MESSAGE
+                    };
+                    saveLocalMaintenanceConfig(maintenanceConfig);
+                    applyMaintenanceUIState();
+                }
+
+                const prevBoardSig = getLeaderboardSignature(sortLeaderboardItems(leaderboard, hasServerLeaderboardSync));
+                if (Array.isArray(data?.leaderboard)) {
+                    hasServerLeaderboardSync = true;
+                    leaderboard = sortLeaderboardItems(data.leaderboard, true);
+                    saveLocalLeaderboard(leaderboard);
+                } else {
+                    leaderboard = sortLeaderboardItems(leaderboard, hasServerLeaderboardSync);
+                }
+                const nextBoardSig = getLeaderboardSignature(leaderboard);
 
                 updateQueueCounterUI();
-                renderUserVideosPanel();
-                renderFeedUsersPanel();
-                if (document.getElementById('view-admin').classList.contains('active')) renderFeed();
-            } catch {}
-        }
-
-        async function refreshLeaderboard() {
-            try {
-                const resp = await fetch(`${API_BASE}/api/leaderboard`);
-                if (!resp.ok) return;
-                const serverBoard = await resp.json();
-                if (Array.isArray(serverBoard)) {
-                    hasServerLeaderboardSync = true;
-                    const cleanedBoard = serverBoard.filter(item => !removedBoardUsers.has(normalizeUser(item?.key || item?.displayName)));
-                    leaderboard = sortLeaderboardItems(cleanedBoard, true);
-                    saveLocalLeaderboard(leaderboard);
-                    renderLeaderboardPanel();
-                    if (document.getElementById('leaderboard-manage-modal').classList.contains('open')) renderLeaderboardManageModal();
+                if (prevSignature !== nextSignature) {
+                    renderUserVideosPanel();
+                }
+                if (prevBoardSig !== nextBoardSig) {
+                    renderLeaderboardPanel(true);
+                }
+                if (prevSignature !== nextSignature) {
+                    renderFeedUsersPanel(false);
+                }
+                if (document.getElementById('view-admin').classList.contains('active') && prevSignature !== nextSignature) {
+                    renderFeed();
                 }
             } catch {}
         }
 
-        const savedUser = (localStorage.getItem(LOGGED_USER_KEY) || '').trim().replace(/^@+/, '');
         precacheRankEmblems();
-        if (savedUser) {
-            applyAuthenticatedUser(savedUser);
+
+        const savedLoggedUser = localStorage.getItem(LOGGED_USER_KEY);
+        if (savedLoggedUser) {
+            applyAuthenticatedUser(savedLoggedUser);
         } else {
             document.body.classList.add('auth-locked');
-            setAuthMode('login');
+            const authUserInput = document.getElementById('auth-username');
+            const lastRemembered = localStorage.getItem('denora_last_username');
+            if (authUserInput && lastRemembered) authUserInput.value = lastRemembered;
         }
 
-        updateQueueCounterUI();
+        updateRankPreviewCard();
         renderUserVideosPanel();
         renderLeaderboardPanel(true);
         syncUserPanelVisibility();
-        updateCooldownWidgetUI();
-        loadCooldownSettings();
         loadMaintenanceSettings();
+        loadCooldownSettings();
         refreshQueue();
-        refreshLeaderboard();
-        setInterval(() => {
-            refreshQueue();
-            refreshLeaderboard();
-            loadCooldownSettings();
-            loadMaintenanceSettings();
-        }, 5000);
+        setInterval(loadMaintenanceSettings, 6000);
+        setInterval(loadCooldownSettings, 6000);
+        setInterval(refreshQueue, 4000);
     </script>
 </body>
 </html>
