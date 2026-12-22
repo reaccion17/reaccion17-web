@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reaccion17</title>
+    <title>Reaccion17 🎄</title>
     <link rel="icon" type="image/png" href="/logo.png?v=4">
     <link rel="shortcut icon" href="/logo.png?v=4">
     <link rel="apple-touch-icon" href="/logo.png?v=4">
@@ -16,6 +16,9 @@
             --bg-card: #18181b;
             --accent: #9146ff;
             --accent-hover: #772ce8;
+            --xmas-red: #ff4d6d;
+            --xmas-green: #16db93;
+            --xmas-gold: #ffd166;
             --text-main: #efeff1;
             --text-muted: #adadb8;
             --border: #2f2f35;
@@ -41,16 +44,164 @@
         body {
             background-color: var(--bg-dark);
             background-image:
-                radial-gradient(circle at 50% -10%, rgba(145, 70, 255, 0.20), transparent 55%),
-                linear-gradient(160deg, #0b0b0e 0%, #170e26 52%, #0d0c12 100%);
+                radial-gradient(circle at 12% 0%, rgba(255, 77, 109, 0.14), transparent 40%),
+                radial-gradient(circle at 88% 0%, rgba(22, 219, 147, 0.12), transparent 40%),
+                radial-gradient(circle at 50% -10%, rgba(145, 70, 255, 0.22), transparent 55%),
+                linear-gradient(160deg, #0b0b0e 0%, #170e26 52%, #0d1216 100%);
             color: var(--text-main);
             display: flex;
             flex-direction: column;
             align-items: center;
             height: 100vh;
             overflow: hidden;
-            padding: 12px 20px;
+            padding: 18px 20px 12px 20px;
             position: relative;
+        }
+
+        /* === AMBIENTE NAVIDEÑO === */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+            opacity: 0.9;
+            transition: opacity 0.35s var(--ease-smooth);
+        }
+
+        body.snow-off #snow-canvas {
+            opacity: 0;
+        }
+
+        .xmas-lights-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            pointer-events: none;
+            z-index: 42;
+            overflow: hidden;
+            padding: 0 6px;
+        }
+
+        .xmas-lights-bar::before {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+        }
+
+        .xmas-bulb {
+            width: 9px;
+            height: 13px;
+            border-radius: 50% 50% 55% 55%;
+            margin-top: 3px;
+            position: relative;
+            animation: xmasTwinkle 1.8s ease-in-out infinite alternate;
+        }
+
+        .xmas-bulb::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: 2.5px;
+            width: 4px;
+            height: 3px;
+            background: #2f2f35;
+            border-radius: 1px;
+        }
+
+        .xmas-bulb.red {
+            background: #ff4d6d;
+            box-shadow: 0 0 10px 2px rgba(255, 77, 109, 0.75);
+        }
+
+        .xmas-bulb.green {
+            background: #16db93;
+            box-shadow: 0 0 10px 2px rgba(22, 219, 147, 0.72);
+            animation-delay: 0.45s;
+        }
+
+        .xmas-bulb.gold {
+            background: #ffd166;
+            box-shadow: 0 0 10px 2px rgba(255, 209, 102, 0.78);
+            animation-delay: 0.9s;
+        }
+
+        .xmas-bulb.purple {
+            background: #b680ff;
+            box-shadow: 0 0 10px 2px rgba(182, 128, 255, 0.78);
+            animation-delay: 1.35s;
+        }
+
+        @keyframes xmasTwinkle {
+            0% { opacity: 0.45; transform: scale(0.94); }
+            100% { opacity: 1; transform: scale(1.06); }
+        }
+
+        .xmas-logo-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .santa-hat {
+            position: absolute;
+            top: -11px;
+            right: -9px;
+            font-size: 1.15rem;
+            line-height: 1;
+            transform: rotate(18deg);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .santa-hat.lg {
+            top: -20px;
+            right: -16px;
+            font-size: 2.1rem;
+        }
+
+        .snow-toggle-btn {
+            position: fixed;
+            left: 66px;
+            bottom: 30px;
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            border: 1px solid rgba(180, 225, 255, 0.36);
+            background: rgba(24, 24, 27, 0.92);
+            color: #d8f0ff;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 45;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .snow-toggle-btn:hover {
+            transform: translateY(-2px) scale(1.04);
+            border-color: rgba(180, 225, 255, 0.78);
+            box-shadow: 0 8px 22px rgba(140, 210, 255, 0.25);
+        }
+
+        body.snow-off .snow-toggle-btn {
+            opacity: 0.55;
+            filter: grayscale(0.7);
         }
 
         body.auth-locked .navbar,
@@ -83,9 +234,10 @@
 
         .auth-gate-card {
             background:
+                radial-gradient(circle at 50% -15%, rgba(255, 77, 109, 0.14), transparent 55%),
                 radial-gradient(circle at 50% -15%, rgba(145, 70, 255, 0.24), transparent 60%),
                 var(--bg-card);
-            border: 1px solid rgba(145, 70, 255, 0.42);
+            border: 1px solid rgba(255, 209, 102, 0.34);
             border-radius: 18px;
             padding: 26px 24px;
             box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
@@ -254,6 +406,8 @@
             justify-content: center;
             gap: 18px;
             background:
+                radial-gradient(circle at 20% 25%, rgba(255, 77, 109, 0.18), transparent 45%),
+                radial-gradient(circle at 80% 75%, rgba(22, 219, 147, 0.16), transparent 45%),
                 radial-gradient(circle at 50% 35%, rgba(145, 70, 255, 0.28), transparent 58%),
                 linear-gradient(160deg, #09090c 0%, #190e2b 52%, #0b0a10 100%);
             opacity: 1;
@@ -290,6 +444,16 @@
             animation: splashPulse 2.1s ease-in-out infinite;
         }
 
+        .splash-xmas-sub {
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--xmas-gold);
+            opacity: 0.92;
+            margin-top: -10px;
+        }
+
         .splash-loader-track {
             width: 190px;
             height: 4px;
@@ -303,7 +467,7 @@
             width: 48%;
             height: 100%;
             border-radius: 999px;
-            background: linear-gradient(90deg, #772ce8, #b680ff, #9146ff);
+            background: linear-gradient(90deg, #ff4d6d, #ffd166, #16db93, #9146ff);
             animation: splashSlide 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
 
@@ -326,7 +490,7 @@
         .brand-left-header {
             position: fixed;
             left: 20px;
-            top: 16px;
+            top: 22px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -334,7 +498,7 @@
             padding: 6px 12px 6px 8px;
             border-radius: 14px;
             background: rgba(24, 24, 29, 0.88);
-            border: 1px solid rgba(145, 70, 255, 0.34);
+            border: 1px solid rgba(255, 209, 102, 0.34);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
             backdrop-filter: blur(6px);
         }
@@ -618,7 +782,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            z-index: 20;
+            z-index: 45;
             box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
 
@@ -907,10 +1071,13 @@
             width: 100%;
             max-width: 500px;
             margin: 0 auto;
-            background: var(--bg-card);
+            background:
+                radial-gradient(circle at 100% 0%, rgba(22, 219, 147, 0.08), transparent 45%),
+                radial-gradient(circle at 0% 0%, rgba(255, 77, 109, 0.08), transparent 45%),
+                var(--bg-card);
             padding: 22px;
             border-radius: 16px;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             box-shadow: 0 12px 34px rgba(0, 0, 0, 0.42);
         }
 
@@ -945,7 +1112,7 @@
         .rank-hype-panel {
             position: fixed;
             left: 20px;
-            top: 66px;
+            top: 72px;
             bottom: 78px;
             width: 340px;
             background:
@@ -1131,9 +1298,9 @@
         .user-queue-panel {
             position: fixed;
             right: 20px;
-            top: 20px;
+            top: 26px;
             width: 330px;
-            height: calc((100vh - 48px) * 0.36);
+            height: calc((100vh - 54px) * 0.36);
             background: rgba(24, 24, 27, 0.96);
             border: 1px solid rgba(145, 70, 255, 0.34);
             border-radius: 16px;
@@ -1332,14 +1499,14 @@
 
         .leaderboard-panel.visible-in-feed {
             display: flex;
-            top: 326px;
+            top: 332px;
             bottom: 14px;
             animation: viewFadeIn 0.26s var(--ease-smooth);
         }
 
         .leaderboard-panel.visible-in-chat {
             display: flex;
-            top: calc(20px + (100vh - 48px) * 0.36 + 14px);
+            top: calc(26px + (100vh - 54px) * 0.36 + 14px);
             bottom: 14px;
             animation: viewFadeIn 0.26s var(--ease-smooth);
         }
@@ -1579,9 +1746,9 @@
             z-index: 15;
         }
 
-        .feed-cooldown-panel { top: 20px; }
-        .feed-volume-panel { top: 98px; }
-        .feed-users-panel { top: 204px; height: 108px; overflow-y: auto; }
+        .feed-cooldown-panel { top: 26px; }
+        .feed-volume-panel { top: 104px; }
+        .feed-users-panel { top: 210px; height: 108px; overflow-y: auto; }
 
         .feed-cooldown-panel.visible-in-feed,
         .feed-volume-panel.visible-in-feed,
@@ -2129,7 +2296,7 @@
 
         .video-card {
             height: 100%;
-            width: min(100%, calc((100vh - 86px) * 9 / 16 + 24px));
+            width: min(100%, calc((100vh - 92px) * 9 / 16 + 24px));
             max-width: 440px;
             margin: 0 auto 16px auto;
             scroll-snap-align: start;
@@ -2447,7 +2614,7 @@
             }
             .brand-left-header {
                 left: 14px;
-                top: 14px;
+                top: 20px;
             }
             .user-queue-panel.visible-in-chat,
             .leaderboard-panel.visible-in-chat,
@@ -2464,7 +2631,6 @@
         }
 
         @media (max-width: 1120px) {
-            /* Oculta únicamente el segundo botón de arriba (Ruleta) en móviles */
             .navbar .nav-buttons #btn-roulette-soon {
                 display: none !important;
             }
@@ -2475,7 +2641,7 @@
                 position: static;
                 width: 100%;
                 max-width: 480px;
-                margin: 0 auto 8px auto;
+                margin: 10px auto 8px auto;
                 padding: 8px 12px;
                 border-radius: 12px;
                 justify-content: center;
@@ -2512,7 +2678,7 @@
                 min-height: 100vh;
                 overflow-y: auto;
                 overflow-x: clip;
-                padding: 10px 12px 24px 12px;
+                padding: 16px 12px 24px 12px;
             }
             .view-section.active {
                 overflow: visible;
@@ -2606,14 +2772,32 @@
             .rating-buttons-grid {
                 grid-template-columns: repeat(5, minmax(0, 1fr));
             }
+            .snow-toggle-btn {
+                left: 64px;
+                bottom: 18px;
+            }
+            .admin-corner-btn {
+                left: 16px;
+                bottom: 18px;
+            }
         }
     </style>
 </head>
 <body class="auth-locked">
 
+    <!-- Luces navideñas superiores -->
+    <div id="xmas-lights-bar" class="xmas-lights-bar" aria-hidden="true"></div>
+
+    <!-- Nieve cayendo -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
     <div id="splash-screen" role="status" aria-live="polite" aria-label="Cargando Reaccion17">
-        <img src="/logo.png" alt="Logo Reaccion17" class="splash-logo" onerror="this.style.display='none'">
+        <div class="xmas-logo-wrap">
+            <img src="/logo.png" alt="Logo Reaccion17" class="splash-logo" onerror="this.style.display='none'">
+            <span class="santa-hat lg" aria-hidden="true">🎅</span>
+        </div>
         <div class="splash-brand">Reaccion17</div>
+        <div class="splash-xmas-sub">✨ Edición Navidad ✨</div>
         <div class="splash-loader-track">
             <div class="splash-loader-bar"></div>
         </div>
@@ -2622,9 +2806,12 @@
     <div id="auth-gate-screen">
         <div class="auth-gate-card">
             <div class="auth-gate-brand">
-                <img src="/logo.png" alt="Logo Reaccion17" onerror="this.style.display='none'">
+                <div class="xmas-logo-wrap">
+                    <img src="/logo.png" alt="Logo Reaccion17" onerror="this.style.display='none'">
+                    <span class="santa-hat" aria-hidden="true">🎅</span>
+                </div>
                 <div>
-                    <h2 style="font-size: 1.2rem;">Reaccion17</h2>
+                    <h2 style="font-size: 1.2rem;">Reaccion17 <span style="font-size: 0.95rem;">🎄</span></h2>
                     <p id="auth-subtitle" style="font-size: 0.82rem; color: var(--text-muted);">Inicia sesión para enviar videos</p>
                 </div>
             </div>
@@ -2657,7 +2844,10 @@
     </div>
 
     <div id="brand-left-header" class="brand-left-header">
-        <img src="/logo.png" alt="Logo Reaccion17" class="brand-left-logo" onerror="this.style.display='none'">
+        <div class="xmas-logo-wrap">
+            <img src="/logo.png" alt="Logo Reaccion17" class="brand-left-logo" onerror="this.style.display='none'">
+            <span class="santa-hat" aria-hidden="true">🎅</span>
+        </div>
         <span class="brand-left-title">Reaccion17</span>
     </div>
 
@@ -2695,10 +2885,14 @@
         <span class="admin-crown-icon" aria-hidden="true">👑</span>
     </button>
 
+    <button id="btn-toggle-snow" type="button" class="snow-toggle-btn" onclick="toggleSnowEffect()" title="Activar / Desactivar nieve" aria-label="Activar o desactivar nieve">
+        ❄️
+    </button>
+
     <div id="view-chat" class="view-section active">
         <div class="chat-center-wrap">
             <div id="chat-upload-card" class="card">
-                <h2 style="margin-bottom: 6px;">Enviar videos a la reaccion</h2>
+                <h2 style="margin-bottom: 6px;">Enviar videos a la reaccion 🎄</h2>
                 <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
                     ¡Súbelo aquí para que entre a las reacciones! Queda en la cola hasta que se vea.
                 </p>
@@ -3001,7 +3195,7 @@
         <button type="button" onclick="scrollVideo(1)" class="side-btn" title="Siguiente video (Flecha Abajo)">↓</button>
     </div>
 
-    <div class="creator-credit">by RaFah</div>
+    <div class="creator-credit">by RaFah · ❄️</div>
 
     <!-- Modal Ruleta Coming Soon -->
     <div id="roulette-soon-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="roulette-modal-title">
@@ -3083,6 +3277,99 @@
             window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplash, 850));
             window.addEventListener('load', () => setTimeout(hideSplash, 600));
             setTimeout(hideSplash, 2400);
+        })();
+    </script>
+
+    <!-- Script de ambiente navideño (luces + nieve) -->
+    <script>
+        const SNOW_PREF_KEY = 'reaccion17_snow_enabled_v1';
+
+        (function initXmasLights() {
+            const bar = document.getElementById('xmas-lights-bar');
+            if (!bar) return;
+            const colors = ['red', 'green', 'gold', 'purple'];
+            const renderLights = () => {
+                const count = Math.max(12, Math.floor(window.innerWidth / 46));
+                bar.innerHTML = '';
+                for (let i = 0; i < count; i++) {
+                    const bulb = document.createElement('span');
+                    bulb.className = `xmas-bulb ${colors[i % colors.length]}`;
+                    bar.appendChild(bulb);
+                }
+            };
+            renderLights();
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(renderLights, 180);
+            });
+        })();
+
+        let snowEnabled = localStorage.getItem(SNOW_PREF_KEY) !== 'false';
+        if (!snowEnabled) document.body.classList.add('snow-off');
+
+        function toggleSnowEffect() {
+            snowEnabled = !snowEnabled;
+            localStorage.setItem(SNOW_PREF_KEY, String(snowEnabled));
+            document.body.classList.toggle('snow-off', !snowEnabled);
+        }
+
+        (function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+
+            const isMobile = width < 768;
+            const flakeCount = isMobile ? 42 : 75;
+            const flakes = Array.from({ length: flakeCount }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: Math.random() * 2.4 + 0.9,
+                speedY: Math.random() * 1.1 + 0.45,
+                speedX: (Math.random() - 0.5) * 0.45,
+                alpha: Math.random() * 0.55 + 0.3,
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: Math.random() * 0.02 + 0.008
+            }));
+
+            window.addEventListener('resize', () => {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+            });
+
+            function draw() {
+                if (snowEnabled) {
+                    ctx.clearRect(0, 0, width, height);
+                    for (let i = 0; i < flakes.length; i++) {
+                        const f = flakes[i];
+                        f.wobble += f.wobbleSpeed;
+                        f.y += f.speedY;
+                        f.x += f.speedX + Math.sin(f.wobble) * 0.3;
+
+                        if (f.y > height + 8) {
+                            f.y = -8;
+                            f.x = Math.random() * width;
+                        }
+                        if (f.x > width + 8) f.x = -8;
+                        if (f.x < -8) f.x = width + 8;
+
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                        ctx.fill();
+                    }
+                }
+                requestAnimationFrame(draw);
+            }
+            requestAnimationFrame(draw);
         })();
     </script>
 
@@ -5678,31 +5965,38 @@
                     renderUserVideosPanel();
                 }
                 if (prevBoardSig !== nextBoardSig) {
-                    renderLeaderboardPanel();
-                } else {
-                    renderRankUsersDirectory();
+                    renderLeaderboardPanel(true);
                 }
-                renderFeedUsersPanel();
-
-                if (document.getElementById('view-admin').classList.contains('active')) {
-                    if (prevSignature !== nextSignature) renderFeed();
-                } else {
-                    updateSideNavVisibility();
+                if (prevSignature !== nextSignature) {
+                    renderFeedUsersPanel(false);
+                }
+                if (document.getElementById('view-admin').classList.contains('active') && prevSignature !== nextSignature) {
+                    renderFeed();
                 }
             } catch {}
         }
 
-        setAuthMode('login');
-        const savedSessionUser = localStorage.getItem(LOGGED_USER_KEY);
-        if (savedSessionUser) {
-            applyAuthenticatedUser(savedSessionUser);
+        precacheRankEmblems();
+
+        const savedLoggedUser = localStorage.getItem(LOGGED_USER_KEY);
+        if (savedLoggedUser) {
+            applyAuthenticatedUser(savedLoggedUser);
+        } else {
+            document.body.classList.add('auth-locked');
+            const authUserInput = document.getElementById('auth-username');
+            const lastRemembered = localStorage.getItem('denora_last_username');
+            if (authUserInput && lastRemembered) authUserInput.value = lastRemembered;
         }
 
-        precacheRankEmblems();
-        loadCooldownSettings();
+        updateRankPreviewCard();
+        renderUserVideosPanel();
+        renderLeaderboardPanel(true);
+        syncUserPanelVisibility();
         loadMaintenanceSettings();
-        updateCooldownWidgetUI();
+        loadCooldownSettings();
         refreshQueue();
+        setInterval(loadMaintenanceSettings, 6000);
+        setInterval(loadCooldownSettings, 6000);
         setInterval(refreshQueue, 4000);
     </script>
 </body>
