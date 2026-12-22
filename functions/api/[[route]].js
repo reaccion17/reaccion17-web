@@ -599,6 +599,41 @@ export async function onRequest(context) {
     }
 
     if (
+      (route === "maintenance" || route === "settings/maintenance") &&
+      (request.method === "PUT" || request.method === "POST" || request.method === "PATCH")
+    ) {
+      if (!isStreamerAuthorized(request, env)) {
+        return jsonResponse({ error: "No autorizado." }, 401);
+      }
+      let body = {};
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ error: "JSON inválido." }, 400);
+      }
+      const state = await loadStateDoc(env);
+      state.maintenance = {
+        enabled:
+          typeof body.enabled === "boolean"
+            ? body.enabled
+            : Boolean(body.maintenance?.enabled ?? state.maintenance.enabled),
+        message:
+          typeof body.message === "string"
+            ? body.message
+            : typeof body.maintenance?.message === "string"
+              ? body.maintenance.message
+              : state.maintenance.message,
+      };
+      await writeSupabaseJson(env, "state.json", state);
+      return jsonResponse({
+        ok: true,
+        enabled: state.maintenance.enabled,
+        message: state.maintenance.message,
+        maintenance: state.maintenance,
+      });
+    }
+
+    if (
       request.method === "GET" &&
       (route === "cooldown" || route === "settings/cooldown")
     ) {
@@ -617,6 +652,39 @@ export async function onRequest(context) {
         remainingMs,
         until,
         cooldown: state.cooldown,
+      });
+    }
+
+    if (
+      (route === "cooldown" || route === "settings/cooldown") &&
+      (request.method === "PUT" || request.method === "POST" || request.method === "PATCH")
+    ) {
+      if (!isStreamerAuthorized(request, env)) {
+        return jsonResponse({ error: "No autorizado." }, 401);
+      }
+      let body = {};
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ error: "JSON inválido." }, 400);
+      }
+      const state = await loadStateDoc(env);
+      const current = state.cooldown || state.cooldownSettings || { enabled: true, minutes: 90 };
+      const minutes = Number(body.minutes ?? body.cooldown?.minutes ?? current.minutes ?? 90);
+      const enabled =
+        typeof body.enabled === "boolean"
+          ? body.enabled
+          : Boolean(body.cooldown?.enabled ?? current.enabled);
+
+      state.cooldown = { enabled, minutes: Number.isFinite(minutes) ? minutes : 90 };
+      state.cooldownSettings = { ...state.cooldown };
+      await writeSupabaseJson(env, "state.json", state);
+      return jsonResponse({
+        ok: true,
+        enabled: state.cooldown.enabled,
+        minutes: state.cooldown.minutes,
+        cooldown: state.cooldown,
+        cooldownSettings: state.cooldownSettings,
       });
     }
 
