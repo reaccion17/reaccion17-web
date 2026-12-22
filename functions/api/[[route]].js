@@ -585,7 +585,10 @@ export async function onRequest(context) {
       return await handleLogout(request, env);
     }
 
-    if (request.method === "GET" && route === "maintenance") {
+    if (
+      request.method === "GET" &&
+      (route === "maintenance" || route === "settings/maintenance")
+    ) {
       const state = await loadStateDoc(env);
       return jsonResponse({
         ok: true,
@@ -595,7 +598,10 @@ export async function onRequest(context) {
       });
     }
 
-    if (request.method === "GET" && route === "cooldown") {
+    if (
+      request.method === "GET" &&
+      (route === "cooldown" || route === "settings/cooldown")
+    ) {
       const url = new URL(request.url);
       const userKey = String(url.searchParams.get("user") || "").trim().toLowerCase();
       const state = await loadStateDoc(env);
@@ -614,7 +620,7 @@ export async function onRequest(context) {
       });
     }
 
-    if (request.method === "GET" && route === "queue" || request.method === "GET" && route === "state") {
+    if (request.method === "GET" && (route === "queue" || route === "state")) {
       const state = await loadStateDoc(env);
       return jsonResponse({
         ok: true,
