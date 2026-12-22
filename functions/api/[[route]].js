@@ -79,20 +79,14 @@ async function readSupabaseJson(env, objectPaths, fallbackValue) {
     const res = await fetchSupabaseObject(env, objectPath);
     const rawText = await res.text().catch(() => "");
 
-    if (isMissingObjectError(res.status, rawText)) {
-      continue;
-    }
+    if (isMissingObjectError(res.status, rawText)) continue;
 
     if (!res.ok) {
-      lastError = new Error(
-        `Supabase read ${objectPath} (${res.status}): ${rawText.slice(0, 140)}`
-      );
+      lastError = new Error(`Supabase read ${objectPath} (${res.status}): ${rawText.slice(0, 140)}`);
       continue;
     }
 
-    if (!rawText.trim()) {
-      return structuredClone(fallbackValue);
-    }
+    if (!rawText.trim()) return structuredClone(fallbackValue);
 
     try {
       return JSON.parse(rawText);
@@ -101,10 +95,7 @@ async function readSupabaseJson(env, objectPaths, fallbackValue) {
     }
   }
 
-  if (lastError) {
-    throw lastError;
-  }
-
+  if (lastError) throw lastError;
   return structuredClone(fallbackValue);
 }
 
@@ -129,13 +120,33 @@ async function writeSupabaseJson(env, objectPath, payload) {
   }
 }
 
+async function uploadSupabaseBinary(env, objectPath, bytes, contentType) {
+  const { url, bucket, key } = getSupabaseConfig(env);
+  const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeObjectPath(objectPath)}`;
+
+  const res = await fetch(endpoint, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      apikey: key,
+      "Content-Type": contentType || "application/octet-stream",
+      "x-upsert": "true",
+    },
+    body: bytes,
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => "");
+    throw new Error(`Supabase upload ${objectPath} (${res.status}): ${text.slice(0, 140)}`);
+  }
+}
+
 function normalizeUsersDoc(raw) {
   const users = {};
   let sourceFormat = "array";
   let inlineSessions = {};
 
   if (Array.isArray(raw)) {
-    sourceFormat = "array";
     for (const item of raw) {
       if (!item || typeof item !== "object") continue;
       const key = String(item.key || item.username || "").trim().toLowerCase();
@@ -189,11 +200,8 @@ function normalizeSessionsDoc(raw, inlineSessions = {}) {
       : {};
 
   for (const [token, sess] of Object.entries(inlineSessions || {})) {
-    if (!sessions[token] && sess && typeof sess === "object") {
-      sessions[token] = sess;
-    }
+    if (!sessions[token] && sess && typeof sess === "object") sessions[token] = sess;
   }
-
   return { sessions };
 }
 
@@ -317,17 +325,6 @@ function getBearerToken(request) {
   return (request.headers.get("x-session-token") || "").trim();
 }
 
-function isStreamerAuthorized(request, env) {
-  const expected = String(env.STREAMER_KEY || "").trim();
-  if (!expected) return false;
-  const provided = (
-    request.headers.get("x-streamer-key") ||
-    request.headers.get("x-admin-key") ||
-    ""
-  ).trim();
-  return Boolean(provided) && provided === expected;
-}
-
 function generateToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -346,6 +343,29 @@ async function loadSessionsDoc(env, inlineSessions = {}) {
 async function loadStateDoc(env) {
   const raw = await readSupabaseJson(env, ["state.json", "state/state.json"], DEFAULT_STATE_DOC);
   return normalizeStateDoc(raw);
+}
+
+async function isAdminAuthorized(request, env) {
+  const expected = String(env.STREAMER_KEY || "").trim();
+  const provided = (
+    request.headers.get("x-streamer-key") ||
+    request.headers.get("x-admin-key") ||
+    ""
+  ).trim();
+  if (expected && provided && provided === expected) return true;
+
+  const token = getBearerToken(request);
+  if (!token) return false;
+
+  const usersDoc = await loadUsersDoc(env);
+  const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
+  const session = sessionsDoc.sessions[token];
+  if (!session) return false;
+
+  const userKey = String(session.userKey || "").toLowerCase();
+  const user = usersDoc.users[userKey];
+  const role = user?.role || (userKey === "rafahh" || userKey === "denora17" ? "admin" : "user");
+  return role === "admin";
 }
 
 function getUserRankInfo(state, userKey) {
@@ -403,11 +423,7 @@ async function handleRegister(request, env) {
 
   const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
   const token = generateToken();
-  sessionsDoc.sessions[token] = {
-    username,
-    userKey,
-    createdAt: Date.now(),
-  };
+  sessionsDoc.sessions[token] = { username, userKey, createdAt: Date.now() };
   await writeSupabaseJson(env, "sessions.json", sessionsDoc);
 
   const state = await loadStateDoc(env);
@@ -444,7 +460,6 @@ async function handleLogin(request, env) {
 
   const usersDoc = await loadUsersDoc(env);
   const user = usersDoc.users[userKey];
-
   if (!user || typeof user !== "object") {
     return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
   }
@@ -453,8 +468,7 @@ async function handleLogin(request, env) {
   if (!storedHash.startsWith("cf:")) {
     return jsonResponse(
       {
-        error:
-          "Cuenta en formato anterior (salt:hash). Migra users.json a hashes cf: o restablece la clave.",
+        error: "Cuenta en formato anterior (salt:hash). Migra users.json a hashes cf:.",
         code: "LEGACY_HASH",
       },
       401
@@ -462,9 +476,7 @@ async function handleLogin(request, env) {
   }
 
   const ok = await verifyPasswordCf(password, storedHash);
-  if (!ok) {
-    return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
-  }
+  if (!ok) return jsonResponse({ error: "Usuario o contraseña incorrectos." }, 401);
 
   const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
   const token = generateToken();
@@ -532,6 +544,86 @@ async function handleLogout(request, env) {
   return jsonResponse({ ok: true });
 }
 
+async function handleUploadQueue(request, env) {
+  const state = await loadStateDoc(env);
+  if (state.maintenance?.enabled) {
+    return jsonResponse(
+      { error: state.maintenance.message || "La recepción de videos está en mantenimiento." },
+      503
+    );
+  }
+
+  const contentType = request.headers.get("content-type") || "";
+  if (!contentType.includes("multipart/form-data")) {
+    return jsonResponse({ error: "Se esperaba multipart/form-data." }, 400);
+  }
+
+  const formData = await request.formData();
+  const file = formData.get("video") || formData.get("file");
+  if (!file || typeof file.arrayBuffer !== "function") {
+    return jsonResponse({ error: "No se adjuntó ningún video." }, 400);
+  }
+
+  const token = getBearerToken(request);
+  let userKey = String(formData.get("userKey") || formData.get("username") || "invitado")
+    .trim()
+    .toLowerCase();
+  let username = String(formData.get("username") || userKey || "Invitado").trim();
+
+  if (token) {
+    const usersDoc = await loadUsersDoc(env);
+    const sessionsDoc = await loadSessionsDoc(env, usersDoc._inlineSessions);
+    const session = sessionsDoc.sessions[token];
+    if (session) {
+      userKey = String(session.userKey || userKey).toLowerCase();
+      username = String(session.username || username);
+    }
+  }
+
+  const cooldownEnabled = Boolean(state.cooldown?.enabled ?? state.cooldownSettings?.enabled ?? true);
+  const cooldownMinutes = Number(state.cooldown?.minutes ?? state.cooldownSettings?.minutes ?? 90);
+  const isAdmin = userKey === "rafahh" || userKey === "denora17";
+  const lastUpload = Number(state.lastUploadByUser[userKey] || 0);
+  if (!isAdmin && cooldownEnabled && lastUpload) {
+    const until = lastUpload + cooldownMinutes * 60 * 1000;
+    if (Date.now() < until) {
+      return jsonResponse(
+        { error: "Estás en cooldown. Espera antes de enviar otro video.", remainingMs: until - Date.now() },
+        429
+      );
+    }
+  }
+
+  const origName = String(file.name || "clip.mp4");
+  const extMatch = origName.toLowerCase().match(/\.(mp4|webm|mov)$/);
+  const ext = extMatch ? extMatch[1] : "mp4";
+  const id = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const objectPath = `videos/${id}.${ext}`;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+
+  await uploadSupabaseBinary(env, objectPath, bytes, file.type || `video/${ext}`);
+
+  const newItem = {
+    id,
+    userKey,
+    username,
+    title: String(formData.get("title") || origName).trim(),
+    objectPath,
+    videoUrl: `/api/${objectPath}`,
+    createdAt: Date.now(),
+    status: "queued",
+  };
+
+  const nextItems = Array.isArray(state.items) ? [...state.items, newItem] : [newItem];
+  state.items = nextItems;
+  state.queueItems = nextItems;
+  state.lastUploadByUser[userKey] = Date.now();
+
+  await writeSupabaseJson(env, "state.json", state);
+
+  return jsonResponse({ ok: true, id, item: newItem, queue: state.queueItems }, 201);
+}
+
 async function handleVideoProxy(request, env, objectPath) {
   const res = await fetchSupabaseObject(env, objectPath);
   const outHeaders = new Headers();
@@ -547,10 +639,7 @@ async function handleVideoProxy(request, env, objectPath) {
   }
   if (!outHeaders.has("cache-control")) outHeaders.set("cache-control", "public, max-age=3600");
 
-  return new Response(res.body, {
-    status: res.status,
-    headers: outHeaders,
-  });
+  return new Response(res.body, { status: res.status, headers: outHeaders });
 }
 
 export async function onRequest(context) {
@@ -559,9 +648,7 @@ export async function onRequest(context) {
     ? params.route.join("/")
     : String(params?.route || "");
 
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204 });
-  }
+  if (request.method === "OPTIONS") return new Response(null, { status: 204 });
 
   try {
     if (request.method === "GET" && route === "health") {
@@ -569,26 +656,12 @@ export async function onRequest(context) {
       return jsonResponse({ ok: true, storage: "supabase", bucket });
     }
 
-    if (request.method === "POST" && route === "auth/register") {
-      return await handleRegister(request, env);
-    }
+    if (request.method === "POST" && route === "auth/register") return await handleRegister(request, env);
+    if (request.method === "POST" && route === "auth/login") return await handleLogin(request, env);
+    if (request.method === "GET" && route === "auth/me") return await handleAuthMe(request, env);
+    if (request.method === "POST" && route === "auth/logout") return await handleLogout(request, env);
 
-    if (request.method === "POST" && route === "auth/login") {
-      return await handleLogin(request, env);
-    }
-
-    if (request.method === "GET" && route === "auth/me") {
-      return await handleAuthMe(request, env);
-    }
-
-    if (request.method === "POST" && route === "auth/logout") {
-      return await handleLogout(request, env);
-    }
-
-    if (
-      request.method === "GET" &&
-      (route === "maintenance" || route === "settings/maintenance")
-    ) {
+    if (request.method === "GET" && (route === "maintenance" || route === "settings/maintenance")) {
       const state = await loadStateDoc(env);
       return jsonResponse({
         ok: true,
@@ -602,7 +675,7 @@ export async function onRequest(context) {
       (route === "maintenance" || route === "settings/maintenance") &&
       (request.method === "PUT" || request.method === "POST" || request.method === "PATCH")
     ) {
-      if (!isStreamerAuthorized(request, env)) {
+      if (!(await isAdminAuthorized(request, env))) {
         return jsonResponse({ error: "No autorizado." }, 401);
       }
       let body = {};
@@ -633,10 +706,7 @@ export async function onRequest(context) {
       });
     }
 
-    if (
-      request.method === "GET" &&
-      (route === "cooldown" || route === "settings/cooldown")
-    ) {
+    if (request.method === "GET" && (route === "cooldown" || route === "settings/cooldown")) {
       const url = new URL(request.url);
       const userKey = String(url.searchParams.get("user") || "").trim().toLowerCase();
       const state = await loadStateDoc(env);
@@ -659,7 +729,7 @@ export async function onRequest(context) {
       (route === "cooldown" || route === "settings/cooldown") &&
       (request.method === "PUT" || request.method === "POST" || request.method === "PATCH")
     ) {
-      if (!isStreamerAuthorized(request, env)) {
+      if (!(await isAdminAuthorized(request, env))) {
         return jsonResponse({ error: "No autorizado." }, 401);
       }
       let body = {};
@@ -704,8 +774,12 @@ export async function onRequest(context) {
       });
     }
 
+    if (request.method === "POST" && route === "queue") {
+      return await handleUploadQueue(request, env);
+    }
+
     if (request.method === "GET" && route === "feed") {
-      if (!isStreamerAuthorized(request, env)) {
+      if (!(await isAdminAuthorized(request, env))) {
         return jsonResponse({ error: "No autorizado para el Feed." }, 401);
       }
       const state = await loadStateDoc(env);
