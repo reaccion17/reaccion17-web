@@ -23,7 +23,9 @@ function getSupabaseConfig(env) {
   const bucket = String(env.SUPABASE_BUCKET || "reaccion17-videos").trim();
   const key = String(env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   if (!url || !bucket || !key) {
-    throw new Error("Faltan variables de Supabase en Cloudflare (SUPABASE_URL, SUPABASE_BUCKET, SUPABASE_SERVICE_ROLE_KEY).");
+    throw new Error(
+      "Faltan variables de Supabase en Cloudflare (SUPABASE_URL, SUPABASE_BUCKET, SUPABASE_SERVICE_ROLE_KEY)."
+    );
   }
   return { url, bucket, key };
 }
@@ -36,31 +38,66 @@ function encodeObjectPath(objectPath) {
     .join("/");
 }
 
-async function readSupabaseJson(env, objectPath, fallbackValue) {
+function isMissingObjectError(status, rawText) {
+  if (status === 404) return true;
+  if (status === 400) {
+    const text = String(rawText || "");
+    return (
+      text.includes("NoSuchKey") ||
+      text.includes("Object not found") ||
+      text.includes('"statusCode":"404"')
+    );
+  }
+  return false;
+}
+
+async function fetchSupabaseObject(env, objectPath) {
   const { url, bucket, key } = getSupabaseConfig(env);
   const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeObjectPath(objectPath)}`;
 
-  const res = await fetch(endpoint, {
+  return await fetch(endpoint, {
     headers: {
       Authorization: `Bearer ${key}`,
       apikey: key,
     },
   });
+}
 
-  if (res.status === 404) return structuredClone(fallbackValue);
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Supabase read ${objectPath} (${res.status}): ${text.slice(0, 140)}`);
+async function readSupabaseJson(env, objectPaths, fallbackValue) {
+  const paths = Array.isArray(objectPaths) ? objectPaths : [objectPaths];
+  let lastError = null;
+
+  for (const objectPath of paths) {
+    const res = await fetchSupabaseObject(env, objectPath);
+    const rawText = await res.text().catch(() => "");
+
+    if (isMissingObjectError(res.status, rawText)) {
+      continue;
+    }
+
+    if (!res.ok) {
+      lastError = new Error(
+        `Supabase read ${objectPath} (${res.status}): ${rawText.slice(0, 140)}`
+      );
+      continue;
+    }
+
+    if (!rawText.trim()) {
+      return structuredClone(fallbackValue);
+    }
+
+    try {
+      return JSON.parse(rawText);
+    } catch {
+      return structuredClone(fallbackValue);
+    }
   }
 
-  const rawText = await res.text();
-  if (!rawText.trim()) return structuredClone(fallbackValue);
-
-  try {
-    return JSON.parse(rawText);
-  } catch {
-    return structuredClone(fallbackValue);
+  if (lastError) {
+    throw lastError;
   }
+
+  return structuredClone(fallbackValue);
 }
 
 async function writeSupabaseJson(env, objectPath, payload) {
@@ -89,7 +126,12 @@ function normalizeUsersDoc(raw) {
 
   if (!doc.users || typeof doc.users !== "object" || Array.isArray(doc.users)) {
     const entries = Object.entries(doc).filter(
-      ([k, v]) => k !== "users" && k !== "sessions" && v && typeof v === "object" && !Array.isArray(v)
+      ([k, v]) =>
+        k !== "users" &&
+        k !== "sessions" &&
+        v &&
+        typeof v === "object" &&
+        !Array.isArray(v)
     );
     doc.users = Object.fromEntries(
       entries.map(([k, v]) => [String(k).trim().toLowerCase(), v])
@@ -194,6 +236,16 @@ function generateToken() {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function loadUsersDoc(env) {
+  const raw = await readSupabaseJson(env, ["users.json", "state/users.json"], DEFAULT_USERS_DOC);
+  return normalizeUsersDoc(raw);
+}
+
+async function loadStateDoc(env) {
+  const raw = await readSupabaseJson(env, ["state.json", "state/state.json"], DEFAULT_STATE_DOC);
+  return normalizeStateDoc(raw);
+}
+
 async function handleRegister(request, env) {
   let body = {};
   try {
@@ -213,8 +265,7 @@ async function handleRegister(request, env) {
     return jsonResponse({ error: "La contraseña debe tener al menos 4 caracteres." }, 400);
   }
 
-  const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
-  const usersDoc = normalizeUsersDoc(rawUsers);
+  const usersDoc = await loadUsersDoc(env);
 
   if (usersDoc.users[userKey]) {
     return jsonResponse({ error: "Ese usuario ya existe." }, 409);
@@ -267,8 +318,7 @@ async function handleLogin(request, env) {
     return jsonResponse({ error: "Usuario y contraseña obligatorios." }, 400);
   }
 
-  const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
-  const usersDoc = normalizeUsersDoc(rawUsers);
+  const usersDoc = await loadUsersDoc(env);
   const user = usersDoc.users[userKey];
 
   if (!user || typeof user !== "object") {
@@ -305,8 +355,7 @@ async function handleAuthMe(request, env) {
   const token = getBearerToken(request);
   if (!token) return jsonResponse({ error: "No autenticado." }, 401);
 
-  const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
-  const usersDoc = normalizeUsersDoc(rawUsers);
+  const usersDoc = await loadUsersDoc(env);
   const session = usersDoc.sessions[token];
   if (!session) return jsonResponse({ error: "Sesión inválida o expirada." }, 401);
 
@@ -326,8 +375,7 @@ async function handleAuthMe(request, env) {
 async function handleLogout(request, env) {
   const token = getBearerToken(request);
   if (token) {
-    const rawUsers = await readSupabaseJson(env, "users.json", DEFAULT_USERS_DOC);
-    const usersDoc = normalizeUsersDoc(rawUsers);
+    const usersDoc = await loadUsersDoc(env);
     if (usersDoc.sessions[token]) {
       delete usersDoc.sessions[token];
       await writeSupabaseJson(env, "users.json", usersDoc);
@@ -337,19 +385,15 @@ async function handleLogout(request, env) {
 }
 
 async function handleVideoProxy(request, env, objectPath) {
-  const { url, bucket, key } = getSupabaseConfig(env);
-  const endpoint = `${url}/storage/v1/object/${encodeURIComponent(bucket)}/${encodeObjectPath(objectPath)}`;
-
-  const headers = {
-    Authorization: `Bearer ${key}`,
-    apikey: key,
-  };
-  const range = request.headers.get("Range");
-  if (range) headers.Range = range;
-
-  const res = await fetch(endpoint, { headers });
+  const res = await fetchSupabaseObject(env, objectPath);
   const outHeaders = new Headers();
-  for (const h of ["content-type", "content-length", "content-range", "accept-ranges", "cache-control"]) {
+  for (const h of [
+    "content-type",
+    "content-length",
+    "content-range",
+    "accept-ranges",
+    "cache-control",
+  ]) {
     const val = res.headers.get(h);
     if (val) outHeaders.set(h, val);
   }
@@ -394,21 +438,21 @@ export async function onRequest(context) {
     }
 
     if (request.method === "GET" && route === "maintenance") {
-      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      const state = await loadStateDoc(env);
       return jsonResponse({ ok: true, maintenance: state.maintenance });
     }
 
     if (request.method === "GET" && route === "cooldown") {
       const url = new URL(request.url);
       const userKey = String(url.searchParams.get("user") || "").trim().toLowerCase();
-      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      const state = await loadStateDoc(env);
       const until = Number(state.cooldowns[userKey] || 0);
       const remainingMs = Math.max(0, until - Date.now());
       return jsonResponse({ ok: true, remainingMs, until });
     }
 
     if (request.method === "GET" && route === "queue") {
-      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      const state = await loadStateDoc(env);
       return jsonResponse({ ok: true, queue: state.queue });
     }
 
@@ -416,7 +460,7 @@ export async function onRequest(context) {
       if (!isStreamerAuthorized(request, env)) {
         return jsonResponse({ error: "No autorizado para el Feed." }, 401);
       }
-      const state = normalizeStateDoc(await readSupabaseJson(env, "state.json", DEFAULT_STATE_DOC));
+      const state = await loadStateDoc(env);
       return jsonResponse({
         ok: true,
         queue: state.queue,
