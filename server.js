@@ -84,6 +84,53 @@ function getSupabaseObjectUrl(objectPath) {
   return `${SUPABASE_URL}/storage/v1/object/${encodeURIComponent(SUPABASE_BUCKET)}/${encodedPath}`;
 }
 
+function getSupabasePublicUrl(objectPath) {
+  return getSupabaseObjectUrl(objectPath).replace('/storage/v1/object/', '/storage/v1/object/public/');
+}
+
+async function uploadVideoToSupabase(objectPath, buffer, mimeType) {
+  if (!isSupabaseEnabled()) {
+    throw new Error('Supabase no está configurado en variables de entorno.');
+  }
+
+  const url = getSupabaseObjectUrl(objectPath);
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      apikey: SUPABASE_KEY,
+      'Content-Type': mimeType || 'video/mp4',
+      'x-upsert': 'true'
+    },
+    body: buffer
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text().catch(() => '');
+    throw new Error(`Error subiendo video a Supabase (HTTP ${resp.status}): ${errText}`);
+  }
+  return true;
+}
+
+async function deleteVideoFromSupabase(objectPath) {
+  if (!isSupabaseEnabled() || !objectPath) return false;
+
+  try {
+    const url = getSupabaseObjectUrl(objectPath);
+    const resp = await fetch(url, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        apikey: SUPABASE_KEY
+      }
+    });
+    return resp.ok || resp.status === 404;
+  } catch (err) {
+    console.error(`Error eliminando ${objectPath} de Supabase:`, err);
+    return false;
+  }
+}
+
 async function fetchJsonFromSupabase(objectPath) {
   if (!isSupabaseEnabled()) return null;
 
@@ -589,20 +636,8 @@ function upsertLeaderboardRating(rawUser, rating) {
   sortLeaderboard();
 }
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOADS_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname || '').toLowerCase() || '.mp4';
-    const safeBase = path
-      .basename(file.originalname || 'video', ext)
-      .replace(/[^a-zA-Z0-9_-]/g, '_')
-      .slice(0, 40);
-    cb(null, `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeBase}${ext}`);
-  }
-});
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 200 * 1024 * 1024 }
 });
 
@@ -721,9 +756,6 @@ app.get('/api/queue', (req, res) => {
 
 app.post('/api/queue', upload.single('file'), async (req, res) => {
   if (state.maintenance.enabled) {
-    if (req.file?.path && fs.existsSync(req.file.path)) {
-      fs.unlink(req.file.path, () => {});
-    }
     return res.status(503).json({
       maintenance: true,
       message: state.maintenance.message
@@ -732,10 +764,7 @@ app.post('/api/queue', upload.single('file'), async (req, res) => {
 
   const user = String(req.body?.user || '').trim().replace(/^@+/, '');
 
-  if (!user || !req.file) {
-    if (req.file?.path && fs.existsSync(req.file.path)) {
-      fs.unlink(req.file.path, () => {});
-    }
+  if (!user || !req.file || !req.file.buffer) {
     return res.status(400).json({ message: 'Falta usuario o archivo de video.' });
   }
 
@@ -746,9 +775,6 @@ app.post('/api/queue', upload.single('file'), async (req, res) => {
     const elapsed = Date.now() - lastMs;
     if (lastMs > 0 && elapsed < totalMs) {
       const remainingMs = totalMs - elapsed;
-      if (req.file?.path && fs.existsSync(req.file.path)) {
-        fs.unlink(req.file.path, () => {});
-      }
       return res.status(429).json({
         message: '⏳ Cooldown activo: espera antes de volver a enviar.',
         remainingMs
@@ -756,13 +782,33 @@ app.post('/api/queue', upload.single('file'), async (req, res) => {
     }
   }
 
+  const ext = path.extname(req.file.originalname || '').toLowerCase() || '.mp4';
+  const safeBase = path
+    .basename(req.file.originalname || 'video', ext)
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .slice(0, 40);
+  const storedFile = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeBase}${ext}`;
+  const storagePath = `uploads/${storedFile}`;
+
+  try {
+    if (isSupabaseEnabled()) {
+      await uploadVideoToSupabase(storagePath, req.file.buffer, req.file.mimetype);
+    } else {
+      fs.writeFileSync(path.join(UPLOADS_DIR, storedFile), req.file.buffer);
+    }
+  } catch (err) {
+    console.error('Error guardando video:', err);
+    return res.status(500).json({ message: 'No se pudo subir el video a Supabase Storage.' });
+  }
+
   const cleanThumb = sanitizeThumb(req.body?.thumb);
 
   const newItem = {
     id: `vid_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     user,
-    fileName: req.file.originalname || req.file.filename,
-    storedFile: req.file.filename,
+    fileName: req.file.originalname || storedFile,
+    storedFile,
+    storagePath: isSupabaseEnabled() ? storagePath : '',
     thumb: cleanThumb,
     createdAt: Date.now()
   };
@@ -784,9 +830,18 @@ app.post('/api/queue', upload.single('file'), async (req, res) => {
 
 app.get('/api/queue/:id/stream', (req, res) => {
   const item = state.items.find(v => v.id === req.params.id);
-  if (!item || !item.storedFile) {
+  if (!item) {
     return res.status(404).send('Video no encontrado');
   }
+
+  if (item.storagePath && isSupabaseEnabled()) {
+    return res.redirect(getSupabasePublicUrl(item.storagePath));
+  }
+
+  if (!item.storedFile) {
+    return res.status(404).send('Archivo no disponible');
+  }
+
   const filePath = path.join(UPLOADS_DIR, path.basename(item.storedFile));
   if (!fs.existsSync(filePath)) {
     return res.status(404).send('Archivo no disponible');
@@ -820,6 +875,9 @@ app.post('/api/queue/:id/rate', async (req, res) => {
 
   if (req.body?.removeAfterRate !== false && idx !== -1) {
     const [removed] = state.items.splice(idx, 1);
+    if (removed?.storagePath) {
+      await deleteVideoFromSupabase(removed.storagePath);
+    }
     if (removed?.storedFile) {
       const filePath = path.join(UPLOADS_DIR, path.basename(removed.storedFile));
       if (fs.existsSync(filePath)) {
@@ -847,6 +905,9 @@ app.delete('/api/queue/:id', async (req, res) => {
   }
 
   const [removed] = state.items.splice(idx, 1);
+  if (removed?.storagePath) {
+    await deleteVideoFromSupabase(removed.storagePath);
+  }
   if (removed?.storedFile) {
     const filePath = path.join(UPLOADS_DIR, path.basename(removed.storedFile));
     if (fs.existsSync(filePath)) {
